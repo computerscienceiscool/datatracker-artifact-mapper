@@ -1,0 +1,130 @@
+# Datatracker artifact mapper design
+
+## Scope
+
+This project maps slides, generated artifacts, and metadata to an existing
+Datatracker, and prepares immutable MCP meeting-note documents. MCP files are read-only input: the mapper must never rename,
+modify, delete, or write inside an MCP root. The installed Datatracker source
+is read-only reference material; this project never changes it.
+
+`workslides` creates slides, artifacts, and AI-generated metadata from the
+team's current presentation format. This mapper consumes those outputs and
+owns their mapping to Datatracker, including slides. It is a separate project,
+not a Workslides subcommand. No separate slide adapter project is required.
+
+This boundary was clarified by JJ on December 19. It supersedes the earlier
+minutes-only exclusion. Read-only source handling, explicit targets, review,
+and separate opt-in publication still apply.
+
+## Slides and generated artifacts
+
+The first implemented milestone is offline `dtmap plan` for an explicit
+`presentation.json`, artifact root, kind, existing meeting, and session.
+It writes JSON and Markdown plans without contacting Datatracker. Slides map
+file, title, and target to the installed slide-form contract. Summaries and
+other metadata remain visible in the plan with their supported or deferred
+mapping; they are not silently discarded or invented as upload-form fields.
+
+Both existing MCP 503 summaries are unreviewed. Plans must retain that status
+and block upload eligibility. Planning does not approve the summary.
+Publication is a separate, reviewed adapter milestone. MCP inventory and
+Minutes conversion remain separate work; this milestone does not implement
+those commands.
+
+## Mapper data
+
+The mapper writes all generated data outside the MCP root:
+
+```text
+MCP DOCX archive -> generated catalog -> reviewed target mapping -> plan
+```
+
+The catalog contains facts extracted from an MCP: canonical `source_name`,
+path, source SHA-256, filename, embedded title, date/time evidence, and
+source-provided participant names/roles. Extracted values are evidence only;
+the mapper must retain ambiguity and never invent values.
+
+The reviewed mapping uses `source_name` as its only identity key:
+
+```json
+{
+  "source_name": "mcp-502-example",
+  "target": {
+    "group": "cswg",
+    "meeting": "TARGET-MEETING-ID",
+    "session": "TARGET-SESSION-ID"
+  },
+  "material_kind": "minutes"
+}
+```
+
+The target group, meeting, and session already exist. A missing, unresolved,
+or ambiguous mapping blocks the plan. The mapper never creates groups,
+meetings, sessions, people, or participant records.
+
+## Planned MCP Minutes workflow — not implemented yet
+
+MCPs are normally meeting notes and are mapped to `minutes`, not slides. The
+archive uses DOCX; the target Minutes workflow accepts PDF, Markdown, HTML, or
+text. The original DOCX remains immutable while derived files are written only
+under the explicit output directory.
+
+```sh
+dtmap minutes plan \
+  --mcp-root /archive/MCP \
+  --catalog /work/mcp-catalog.jsonl \
+  --mapping /work/mcp-targets.jsonl \
+  --minutes-format pdf \
+  --minutes-format markdown \
+  --output-dir /work/dtmap-plan
+```
+
+`--minutes-format` is repeatable and accepts `pdf`, `markdown`, `html`, and
+`text`. Each derivative records its path, converter, size, and SHA-256. A
+missing/failed converter is a blocker; no format is silently substituted.
+
+The target has one Minutes material per session. Uploading another format is a
+new revision, not another meeting-page link. Any future upload chooses one
+planned format explicitly:
+
+```sh
+dtmap minutes upload \
+  --plan /work/dtmap-plan/minutes-plan.json \
+  --publish-minutes-format markdown \
+  --confirm-upload
+```
+
+The meeting page shows a Minutes link. Opening a published Markdown Minutes
+artifact renders readable HTML in a browser; the text is not inline on the
+meeting page. Other derivatives remain in the local output bundle.
+
+Planning is offline. Upload is a separate reviewed action and never a side
+effect of inventory, conversion, or planning.
+
+## Presentation context
+
+`workslides` may connect a `presentation.json` to an MCP by emitting
+only this optional portable source reference:
+
+```json
+"meeting_context": {
+  "source_type": "mcp",
+  "source_name": "mcp-502-cswg-workshop-lightning-talks-video-demo-jev-3d-printing-genetics-nix"
+}
+```
+
+`source_name` is the MCP canonical embedded `Name:` value or filename stem,
+without `.docx`. It is not a target ID. Target IDs, URLs, credentials, and
+publication state stay out of `presentation.json` and in mapper-owned data.
+Meetings without slides need no presentation manifest.
+
+## Optional generic collaboration editor
+
+The mapper may send derived Markdown to a generic collaborative editor for
+human editing, then later consume a reviewed immutable editor snapshot. The
+editor must remain generic: it receives no MCP, Datatracker, meeting, target,
+or publication fields. The mapper privately stores any source-to-editor
+document association.
+
+The external handoff draft is
+[collab-editor-requirements.md](collab-editor-requirements.md).

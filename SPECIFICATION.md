@@ -1,0 +1,229 @@
+# Datatracker Artifact Mapper — implementation specification
+
+**Status:** Contract for review; the initial offline presentation planner is
+implemented, with publication and MCP-conversion milestones still pending.
+JJ confirmed that this mapper includes slides/artifacts/metadata mapping and
+Workslides generates those inputs. See README.md for the implemented command
+surface and explicit unsupported operations.
+
+This project is a standalone adapter. It must
+not modify, embed, or become a subcommand of `workslides`.
+
+## Purpose
+
+Build a deterministic CLI that reads a `workslides` `presentation.json` and
+its artifact directory, then produces a reviewable Datatracker submission plan.
+It replaces LLM interpretation of presentation metadata with explicit mapping
+rules.
+
+The tool must state exactly which fields can be submitted, which remain in
+CSWG-controlled metadata, which are unsupported, and what upload it would
+perform. It must not silently discard metadata, invent target fields, create a
+meeting/session, or upload by default.
+
+## Project boundary
+
+Recommended project name: `datatracker-artifact-mapper`.
+
+Recommended command name: `dtmap`.
+
+`workslides` remains responsible for generating presentation artifacts and
+`presentation.json`. This project consumes those files. Reuse of source code,
+packages, commands, or build changes from `workslides` is out of scope.
+
+## Installed Datatracker facts to respect
+
+The following were verified in JJ's installed local Datatracker source on
+2026-12-12. Revalidate against the target installation; fail clearly if its
+behavior differs.
+
+| Material kind | Accepted local extensions | Known target fields |
+|---|---|---|
+| Slides | `.doc`, `.docx`, `.pdf`, `.ppt`, `.pptx`, `.txt` | session, title, uploaded file, approval-related form data |
+| Minutes | `.txt`, `.html`, `.htm`, `.md`, `.pdf` | separate minutes workflow; do not assume it is the slide form |
+
+- HTML is not accepted for slides; it is accepted for minutes.
+- The purpose-built Datatracker API has no verified slide-upload endpoint.
+- Local slide upload uses the authenticated Django form route:
+  `POST /meeting/<meeting-number>/session/<session-id>/slides`.
+- Slide documents are associated with sessions through `SessionPresentation`.
+- Do not use generic Tastypie write methods as a supported upload API without
+  new source-backed proof.
+
+## Input contract
+
+The CLI accepts an explicit `presentation.json` path. It must not search a
+home directory or infer the presentation from the current directory.
+
+Known manifest shape:
+
+```json
+{
+  "title": "Example presentation",
+  "presenters": ["Example Presenter"],
+  "date": "2026-12-11",
+  "summary": "Human-readable summary.",
+  "summary_status": "generated-unreviewed",
+  "artifacts": {
+    "html": "index.html",
+    "pdf": "presentation.pdf",
+    "notes_pdf": "presentation-notes.pdf"
+  },
+  "artifact_sha256": { "pdf": "..." },
+  "links": ["https://example.invalid/"],
+  "source": "README.md",
+  "tool_version": "development"
+}
+```
+
+Optional fields may be omitted. Reject malformed JSON, missing/empty title,
+missing selected artifact, unreadable artifact, and a mismatch for any declared
+artifact hash. Resolve artifact paths relative to the manifest directory unless
+`--artifact-dir` is explicit. Reject paths escaping that directory.
+
+## CLI contract
+
+```sh
+# Default, safe operation: no network or server-side change.
+dtmap plan \
+  --manifest /path/to/presentation.json \
+  --kind slides \
+  --meeting 990 \
+  --session 36229 \
+  --datatracker-url http://127.0.0.1:8000 \
+  --output-dir /tmp/dtmap-plan
+
+# Phase-2 explicit local upload only, after plan review.
+dtmap upload \
+  --plan /tmp/dtmap-plan/submission-plan.json \
+  --cookie-jar /path/to/local-auth.cookies \
+  --confirm-upload
+```
+
+- `plan` is the default if no subcommand is given.
+- `plan` makes no network request and writes only to `--output-dir`.
+- Version 1 requires `--kind slides|minutes`; do not guess from a filename.
+- `--meeting` and `--session` are required. Never create either.
+- Default base URL is only `http://127.0.0.1:8000`.
+- Reject a non-loopback target. A later non-local mode requires separate review.
+- `upload` requires a tool-generated plan, cookie-jar path, and
+  `--confirm-upload` in the same invocation. Never accept a password on the
+  command line.
+
+## Mapping rules
+
+### Slides
+
+| Input | Destination | Rule |
+|---|---|---|
+| `title` | slide-form title | required; preserve after validation |
+| selected `artifacts.pdf` or explicit artifact | slide-form file | required; validate extension |
+| `--meeting`, `--session` | target form route and scope | required CLI inputs; never infer |
+| `summary_status` | upload gate | `generated-unreviewed` blocks upload by default |
+| presenters, date, summary, links, source, tool version | sidecar plan/report | preserve; do not invent target fields |
+| artifact hashes | integrity check and sidecar report | verify; do not claim Datatracker stores them |
+| HTML and notes PDF | sidecar report | do not upload automatically |
+
+Default slide selection is `artifacts.pdf`. An explicit `--artifact <key>` can
+choose another accepted slide artifact.
+
+### Minutes
+
+Version 1 supports minutes validation and planning only. It must identify the
+needed target workflow as unknown until a distinct source-backed minutes adapter
+is designed and tested. Never send minutes to the slides form.
+
+## Plan outputs
+
+`dtmap plan` creates both files in the explicit output directory:
+
+1. `submission-plan.json` — schema-versioned machine-readable plan.
+2. `submission-plan.md` — human-readable review report.
+
+The report includes manifest/artifact locations, selected artifact, byte size,
+calculated SHA-256, requested target, derived route, mapping table, sidecar-only
+fields, blockers/warnings, upload eligibility, and an exact next command only
+when no blocker remains. Do not include passwords, cookies, authorization
+headers, CSRF tokens, or environment dumps.
+
+Example:
+
+```json
+{
+  "schema_version": 1,
+  "operation": "slides-upload",
+  "eligible_for_upload": false,
+  "blockers": ["summary_status is generated-unreviewed"],
+  "target": {
+    "base_url": "http://127.0.0.1:8000",
+    "meeting": "990",
+    "session": "36229",
+    "form_route": "/meeting/990/session/36229/slides"
+  }
+}
+```
+
+## Upload adapter — phase 2 only
+
+Implement only after the plan mode is reviewed.
+
+The upload adapter must:
+
+1. use a pre-existing authenticated local cookie jar, not stored credentials;
+2. GET the planned form and verify target meeting/session identity;
+3. obtain the form's CSRF token;
+4. POST multipart data only to the recorded form route;
+5. save redacted server results and resulting material URL/revision in
+   `upload-result.json` and `upload-result.md`; and
+6. fail closed on login redirects, CSRF failures, target mismatch, unsupported
+   form shape, or non-loopback target.
+
+Do not create meetings, sessions, agendas, groups, users, roles, credentials,
+or approval policy. Do not enable auto-approval without an explicit reviewed
+option and source-backed form-field evidence.
+
+## Security and privacy
+
+- Version 1 is loopback-only; reject Vesta, Internet, shared-test, and
+  production targets.
+- Never put credentials in manifests, plans, reports, Git, shell history,
+  fixtures, logs, or normal output.
+- Redact cookies and CSRF values in every output.
+- Do not upload speaker notes by default.
+- Do not expose or publish JJ's production-derived local IETF database.
+- A local upload is a test artifact, not a CSWG publication.
+
+## Tests
+
+Create deterministic offline tests for:
+
+- complete PDF-slide manifest with valid hash;
+- generated-unreviewed summary blocks upload;
+- reviewed summary permits plan eligibility;
+- missing title, unknown artifact key, unsupported extension, hash mismatch,
+  and attempted path traversal;
+- missing meeting/session and non-loopback target rejection; and
+- minutes reporting an unknown/unsupported upload path.
+
+If phase 2 is implemented, use a local HTTP test server for CSRF GET then
+multipart POST, missing `--confirm-upload`, login redirects, target mismatch,
+and output redaction. An integration test against JJ's local Datatracker is
+separate, opt-in, and requires JJ review first.
+
+## Acceptance criteria
+
+Milestone 1 is complete only when JJ can run `dtmap plan` against a real local
+artifact directory and understand every supported, retained, and blocked field
+without an LLM.
+
+Milestone 2 is complete only after JJ reviews and runs one explicit local upload
+and verifies its title, downloadable artifact, session association, and revision
+in the Datatracker UI.
+
+## Non-goals
+
+- Changing `workslides`.
+- Deploying/configuring Datatracker or Vesta.
+- Public exposure, meeting/session creation, or MCP migration.
+- Automatic approval of AI-generated summaries.
+- Claiming any CSWG policy is decided.

@@ -1,0 +1,5 @@
+# Source archives and generated/local state are not implementation files.
+MCP-*/
+bin/
+plans/
+*.test
