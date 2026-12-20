@@ -1,5 +1,7 @@
 # TODO index
 
+- [ ] 008 - Add separately planned and confirmed pending-slide publication. See [008-explicit-slide-approval-adapter.md](008-explicit-slide-approval-adapter.md).
+
 - [x] 007 - Implement/test reviewed summary-to-slide-abstract planning and confirmed edits; two disposable real updates passed. See [007-slide-abstract-updater.md](007-slide-abstract-updater.md).
 
 - [x] 006 - Implement and test the reviewed explicit local slide-proposal uploader. See [006-slide-proposal-uploader.md](006-slide-proposal-uploader.md).

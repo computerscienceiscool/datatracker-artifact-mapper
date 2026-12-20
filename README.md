@@ -200,3 +200,10 @@ See [current design](docs/mapper-design.md), [user guide](docs/user-guide.md),
 [TODO 006](TODO/006-slide-proposal-uploader.md), and
 [TODO 007](TODO/007-slide-abstract-updater.md). MCP source archives and
 credentials must never be committed.
+
+
+The installed local-fork approval/publication behavior has been investigated
+with disposable fixtures. [TODO 008](TODO/008-explicit-slide-approval-adapter.md)
+and the [proposed approval adapter contract](docs/approval-adapter-spec.md)
+record that work. Proposed `approval-plan`/`approve` commands are not available
+in this build; the existing uploader continues to create pending proposals.
