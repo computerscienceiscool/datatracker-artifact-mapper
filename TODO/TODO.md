@@ -1,5 +1,7 @@
 # TODO index
 
+- [ ] 009 - Implement explicit existing-slide revision planning and confirmed replacement; source inspection only, paused before coding. See [009-explicit-slide-file-revisions.md](009-explicit-slide-file-revisions.md).
+
 - [x] 008 - Implement/test separately planned and confirmed new-deck publication; two disposable CLI publications passed. See [008-explicit-slide-approval-adapter.md](008-explicit-slide-approval-adapter.md).
 
 - [x] 007 - Implement/test reviewed summary-to-slide-abstract planning and confirmed edits; two disposable real updates passed. See [007-slide-abstract-updater.md](007-slide-abstract-updater.md).
