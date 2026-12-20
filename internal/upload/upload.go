@@ -1,5 +1,6 @@
-// Package upload submits reviewed slides as pending proposals through the
-// authenticated local Django form. It never approves or publishes a document.
+// Package upload maps reviewed slide operations to authenticated local Django
+// forms. Run submits pending proposals; publication requires a separate plan
+// and explicit confirmation.
 package upload
 
 import (

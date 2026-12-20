@@ -1,6 +1,6 @@
 # TODO index
 
-- [ ] 008 - Add separately planned and confirmed pending-slide publication. See [008-explicit-slide-approval-adapter.md](008-explicit-slide-approval-adapter.md).
+- [x] 008 - Implement/test separately planned and confirmed new-deck publication; two disposable CLI publications passed. See [008-explicit-slide-approval-adapter.md](008-explicit-slide-approval-adapter.md).
 
 - [x] 007 - Implement/test reviewed summary-to-slide-abstract planning and confirmed edits; two disposable real updates passed. See [007-slide-abstract-updater.md](007-slide-abstract-updater.md).
 

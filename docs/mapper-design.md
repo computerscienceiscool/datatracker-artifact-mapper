@@ -154,3 +154,21 @@ published document or approves one. Metadata changes are not file revisions.
 The form has no transactional compare-and-swap: coordinating simultaneous
 editors remains necessary. Ordinary offline planning remains offline. See the
 README for exact commands, review gates, and scope.
+
+
+## Explicit new-deck publication (TODO 008)
+
+`dtmap approval-plan` checks an unchanged eligible source plan and successful
+pending-upload receipt against authenticated GET resources, manager form, staged
+bytes, and a missing candidate Document. The private snapshot records proposal,
+server-derived canonical name, group/session, and one requested label. The
+initial adapter refuses revisions/collisions, session choosers, and expanded
+requested scope. It does not invent missing proposal API relations.
+
+`dtmap approve --confirm-publication` repeats preflight and submits only title,
+CSRF, and the Approve action. It verifies the resolved approval page, active new
+revision-00 Document, exact single session, and cookie-free file bytes. Private
+checkpoint/final receipts classify uncertainty and prevent repeated use of the
+same plan directory. HTTP helpers are shared with abstract editing; `upload`
+remains proposal-only. The server's concurrency and side-effect limits are in
+[the implemented contract](approval-adapter-spec.md).

@@ -3,8 +3,8 @@
 **Status:** Contract for review; the initial offline presentation planner is
 implemented, and the reviewed explicit local slide-proposal uploader is now
 implemented. The separate existing-slide abstract planner/updater is also
-implemented. Approval/publication, active file revisions, and MCP conversion
-remain pending.
+implemented. Separate confirmed publication of one pending new deck is
+implemented. Active file revisions and MCP conversion remain pending.
 JJ confirmed that this mapper includes slides/artifacts/metadata mapping and
 Workslides generates those inputs. See README.md for the implemented command
 surface and explicit unsupported operations.
@@ -241,3 +241,14 @@ The explicit existing-slide adapter is `dtmap abstract-plan` followed by
 material-edit form's `abstract`, using a separate before/after plan. It does
 not add a summary field to slide upload and cannot target a pending proposal.
 See README and TODO 007 for the exact reviewed contract and concurrency limit.
+
+
+## Separate pending-proposal publication
+
+`dtmap approval-plan` consumes an unchanged eligible submission plan and its
+verified pending-upload receipt, then creates a GET-only review plan.
+`dtmap approve --confirm-publication` rechecks that plan and publishes only a
+new deck in its owning session. It refuses known revision/collision/scope cases,
+verifies signed-out file bytes, and preserves uncertain POST outcomes without
+automatic retries. The server's lack of atomic preconditions remains a disclosed
+limit. See docs/approval-adapter-spec.md for the full implemented contract.

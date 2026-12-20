@@ -79,24 +79,24 @@ func summary(p planner.Plan) (string, error) {
 }
 func abstractRoute(name string) string { return "/doc/" + name + "/material/abstract/" }
 
-type abstractSession struct {
+type materialSession struct {
 	client *http.Client
 	source planner.Plan
 }
 
-func openAbstract(p planner.Plan, cookies string) (*abstractSession, func(), error) {
+func openMaterial(p planner.Plan, cookies string) (*materialSession, func(), error) {
 	base, _ := url.Parse(p.Target.BaseURL)
 	jar, e := readCookies(cookies, base)
 	if e != nil {
 		return nil, nil, e
 	}
 	c, t := localClient(jar)
-	return &abstractSession{client: c, source: p}, t.CloseIdleConnections, nil
+	return &materialSession{client: c, source: p}, t.CloseIdleConnections, nil
 }
-func (s *abstractSession) get(route string, limit int64) ([]byte, error) {
+func (s *materialSession) get(route string, limit int64) ([]byte, error) {
 	r, e := s.client.Get(s.source.Target.BaseURL + route)
 	if e != nil {
-		return nil, errors.New("local abstract preflight request failed")
+		return nil, errors.New("local material request failed")
 	}
 	defer r.Body.Close()
 	if r.StatusCode != 200 {
@@ -104,11 +104,11 @@ func (s *abstractSession) get(route string, limit int64) ([]byte, error) {
 	}
 	b, e := io.ReadAll(io.LimitReader(r.Body, limit+1))
 	if e != nil || int64(len(b)) > limit {
-		return nil, errors.New("abstract response unreadable or too large")
+		return nil, errors.New("material response unreadable or too large")
 	}
 	return b, nil
 }
-func (s *abstractSession) readJSON(route string, dest any) error {
+func (s *materialSession) readJSON(route string, dest any) error {
 	b, e := s.get(route, 8*1024*1024)
 	if e != nil {
 		return e
@@ -121,7 +121,7 @@ func (s *abstractSession) readJSON(route string, dest any) error {
 
 // snapshot verifies identity and session association independently of the edit
 // route, and matches the served revision bytes to the reviewed local artifact.
-func (s *abstractSession) snapshot(name string) (d slideIdentity, old, token string, err error) {
+func (s *materialSession) snapshot(name string) (d slideIdentity, old, token string, err error) {
 	fail := func(message string) (slideIdentity, string, string, error) { return d, "", "", errors.New(message) }
 	if !slideName.MatchString(name) {
 		return fail("explicit canonical slides document name is required")
@@ -276,7 +276,7 @@ func PlanAbstract(o AbstractOptions) (string, string, error) {
 	if e != nil {
 		return "", "", e
 	}
-	s, close, e := openAbstract(p, o.CookieJar)
+	s, close, e := openMaterial(p, o.CookieJar)
 	if e != nil {
 		return "", "", e
 	}
@@ -296,7 +296,7 @@ func PlanAbstract(o AbstractOptions) (string, string, error) {
 	}
 	ap, am := filepath.Join(dir, "abstract-plan.json"), filepath.Join(dir, "abstract-plan.md")
 	md := fmt.Sprintf("# Proposed slide abstract update\n\nDocument: `%s` (revision `%s`)\n\nThis plan has performed GET requests only. Review the exact target and text before running abstract-update.\n\n## Current abstract\n\n%s\n\n## Proposed abstract\n\n%s\n\nSource summary status must remain human-approved. No title, minutes, file, approval, or revision change is requested. Datatracker's form has no atomic compare-and-swap: avoid simultaneous edits.\n", d.Name, d.Rev, old, next)
-	if e = writeAbstractFiles(dir, "abstract-plan", a, md); e != nil {
+	if e = writeOperationFiles(dir, "abstract-plan", a, md); e != nil {
 		return "", "", e
 	}
 	return ap, am, nil
@@ -346,7 +346,7 @@ func UpdateAbstract(o AbstractOptions) (r AbstractResult, err error) {
 	defer os.Remove(filepath.Join(dir, ".abstract-in-progress"))
 	r = AbstractResult{SchemaVersion: 1, Classification: "preflight", PlanPath: path, Document: a.Document.Name, DocumentURL: p.Target.BaseURL + "/doc/" + a.Document.Name + "/", Revision: a.Document.Rev, ArtifactSHA256: p.Artifact.SHA256, OldAbstract: a.OldAbstract, NewAbstract: next}
 	persist := func() error {
-		return writeAbstractFiles(dir, "abstract-result", r, fmt.Sprintf("# Slide abstract result\n\nClassification: **%s**\n\nDocument: %s\n\n%s\n\n## Previous abstract\n\n%s\n\n## Requested abstract\n\n%s\n", r.Classification, r.DocumentURL, r.Message, r.OldAbstract, r.NewAbstract))
+		return writeOperationFiles(dir, "abstract-result", r, fmt.Sprintf("# Slide abstract result\n\nClassification: **%s**\n\nDocument: %s\n\n%s\n\n## Previous abstract\n\n%s\n\n## Requested abstract\n\n%s\n", r.Classification, r.DocumentURL, r.Message, r.OldAbstract, r.NewAbstract))
 	}
 	defer func() {
 		if r.PostAttempted {
@@ -359,7 +359,7 @@ func UpdateAbstract(o AbstractOptions) (r AbstractResult, err error) {
 			}
 		}
 	}()
-	s, close, e := openAbstract(p, o.CookieJar)
+	s, close, e := openMaterial(p, o.CookieJar)
 	if e != nil {
 		return r, failed(e.Error(), false)
 	}
@@ -410,7 +410,7 @@ func UpdateAbstract(o AbstractOptions) (r AbstractResult, err error) {
 	r.Message = "Abstract verified through the edit form; document identity, revision, session association, title, and served slide bytes verified unchanged."
 	return r, nil
 }
-func writeAbstractFiles(dir, stem string, v any, md string) error {
+func writeOperationFiles(dir, stem string, v any, md string) error {
 	b, e := json.MarshalIndent(v, "", "  ")
 	if e != nil {
 		return e

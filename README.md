@@ -187,9 +187,63 @@ preflight and POST. Coordinate edits. Unsupported/permission-denied forms stop
 before POST. The adapter does not approve source summaries or pending proposals.
 The current MCP 503 summaries remain unreviewed; testing uses fictional fixtures.
 
+## Publish a reviewed pending new deck
+
+Publication is a separate operation after `dtmap upload` has returned a verified
+pending-proposal receipt:
+
+```sh
+./bin/dtmap approval-plan \
+  --plan /tmp/new-dtmap-plan/submission-plan.json \
+  --upload-result /tmp/new-dtmap-plan/upload-result.json \
+  --cookie-jar /path/to/private-manager.cookies \
+  --output-dir /tmp/new-approval-plan
+
+# Read approval-plan.md and review the staged file before publishing.
+./bin/dtmap approve \
+  --plan /tmp/new-approval-plan/approval-plan.json \
+  --cookie-jar /path/to/private-manager.cookies \
+  --confirm-publication
+```
+
+`approval-plan` makes GET requests only and writes private JSON/Markdown in a
+new directory outside source artifacts. It verifies the unchanged eligible
+submission plan and pending upload receipt, proposal identity, owning
+meeting/session/group, exact title, staged bytes, manager form, and absence of
+the candidate Document. The plan shows the new canonical document name,
+expected revision 00, requested session label, and file hash/size.
+
+The initial adapter supports one pending **new deck** in one owning session.
+It refuses existing candidates, revision/collision warnings, multiple requested
+labels, session choosers, unsupported forms, resolved proposals, and changed
+inputs/receipts. A submitter's status-only 200 is refused. No title editing,
+file revision, decline, extra session selection, or abstract update is performed.
+Accepted artifact sizes remain limited to 64 MiB; the real integration uses PDFs.
+
+`approve` repeats preflight, checks the snapshot against the reviewed plan, and
+writes a private checkpoint before one POST containing title, CSRF, and
+`approve=approve`. Success requires the expected session redirect, resolved
+approval page, matching new active revision-00 Document, exactly one intended
+session association, and a separate **cookie-free download** with matching bytes.
+The result classification is `published`; `approval-result.json` and `.md`
+record the document URL/ID, revision, proposal, hash, HTTP status, and checks.
+
+Existing receipts or an in-progress marker block repeat use of the same plan
+directory. Unexpected POST results, response loss, or verification failures exit
+5 with `outcome-unknown`: inspect the proposal/document/history without retrying
+automatically. This is not deduplication across newly generated plans.
+
+The server form has no atomic create-if-absent or expected-revision check. A
+concurrent actor can change the candidate between GET and POST. Coordinate edits;
+the client can detect an unexpected resulting revision but cannot undo or
+prevent every race. Approval can trigger normal platform email, post-processing,
+and integration work. Source summary approval and permission to publish are
+separate; these commands never mark AI summaries reviewed. Abstract mapping
+remains an explicit `abstract-plan` / `abstract-update` step after publication.
+
 ## Not implemented yet
 
-Approval/publication, explicit active file revisions, MCP DOCX
+Explicit active file revisions, MCP DOCX
 inventory, conversion, and proposed `dtmap minutes plan/upload` commands remain
 later milestones. No command creates meetings, groups, sessions, or people.
 The default plan command remains offline. Vesta and other non-loopback origins
@@ -202,8 +256,7 @@ See [current design](docs/mapper-design.md), [user guide](docs/user-guide.md),
 credentials must never be committed.
 
 
-The installed local-fork approval/publication behavior has been investigated
-with disposable fixtures. [TODO 008](TODO/008-explicit-slide-approval-adapter.md)
-and the [proposed approval adapter contract](docs/approval-adapter-spec.md)
-record that work. Proposed `approval-plan`/`approve` commands are not available
-in this build; the existing uploader continues to create pending proposals.
+The [approval adapter contract](docs/approval-adapter-spec.md) and
+[TODO 008](TODO/008-explicit-slide-approval-adapter.md) describe the separate
+implemented publication workflow. The existing `upload` command continues to
+create pending proposals only.

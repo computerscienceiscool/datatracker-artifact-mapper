@@ -78,3 +78,23 @@ matching source file and target, and permission to edit the material abstract.
 It writes private before/after receipts, blocks stale inputs and repeat
 attempts, and never approves a proposal or changes minutes. Coordinate with
 other editors because the server form has no atomic stale-edit protection.
+
+
+## Publish a pending new deck
+
+After a successful `dtmap upload`, run `dtmap approval-plan` with the original
+submission plan, upload result, private manager cookie jar, and a new output
+directory. It makes GET requests only and writes `approval-plan.json`/`.md`.
+Review the proposal, staged file, title, meeting/session/group, candidate new
+document name, revision 00, and hash. Then run `dtmap approve --plan ...
+--cookie-jar PRIVATE-FILE --confirm-publication`.
+
+See README for complete commands. The initial adapter refuses existing decks,
+revision warnings, extra session choices, and changed inputs. Success is
+`published` only after approved-state, exact association, revision/title/group,
+and signed-out bytes match. A durable private receipt precedes POST. Inspect
+uncertain outcomes without automatic retries. Coordinate with other editors;
+the server does not provide transactional create-if-absent protection.
+
+Publication does not install the reviewed summary as an abstract. Use the
+separate abstract commands afterward if that change is also intended.

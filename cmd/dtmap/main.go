@@ -22,6 +22,9 @@ func run(args []string, out, errOut io.Writer) int {
 	if len(args) > 0 && (args[0] == "abstract-plan" || args[0] == "abstract-update") {
 		return runAbstract(args[0], args[1:], out, errOut)
 	}
+	if len(args) > 0 && (args[0] == "approval-plan" || args[0] == "approve") {
+		return runApproval(args[0], args[1:], out, errOut)
+	}
 	if len(args) > 0 && args[0] == "upload" {
 		return runUpload(args[1:], out, errOut)
 	}
@@ -29,7 +32,7 @@ func run(args []string, out, errOut io.Writer) int {
 	if len(args) > 0 && args[0] == "plan" {
 		args = args[1:]
 	} else if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
-		fmt.Fprintln(errOut, "unsupported command; use plan, upload, abstract-plan, abstract-update, or version")
+		fmt.Fprintln(errOut, "unsupported command; use plan, upload, abstract-plan, abstract-update, approval-plan, approve, or version")
 		return 2
 	}
 	fs := flag.NewFlagSet("dtmap plan", flag.ContinueOnError)
@@ -162,6 +165,59 @@ func runAbstract(command string, args []string, out, errOut io.Writer) int {
 		return 4
 	}
 	if json.NewEncoder(out).Encode(map[string]string{"classification": r.Classification, "document_url": r.DocumentURL, "result_json": filepath.Join(filepath.Dir(r.PlanPath), "abstract-result.json"), "result_markdown": filepath.Join(filepath.Dir(r.PlanPath), "abstract-result.md")}) != nil {
+		return 5
+	}
+	return 0
+}
+func runApproval(command string, args []string, out, errOut io.Writer) int {
+	fs := flag.NewFlagSet("dtmap "+command, flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	var o upload.ApprovalOptions
+	fs.StringVar(&o.Plan, "plan", "", "Reviewed submission or approval plan")
+	fs.StringVar(&o.CookieJar, "cookie-jar", "", "Private Netscape cookie jar")
+	if command == "approval-plan" {
+		fs.StringVar(&o.UploadResult, "upload-result", "", "Verified pending upload receipt")
+		fs.StringVar(&o.OutputDir, "output-dir", "", "New private output directory")
+	} else {
+		fs.BoolVar(&o.Confirm, "confirm-publication", false, "Explicitly publish one reviewed new slide deck")
+	}
+	if e := fs.Parse(args); e != nil {
+		if e == flag.ErrHelp {
+			if command == "approval-plan" {
+				fmt.Fprintln(errOut, "dtmap approval-plan --plan SUBMISSION-PLAN --upload-result UPLOAD-RESULT --cookie-jar PRIVATE-FILE --output-dir NEW-DIR (GET only)")
+			} else {
+				fmt.Fprintln(errOut, "dtmap approve --plan APPROVAL-PLAN --cookie-jar PRIVATE-FILE --confirm-publication")
+			}
+			return 0
+		}
+		fmt.Fprintln(errOut, "invalid approval options; use --help")
+		return 4
+	}
+	if fs.NArg() != 0 {
+		fmt.Fprintln(errOut, "unexpected approval arguments")
+		return 4
+	}
+	if command == "approval-plan" {
+		jp, mp, e := upload.PlanApproval(o)
+		if e != nil {
+			fmt.Fprintln(errOut, e)
+			return 4
+		}
+		if json.NewEncoder(out).Encode(map[string]string{"approval_plan_json": jp, "approval_plan_markdown": mp}) != nil {
+			return 3
+		}
+		return 0
+	}
+	r, e := upload.Approve(o)
+	if e != nil {
+		fmt.Fprintln(errOut, e)
+		var f *upload.Failure
+		if errors.As(e, &f) && f.Attempted {
+			return 5
+		}
+		return 4
+	}
+	if json.NewEncoder(out).Encode(map[string]string{"classification": r.Classification, "document_url": r.DocumentURL, "revision": r.Revision, "result_json": filepath.Join(filepath.Dir(r.PlanPath), "approval-result.json"), "result_markdown": filepath.Join(filepath.Dir(r.PlanPath), "approval-result.md")}) != nil {
 		return 5
 	}
 	return 0

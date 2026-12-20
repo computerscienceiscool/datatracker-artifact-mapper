@@ -1,8 +1,8 @@
-# Separate pending-slide approval adapter — proposed implementation
+# Separate pending-slide approval adapter — implemented contract
 
-**Status:** Proposed contract for mapper TODO 008. The command names below are
-not implemented. The existing `dtmap upload` still creates pending proposals
-only. This document does not approve real MCP summaries or publish any record.
+**Status:** Implemented for the bounded new-deck/single-session scope in mapper
+TODO 008. The existing `dtmap upload` still creates pending proposals only.
+This contract does not approve real MCP summaries or authorize live publication.
 
 ## Why approval needs its own plan
 
@@ -34,7 +34,7 @@ unchanged eligible source submission plan. Source summary review and permission
 to publish a slide file remain distinct concepts; the tool does not manufacture
 either approval.
 
-## Proposed commands
+## Commands
 
 ```sh
 dtmap approval-plan \
@@ -142,5 +142,7 @@ attempt live MCP 503 approval as part of this implementation test.
 
 [Verified findings, runner, results, and source fingerprints](https://github.com/computerscienceiscool/26-09/blob/main/reports/research/datatracker-slide-publication-findings.md).
 Four scenario groups passed in a disposable database, with preserved controls,
-old-file downloads, and cleanup. That platform-only proof is not an implemented
-or tested dtmap approval command. The next work is this specification's adapter.
+old-file downloads, and cleanup. That earlier platform-only proof is distinct
+from the subsequently implemented adapter and its real CLI integration.
+
+[Adapter implementation proof](https://github.com/computerscienceiscool/26-09/blob/main/reports/research/datatracker-artifact-approval-proof.md).
