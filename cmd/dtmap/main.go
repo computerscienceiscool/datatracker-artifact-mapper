@@ -19,6 +19,9 @@ func run(args []string, out, errOut io.Writer) int {
 		json.NewEncoder(out).Encode(map[string]string{"version": planner.Version})
 		return 0
 	}
+	if len(args) > 0 && (args[0] == "abstract-plan" || args[0] == "abstract-update") {
+		return runAbstract(args[0], args[1:], out, errOut)
+	}
 	if len(args) > 0 && args[0] == "upload" {
 		return runUpload(args[1:], out, errOut)
 	}
@@ -26,7 +29,7 @@ func run(args []string, out, errOut io.Writer) int {
 	if len(args) > 0 && args[0] == "plan" {
 		args = args[1:]
 	} else if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
-		fmt.Fprintln(errOut, "unsupported command; use plan or version")
+		fmt.Fprintln(errOut, "unsupported command; use plan, upload, abstract-plan, abstract-update, or version")
 		return 2
 	}
 	fs := flag.NewFlagSet("dtmap plan", flag.ContinueOnError)
@@ -106,6 +109,59 @@ func runUpload(args []string, out, errOut io.Writer) int {
 		return 4
 	}
 	if json.NewEncoder(out).Encode(map[string]string{"classification": result.Classification, "proposal_url": result.ProposalURL, "result_json": filepath.Join(filepath.Dir(result.PlanPath), "upload-result.json"), "result_markdown": filepath.Join(filepath.Dir(result.PlanPath), "upload-result.md")}) != nil {
+		return 5
+	}
+	return 0
+}
+func runAbstract(command string, args []string, out, errOut io.Writer) int {
+	fs := flag.NewFlagSet("dtmap "+command, flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	var o upload.AbstractOptions
+	fs.StringVar(&o.Plan, "plan", "", "Reviewed submission or abstract plan")
+	fs.StringVar(&o.CookieJar, "cookie-jar", "", "Private Netscape cookie jar")
+	if command == "abstract-plan" {
+		fs.StringVar(&o.Document, "document", "", "Canonical existing slides document name")
+		fs.StringVar(&o.OutputDir, "output-dir", "", "New private output directory")
+	} else {
+		fs.BoolVar(&o.Confirm, "confirm-abstract", false, "Save exactly the reviewed abstract")
+	}
+	if e := fs.Parse(args); e != nil {
+		if e == flag.ErrHelp {
+			if command == "abstract-plan" {
+				fmt.Fprintln(errOut, "dtmap abstract-plan --plan SUBMISSION-PLAN --document SLIDES-NAME --cookie-jar PRIVATE-FILE --output-dir NEW-DIR (GET requests only)")
+			} else {
+				fmt.Fprintln(errOut, "dtmap abstract-update --plan ABSTRACT-PLAN --cookie-jar PRIVATE-FILE --confirm-abstract")
+			}
+			return 0
+		}
+		fmt.Fprintln(errOut, "invalid abstract options; use --help")
+		return 4
+	}
+	if fs.NArg() != 0 {
+		fmt.Fprintln(errOut, "unexpected abstract arguments")
+		return 4
+	}
+	if command == "abstract-plan" {
+		jp, mp, e := upload.PlanAbstract(o)
+		if e != nil {
+			fmt.Fprintln(errOut, e)
+			return 4
+		}
+		if json.NewEncoder(out).Encode(map[string]string{"abstract_plan_json": jp, "abstract_plan_markdown": mp}) != nil {
+			return 3
+		}
+		return 0
+	}
+	r, e := upload.UpdateAbstract(o)
+	if e != nil {
+		fmt.Fprintln(errOut, e)
+		var f *upload.Failure
+		if errors.As(e, &f) && f.Attempted {
+			return 5
+		}
+		return 4
+	}
+	if json.NewEncoder(out).Encode(map[string]string{"classification": r.Classification, "document_url": r.DocumentURL, "result_json": filepath.Join(filepath.Dir(r.PlanPath), "abstract-result.json"), "result_markdown": filepath.Join(filepath.Dir(r.PlanPath), "abstract-result.md")}) != nil {
 		return 5
 	}
 	return 0

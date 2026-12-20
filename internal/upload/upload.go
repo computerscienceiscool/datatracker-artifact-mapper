@@ -4,7 +4,6 @@ package upload
 
 import (
 	"bytes"
-	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -12,7 +11,6 @@ import (
 	"fmt"
 	"io"
 	"mime/multipart"
-	"net"
 	"net/http"
 	"net/http/cookiejar"
 	"net/url"
@@ -127,25 +125,8 @@ func Run(o Options) (result Result, err error) {
 	if e != nil {
 		return result, failed(e.Error(), false)
 	}
-	transport := &http.Transport{Proxy: nil, DisableKeepAlives: true, ForceAttemptHTTP2: false, TLSHandshakeTimeout: 5 * time.Second, ResponseHeaderTimeout: 15 * time.Second}
-	transport.DialContext = func(ctx context.Context, network, address string) (net.Conn, error) {
-		host, port, e := net.SplitHostPort(address)
-		if e != nil {
-			return nil, errors.New("invalid local endpoint")
-		}
-		ips, e := net.DefaultResolver.LookupIPAddr(ctx, host)
-		if e != nil || len(ips) == 0 {
-			return nil, errors.New("local target did not resolve")
-		}
-		for _, ip := range ips {
-			if !ip.IP.IsLoopback() {
-				return nil, errors.New("non-loopback target refused")
-			}
-		}
-		return (&net.Dialer{Timeout: 5 * time.Second}).DialContext(ctx, network, net.JoinHostPort(ips[0].IP.String(), port))
-	}
+	client, transport := localClient(jar)
 	defer transport.CloseIdleConnections()
-	client := &http.Client{Transport: transport, Jar: jar, Timeout: 30 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	get := func(route string) ([]byte, error) {
 		req, e := http.NewRequest("GET", p.Target.BaseURL+route, nil)
 		if e != nil {

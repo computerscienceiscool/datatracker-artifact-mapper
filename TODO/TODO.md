@@ -1,5 +1,7 @@
 # TODO index
 
+- [x] 007 - Implement/test reviewed summary-to-slide-abstract planning and confirmed edits; two disposable real updates passed. See [007-slide-abstract-updater.md](007-slide-abstract-updater.md).
+
 - [x] 006 - Implement and test the reviewed explicit local slide-proposal uploader. See [006-slide-proposal-uploader.md](006-slide-proposal-uploader.md).
 
 - [x] 005 - Presentation planner implemented/tested; JJ confirmed plan review. See [005-presentation-artifact-planner.md](005-presentation-artifact-planner.md).

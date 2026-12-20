@@ -2,8 +2,9 @@
 
 **Status:** Contract for review; the initial offline presentation planner is
 implemented, and the reviewed explicit local slide-proposal uploader is now
-implemented. Approval/publication, abstract updates, active revisions, and
-MCP conversion remain pending.
+implemented. The separate existing-slide abstract planner/updater is also
+implemented. Approval/publication, active file revisions, and MCP conversion
+remain pending.
 JJ confirmed that this mapper includes slides/artifacts/metadata mapping and
 Workslides generates those inputs. See README.md for the implemented command
 surface and explicit unsupported operations.
@@ -231,3 +232,12 @@ in the Datatracker UI.
 - Public exposure, meeting/session creation, or MCP migration.
 - Automatic approval of AI-generated summaries.
 - Claiming any CSWG policy is decided.
+
+
+## Implemented separate slide-abstract operation
+
+The explicit existing-slide adapter is `dtmap abstract-plan` followed by
+`dtmap abstract-update --confirm-abstract`. It maps reviewed `summary` to the
+material-edit form's `abstract`, using a separate before/after plan. It does
+not add a summary field to slide upload and cannot target a pending proposal.
+See README and TODO 007 for the exact reviewed contract and concurrency limit.

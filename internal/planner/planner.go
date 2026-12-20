@@ -369,24 +369,34 @@ func Markdown(p Plan) string {
 	return b.String()
 }
 
-// WriteFiles reserves a new output directory, refuses collisions, and replaces
-// each temporary file atomically. Readers should wait for successful CLI exit.
-func WriteFiles(p Plan, dir string) (string, string, error) {
+// ReserveOutputDir reserves a private new directory outside source inputs.
+func ReserveOutputDir(root, dir string) (string, error) {
 	abs, err := filepath.Abs(dir)
 	if err != nil || dir == "" {
-		return "", "", errors.New("output directory is required")
+		return "", errors.New("output directory is required")
 	}
 	parent, err := filepath.EvalSymlinks(filepath.Dir(abs))
 	if err != nil {
-		return "", "", errors.New("output parent must already exist")
+		return "", errors.New("output parent must already exist")
 	}
 	abs = filepath.Join(parent, filepath.Base(abs))
-	if within(p.ArtifactRoot, abs) {
-		return "", "", errors.New("output must be outside the artifact input directory")
+	if within(root, abs) {
+		return "", errors.New("output must be outside the artifact input directory")
 	}
 	if err := os.Mkdir(abs, 0700); err != nil {
-		return "", "", errors.New("output directory must be new and writable; existing plans are never overwritten")
+		return "", errors.New("output directory must be new and writable; existing plans are never overwritten")
 	}
+	return abs, nil
+}
+
+// WriteFiles atomically finalizes each plan file in a new reserved directory.
+// Readers should wait for successful CLI exit before consuming the pair.
+func WriteFiles(p Plan, dir string) (string, string, error) {
+	abs, err := ReserveOutputDir(p.ArtifactRoot, dir)
+	if err != nil {
+		return "", "", err
+	}
+
 	success := false
 	defer func() {
 		if !success {
@@ -428,28 +438,34 @@ func WriteFiles(p Plan, dir string) (string, string, error) {
 // ReadPlan rejects ambiguous or unexpected plan fields before any upload work.
 func ReadPlan(path string) (Plan, error) {
 	var p Plan
+	err := ReadStructured(path, &p)
+	return p, err
+}
+
+// ReadStructured validates bounded, unique-key JSON and rejects unknown fields.
+func ReadStructured(path string, dest any) error {
 	f, err := os.Open(path)
 	if err != nil {
-		return p, errors.New("cannot open submission plan")
+		return errors.New("cannot open submission plan")
 	}
 	defer f.Close()
 	raw, err := io.ReadAll(io.LimitReader(f, 4*1024*1024+1))
 	if err != nil || len(raw) > 4*1024*1024 {
-		return p, errors.New("submission plan is unreadable or too large")
+		return errors.New("submission plan is unreadable or too large")
 	}
 	d := json.NewDecoder(strings.NewReader(string(raw)))
 	if uniqueValue(d) != nil {
-		return p, errors.New("invalid or duplicate plan JSON")
+		return errors.New("invalid or duplicate plan JSON")
 	}
 	if _, err := d.Token(); err != io.EOF {
-		return p, errors.New("plan must contain one JSON object")
+		return errors.New("plan must contain one JSON object")
 	}
 	d = json.NewDecoder(strings.NewReader(string(raw)))
 	d.DisallowUnknownFields()
-	if d.Decode(&p) != nil {
-		return p, errors.New("invalid submission plan schema")
+	if d.Decode(dest) != nil {
+		return errors.New("invalid submission plan schema")
 	}
-	return p, nil
+	return nil
 }
 
 // Revalidate rebuilds the security-relevant mapping from the unchanged inputs.

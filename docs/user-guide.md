@@ -62,3 +62,19 @@ Markdown can be imported into a generic collaboration editor, edited by people,
 and snapshotted after review. Publish the immutable snapshot, not a mutable
 live document. MCP identity and target mapping remain mapper data, never
 collaboration-editor metadata.
+
+
+## Put a reviewed summary in an existing slide abstract
+
+Use `dtmap abstract-plan` with the submission plan, existing canonical slides
+name, private cookie jar, and a new output directory. Read the resulting
+`abstract-plan.md`; it shows exact current and proposed abstracts. Then use
+`dtmap abstract-update --plan .../abstract-plan.json --cookie-jar PRIVATE-FILE
+--confirm-abstract`. Full commands and limits are in the README.
+
+This is separate from `dtmap upload`. A pending proposal cannot be used as an
+existing document. The updater requires a human-approved source summary,
+matching source file and target, and permission to edit the material abstract.
+It writes private before/after receipts, blocks stale inputs and repeat
+attempts, and never approves a proposal or changes minutes. Coordinate with
+other editors because the server form has no atomic stale-edit protection.

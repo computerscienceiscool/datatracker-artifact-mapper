@@ -41,7 +41,7 @@ Credential-like fields are rejected; credentials do not belong in manifests.
   route. It never invents a `summary` field on the slide-upload form.
 - The complete manifest remains in `retained_metadata` and the Markdown report,
   including summaries, presenters, dates, links, hashes, source context, and
-  other artifacts. Summary-to-abstract updates need a separate verified adapter.
+  other artifacts. Summary-to-abstract changes use the separate explicit commands below.
 - Only exact `summary_status: human-approved` clears the summary-review gate.
   All unreviewed, rejected, missing, or unknown statuses remain blockers. The
   planner does not provide an approval command or verify who set that status.
@@ -49,7 +49,7 @@ Credential-like fields are rejected; credentials do not belong in manifests.
   retains a separate publication-review blocker.
 - Only loopback origins are accepted. Planning makes no HTTP or DNS requests;
   it does not verify that the target exists or that the user has permission.
-- `eligible_for_upload` describes file/review gates only. an explicit slide uploader is available and records `upload_implemented: true`
+- `eligible_for_upload` describes file/review gates only. An explicit slide uploader is available and records `upload_implemented: true`
   for slide plans. It does not publish or approve the submission.
 
 ### Formats
@@ -82,10 +82,10 @@ Successful planning exits 0 even when the report has blockers; inspect
 
 | Exit | Meaning |
 |---|---|
-| 0 | Plan/version/help completed; review blockers separately |
+| 0 | Command completed; review plan blockers separately |
 | 2 | Invalid invocation or input; no plan written |
 | 3 | Output collision or write failure |
-| 4 | Upload refused before POST |
+| 4 | Upload/abstract command refused before POST |
 | 5 | POST attempted; result uncertain or could not be safely recorded |
 
 ## Upload reviewed slides as pending proposals
@@ -134,9 +134,62 @@ exit 4. Existing result files or an in-progress marker block a repeat attempt
 for that plan directory. This is not global deduplication across new plans.
 No response bodies, cookies, CSRF values, or authorization headers are saved.
 
+## Update a reviewed summary as an existing slide abstract
+
+A pending proposal has no published slide document yet. After the ordinary
+Datatracker approval process has produced an existing document, target its
+canonical **document name**, not a proposal ID or the meeting's minutes name:
+
+```sh
+./bin/dtmap abstract-plan \
+  --plan /tmp/new-dtmap-plan/submission-plan.json \
+  --document slides-MEETING-sessa-DECK \
+  --cookie-jar /path/to/private-auth.cookies \
+  --output-dir /tmp/new-abstract-plan
+
+# Read abstract-plan.md and check both target and old/new text before saving.
+./bin/dtmap abstract-update \
+  --plan /tmp/new-abstract-plan/abstract-plan.json \
+  --cookie-jar /path/to/private-auth.cookies \
+  --confirm-abstract
+```
+
+Replace the example name with the existing lowercase canonical slide name.
+The first command makes GET requests only. It requires the unchanged eligible
+submission plan and a nonempty reviewed `summary` (maximum 64 KiB). It writes
+private JSON/Markdown files outside source inputs; the directory must be new.
+This operation is online even though the ordinary `dtmap plan` remains offline.
+
+Before saving, the updater rechecks the summary, original manifest/artifacts,
+explicit meeting/session, document ID/name/type/title/owning group/revision,
+session association, served file hash, and current abstract. The selected
+session must belong to the owning group in this initial adapter. It compares
+legacy API identity with the current document JSON view so stale document
+metadata is refused. The authenticated form supplies the current abstract and
+CSRF token. Summary line endings are normalized to LF for HTML form roundtrips.
+
+One POST sends only `abstract` and `csrfmiddlewaretoken` through
+`/doc/<name>/material/abstract/`. It changes no requested file, title, revision,
+approval state, meeting abstract, or minutes. A change to this one shared
+Document is visible wherever that same Document's abstract is rendered.
+Datatracker records the normal abstract-change history event.
+
+Success is `abstract-updated`, with the saved text, identity/revision, session
+link, and file bytes checked again. Private `abstract-result.json` and `.md`
+receipts include before/after text, document URL, file hash, observed revision,
+HTTP status, and outcome. A durable checkpoint precedes POST. Existing receipts
+or an in-progress marker block reuse of the same directory. Uncertain POSTs
+exit 5: inspect the document/history and do not retry automatically.
+
+**Concurrency limit:** Datatracker's edit form has no atomic compare-and-swap.
+These GET checks cannot prevent another editor from changing a document between
+preflight and POST. Coordinate edits. Unsupported/permission-denied forms stop
+before POST. The adapter does not approve source summaries or pending proposals.
+The current MCP 503 summaries remain unreviewed; testing uses fictional fixtures.
+
 ## Not implemented yet
 
-Abstract updates, approval/publication, explicit active revisions, MCP DOCX
+Approval/publication, explicit active file revisions, MCP DOCX
 inventory, conversion, and proposed `dtmap minutes plan/upload` commands remain
 later milestones. No command creates meetings, groups, sessions, or people.
 The default plan command remains offline. Vesta and other non-loopback origins
@@ -144,5 +197,6 @@ are refused by the uploader.
 
 See [current design](docs/mapper-design.md), [user guide](docs/user-guide.md),
 [TODO 005](TODO/005-presentation-artifact-planner.md), and
-[TODO 006](TODO/006-slide-proposal-uploader.md). MCP source archives and
+[TODO 006](TODO/006-slide-proposal-uploader.md), and
+[TODO 007](TODO/007-slide-abstract-updater.md). MCP source archives and
 credentials must never be committed.

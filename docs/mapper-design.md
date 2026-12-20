@@ -132,3 +132,25 @@ document association.
 
 The external handoff draft is
 [collab-editor-requirements.md](collab-editor-requirements.md).
+
+
+## Explicit existing-slide abstract adapter (TODO 007)
+
+`dtmap abstract-plan` consumes a reviewed unchanged submission plan plus an
+explicit existing slide document name. It makes authenticated GET requests and
+writes a private before/after plan. `dtmap abstract-update --confirm-abstract`
+revalidates that source and target snapshot, submits only abstract/CSRF through
+the existing Django material-edit form, and verifies saved text and unchanged
+observed revision/file bytes. It reuses the uploader's loopback transport and
+private cookie parser. Receipts checkpoint POST uncertainty and prevent silent
+retry in the same plan directory.
+
+Legacy document API identity is corroborated with `/doc/<name>/doc.json`;
+current abstract and CSRF come from the authenticated form. Session association
+and served artifact bytes must match the reviewed input. This initial adapter
+requires owner/session group equality. It never treats a pending proposal as a
+published document or approves one. Metadata changes are not file revisions.
+
+The form has no transactional compare-and-swap: coordinating simultaneous
+editors remains necessary. Ordinary offline planning remains offline. See the
+README for exact commands, review gates, and scope.
