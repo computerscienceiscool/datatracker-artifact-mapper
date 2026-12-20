@@ -12,12 +12,15 @@ those outputs and maps them to Datatracker, including slides. Build with
   --output-dir /tmp/new-presentation-plan
 ```
 
-This currently writes only JSON and Markdown review plans. It makes no network
-request and has no upload adapter. The output directory must be new and outside
+Planning writes JSON and Markdown review plans and makes no network request.
+After review, the separate `dtmap upload` command can submit a pending slide
+proposal with explicit confirmation and a private authenticated cookie jar. The output directory must be new and outside
 the input directory. Full input metadata remains in the report; the slide form
 mapping contains only supported title/file/target information. Unreviewed AI
 summaries remain blockers. See [the README](../README.md) for the complete
 implemented CLI, file formats, flags, status meanings, and exit codes.
+The uploader verifies the pending proposal and staged bytes; it does not approve
+or publish slides, update abstracts, or implement the future Minutes adapter.
 
 ## Safe boundary
 

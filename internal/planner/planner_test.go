@@ -42,7 +42,7 @@ func TestPlanPreservesMetadataAndUsesExplicitTargets(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !p.Eligible || p.UploadImplemented || p.Target.VerifiedOnline {
+	if !p.Eligible || !p.UploadImplemented || p.Target.VerifiedOnline {
 		t.Fatalf("unexpected planning gates: %+v", p)
 	}
 	if p.Target.FormRoute != "/meeting/mcp-503-cswg-workshop-status/session/36233/slides" || p.Mapping["title"] != "JJ Example Deck" || len(p.Mapping) != 1 {

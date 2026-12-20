@@ -19,7 +19,7 @@ import (
 	"unicode/utf8"
 )
 
-const Version = "0.1.0-plan-only"
+const Version = "0.2.0-proposals"
 
 type Options struct {
 	Manifest, ArtifactDir, Artifact, Kind, Meeting, Session, BaseURL string
@@ -226,6 +226,7 @@ func Build(o Options) (Plan, error) {
 	if len(p.UnknownFields) > 0 {
 		p.Warnings = append(p.Warnings, "Unknown manifest fields are retained without target mapping.")
 	}
+	p.UploadImplemented = o.Kind == "slides"
 	p.Operation = "slides-upload"
 	if o.Kind == "slides" {
 		p.Mapping["title"] = m.Title
@@ -243,7 +244,7 @@ func Build(o Options) (Plan, error) {
 	if !p.Artifact.DeclaredHash {
 		p.Warnings = append(p.Warnings, "Selected artifact had no declared hash; the calculated hash is recorded.")
 	}
-	p.Warnings = append(p.Warnings, "Offline plan: target existence, permissions, and installed allowlist have not been verified online.", "This build has no upload adapter. Eligibility covers file/review gates only.", "Summary, presenters, date, links, and other metadata are retained; they are not slide-upload form fields.")
+	p.Warnings = append(p.Warnings, "Offline plan: target existence, permissions, and installed allowlist have not been verified online.", "The explicit uploader submits pending slide proposals only; eligibility covers file/review gates, not server validation.", "Summary, presenters, date, links, and other metadata are retained; they are not slide-upload form fields.")
 	p.Eligible = len(p.Blockers) == 0
 	return p, nil
 }
@@ -343,7 +344,7 @@ func JSON(p Plan) ([]byte, error) {
 func Markdown(p Plan) string {
 	esc := func(s string) string { return strings.ReplaceAll(strings.ReplaceAll(s, "|", "\\|"), "\n", " ") }
 	var b strings.Builder
-	fmt.Fprintf(&b, "# Datatracker submission plan\n\n**Plan only. No network requests or uploads were made.**\n\nFile/review eligibility: **%t**. Upload implemented: **false**.\n\n", p.Eligible)
+	fmt.Fprintf(&b, "# Datatracker submission plan\n\n**Plan only. No network requests or uploads were made.**\n\nFile/review eligibility: **%t**. Upload implemented: **%t**.\n\n", p.Eligible, p.UploadImplemented)
 	fmt.Fprintf(&b, "| Item | Value |\n|---|---|\n| Manifest | %s |\n| Artifact root | %s |\n| Target origin | %s |\n| Meeting | %s |\n| Session | %s |\n| Form route | %s |\n| Selected file | %s |\n| Bytes | %d |\n| SHA-256 | %s |\n\n", esc(p.Manifest), esc(p.ArtifactRoot), esc(p.Target.BaseURL), esc(p.Target.Meeting), esc(p.Target.Session), esc(p.Target.FormRoute), esc(p.Artifact.Path), p.Artifact.Bytes, p.Artifact.SHA256)
 	if p.Operation == "slides-upload" {
 		b.WriteString("## Supported slide-form mapping\n\n| Field | Value |\n|---|---|\n")
@@ -353,7 +354,7 @@ func Markdown(p Plan) string {
 	}
 	b.WriteString("## Blockers\n\n")
 	if len(p.Blockers) == 0 {
-		b.WriteString("None at the file/review gate. There is still no upload adapter in this build.\n")
+		b.WriteString("None at the file/review gate. Upload still requires explicit confirmation and does not approve or publish the proposal.\n")
 	}
 	for _, s := range p.Blockers {
 		fmt.Fprintf(&b, "- %s\n", s)
@@ -422,4 +423,55 @@ func WriteFiles(p Plan, dir string) (string, string, error) {
 	}
 	success = true
 	return filepath.Join(abs, "submission-plan.json"), filepath.Join(abs, "submission-plan.md"), nil
+}
+
+// ReadPlan rejects ambiguous or unexpected plan fields before any upload work.
+func ReadPlan(path string) (Plan, error) {
+	var p Plan
+	f, err := os.Open(path)
+	if err != nil {
+		return p, errors.New("cannot open submission plan")
+	}
+	defer f.Close()
+	raw, err := io.ReadAll(io.LimitReader(f, 4*1024*1024+1))
+	if err != nil || len(raw) > 4*1024*1024 {
+		return p, errors.New("submission plan is unreadable or too large")
+	}
+	d := json.NewDecoder(strings.NewReader(string(raw)))
+	if uniqueValue(d) != nil {
+		return p, errors.New("invalid or duplicate plan JSON")
+	}
+	if _, err := d.Token(); err != io.EOF {
+		return p, errors.New("plan must contain one JSON object")
+	}
+	d = json.NewDecoder(strings.NewReader(string(raw)))
+	d.DisallowUnknownFields()
+	if d.Decode(&p) != nil {
+		return p, errors.New("invalid submission plan schema")
+	}
+	return p, nil
+}
+
+// Revalidate rebuilds the security-relevant mapping from the unchanged inputs.
+// Old plan-only tool versions remain readable; build capability flags and
+// explanatory warnings are not approval evidence.
+func Revalidate(p Plan) (Plan, error) {
+	if p.SchemaVersion != 1 || p.Operation != "slides-upload" || !p.Eligible || len(p.Blockers) != 0 {
+		return p, errors.New("only eligible, reviewed slide plans can be uploaded")
+	}
+	fresh, err := Build(Options{Manifest: p.Manifest, ArtifactDir: p.ArtifactRoot, Artifact: p.Artifact.Key, Kind: "slides", Meeting: p.Target.Meeting, Session: p.Target.Session, BaseURL: p.Target.BaseURL})
+	if err != nil {
+		return p, errors.New("plan inputs no longer validate")
+	}
+	if !fresh.Eligible || p.ManifestSHA256 != fresh.ManifestSHA256 || p.AllowlistProfile != fresh.AllowlistProfile || p.ArtifactRoot != fresh.ArtifactRoot || p.Artifact != fresh.Artifact || p.Target != fresh.Target {
+		return p, errors.New("plan inputs or target changed; generate and review a new plan")
+	}
+	originalMap, _ := json.Marshal(p.Mapping)
+	freshMap, _ := json.Marshal(fresh.Mapping)
+	originalMeta, _ := json.Marshal(p.RetainedMetadata)
+	freshMeta, _ := json.Marshal(fresh.RetainedMetadata)
+	if string(originalMap) != string(freshMap) || string(originalMeta) != string(freshMeta) {
+		return p, errors.New("plan mapping or retained metadata changed; generate a new plan")
+	}
+	return fresh, nil
 }

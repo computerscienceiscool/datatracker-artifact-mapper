@@ -5,10 +5,10 @@ team's presentation format. **This separate project maps those outputs to
 Datatracker, including slides.** It also owns the planned MCP minutes mapping
 workflow. It does not generate slides or modify Workslides.
 
-## Implemented: offline submission plans
+## Offline submission plans
 
-Requires Go 1.24 or newer; tested with the already-installed Go 1.24.13.
-No third-party Go dependency is needed.
+Requires Go 1.26 or newer; tested with the already-installed Go 1.26.9.
+The form adapter uses the pinned `golang.org/x/net/html` parser.
 
 ```sh
 make test
@@ -49,8 +49,8 @@ Credential-like fields are rejected; credentials do not belong in manifests.
   retains a separate publication-review blocker.
 - Only loopback origins are accepted. Planning makes no HTTP or DNS requests;
   it does not verify that the target exists or that the user has permission.
-- `eligible_for_upload` describes file/review gates only. **This build has no
-  upload adapter**, and always records `upload_implemented: false`.
+- `eligible_for_upload` describes file/review gates only. an explicit slide uploader is available and records `upload_implemented: true`
+  for slide plans. It does not publish or approve the submission.
 
 ### Formats
 
@@ -85,15 +85,64 @@ Successful planning exits 0 even when the report has blockers; inspect
 | 0 | Plan/version/help completed; review blockers separately |
 | 2 | Invalid invocation or input; no plan written |
 | 3 | Output collision or write failure |
-| 4 | Upload command unavailable in this plan-only build |
+| 4 | Upload refused before POST |
+| 5 | POST attempted; result uncertain or could not be safely recorded |
+
+## Upload reviewed slides as pending proposals
+
+```sh
+./bin/dtmap upload \
+  --plan /tmp/new-dtmap-plan/submission-plan.json \
+  --cookie-jar /path/to/private-auth.cookies \
+  --confirm-upload
+```
+
+Use a pre-existing authenticated Netscape-format cookie jar for the planned
+loopback origin. It must be a private regular file with no group/other access
+(mode 0600 recommended). No password or cookie value is accepted on the command
+line. Cookies marked Secure are used only with HTTPS. The client ignores proxy
+environment variables, disables automatic redirects, and pins connections to
+verified loopback addresses, including when the name `localhost` is used.
+
+The uploader rebuilds the plan from the unchanged manifest/artifacts and
+compares the target, mapping, retained metadata, hashes, and review gates.
+Schema-1 plans from the earlier plan-only build remain readable; capability
+flags are not treated as approval evidence. Modified or unreviewed inputs must
+be reviewed and replanned. Reviewing a plan does not itself change the source
+manifest's summary-review status. Use the source metadata's normal human-review
+workflow before making a new eligible plan; this tool never marks it approved.
+
+The installed upload view does not enforce the meeting-number/session-ID
+relationship itself. This client checks it using GET-only legacy resources for
+the session, meeting, and group, then parses the authenticated upload form and
+its CSRF token. Unsupported API/form shapes, login redirects, or identity
+mismatches stop before POST. This is a tested form adapter, not a claimed
+stable slide-upload API. These preflight reads are not a server transaction.
+
+One multipart POST sends only `title`, `file`, and `csrfmiddlewaretoken`.
+It deliberately omits `approved` and scope-expansion fields, even for a chair.
+The expected session-page redirect is handled explicitly. The client locates
+the new pending proposal, verifies its title/pending view, and downloads its
+staged file to compare bytes. Uploads are limited to 64 MiB in this version.
+
+`upload-result.json` and `upload-result.md` are saved beside the reviewed plan
+with private permissions. Success is `proposal-pending`: the result names a
+proposal URL/ID, not a published document or active revision. No abstract is
+updated. A durable checkpoint is written before POST. An unknown result exits
+5 and says to inspect the server without retrying; login/preflight failures
+exit 4. Existing result files or an in-progress marker block a repeat attempt
+for that plan directory. This is not global deduplication across new plans.
+No response bodies, cookies, CSRF values, or authorization headers are saved.
 
 ## Not implemented yet
 
-Authenticated upload, abstract updates, revisions, MCP DOCX inventory,
-conversion, and the proposed `dtmap minutes plan/upload` commands are later
-milestones. No command creates Datatracker meetings, groups, sessions, or people.
-Planning does not contact or change Datatracker, including Vesta.
+Abstract updates, approval/publication, explicit active revisions, MCP DOCX
+inventory, conversion, and proposed `dtmap minutes plan/upload` commands remain
+later milestones. No command creates meetings, groups, sessions, or people.
+The default plan command remains offline. Vesta and other non-loopback origins
+are refused by the uploader.
 
 See [current design](docs/mapper-design.md), [user guide](docs/user-guide.md),
-and [TODO 005](TODO/005-presentation-artifact-planner.md). The MCP source archive
-is read-only input and is excluded from Git.
+[TODO 005](TODO/005-presentation-artifact-planner.md), and
+[TODO 006](TODO/006-slide-proposal-uploader.md). MCP source archives and
+credentials must never be committed.

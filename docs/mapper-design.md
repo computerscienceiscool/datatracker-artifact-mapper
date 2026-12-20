@@ -27,7 +27,11 @@ mapping; they are not silently discarded or invented as upload-form fields.
 
 Both existing MCP 503 summaries are unreviewed. Plans must retain that status
 and block upload eligibility. Planning does not approve the summary.
-Publication is a separate, reviewed adapter milestone. MCP inventory and
+The reviewed `dtmap upload` adapter now submits pending slide proposals through
+the authenticated local form. It checks target identity and CSRF, verifies the
+new pending proposal and file bytes, and records a private receipt. It does not
+approve/publish a deck, update abstracts, or create an active revision.
+MCP inventory and
 Minutes conversion remain separate work; this milestone does not implement
 those commands.
 

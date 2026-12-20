@@ -1,6 +1,8 @@
 # TODO index
 
-- [ ] 005 - Presentation planner implemented/tested; JJ plan review pending. See [005-presentation-artifact-planner.md](005-presentation-artifact-planner.md).
+- [x] 006 - Implement and test the reviewed explicit local slide-proposal uploader. See [006-slide-proposal-uploader.md](006-slide-proposal-uploader.md).
+
+- [x] 005 - Presentation planner implemented/tested; JJ confirmed plan review. See [005-presentation-artifact-planner.md](005-presentation-artifact-planner.md).
 
 - [ ] 001 - Build a read-only MCP inventory and catalog. See [001-plan-engine.md](001-plan-engine.md).
 - [ ] 002 - Validate MCP-to-target mappings and generate offline Minutes plans. See [002-cli-contract-tests.md](002-cli-contract-tests.md).

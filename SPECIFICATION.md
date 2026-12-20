@@ -1,7 +1,9 @@
 # Datatracker Artifact Mapper — implementation specification
 
 **Status:** Contract for review; the initial offline presentation planner is
-implemented, with publication and MCP-conversion milestones still pending.
+implemented, and the reviewed explicit local slide-proposal uploader is now
+implemented. Approval/publication, abstract updates, active revisions, and
+MCP conversion remain pending.
 JJ confirmed that this mapper includes slides/artifacts/metadata mapping and
 Workslides generates those inputs. See README.md for the implemented command
 surface and explicit unsupported operations.
@@ -163,9 +165,11 @@ Example:
 }
 ```
 
-## Upload adapter — phase 2 only
+## Upload adapter — reviewed phase 2
 
-Implement only after the plan mode is reviewed.
+JJ reviewed the plans and requested this implementation. The current uploader
+submits pending proposals only; see README.md for tested compatibility and
+remaining limits. It does not treat plan review as summary approval.
 
 The upload adapter must:
 
