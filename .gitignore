@@ -3,3 +3,6 @@ MCP-*/
 bin/
 plans/
 *.test
+
+# Private login sessions must never be tracked.
+*.cookies

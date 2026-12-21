@@ -15,6 +15,9 @@ import (
 )
 
 func run(args []string, out, errOut io.Writer) int {
+	if len(args) > 0 && (args[0] == "login" || args[0] == "auth-status") {
+		return runAuth(args[0], args[1:], out, errOut)
+	}
 	if len(args) > 0 && args[0] == "version" {
 		json.NewEncoder(out).Encode(map[string]string{"version": planner.Version})
 		return 0
@@ -35,7 +38,7 @@ func run(args []string, out, errOut io.Writer) int {
 	if len(args) > 0 && args[0] == "plan" {
 		args = args[1:]
 	} else if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
-		fmt.Fprintln(errOut, "unsupported command; use plan, upload, abstract-plan, abstract-update, approval-plan, approve, revision-plan, revise, or version")
+		fmt.Fprintln(errOut, "unsupported command; use plan, upload, abstract-plan, abstract-update, approval-plan, approve, revision-plan, revise, login, auth-status, or version")
 		return 2
 	}
 	fs := flag.NewFlagSet("dtmap plan", flag.ContinueOnError)
@@ -95,7 +98,7 @@ func runUpload(args []string, out, errOut io.Writer) int {
 	fs.BoolVar(&o.Confirm, "confirm-upload", false, "Explicitly submit one pending slide proposal")
 	if err := fs.Parse(args); err != nil {
 		if err == flag.ErrHelp {
-			fmt.Fprintln(errOut, "dtmap upload --plan PATH --cookie-jar PRIVATE-FILE --confirm-upload")
+			fmt.Fprintln(errOut, "dtmap upload --plan PATH [--cookie-jar PRIVATE-FILE] --confirm-upload")
 			return 0
 		}
 		fmt.Fprintln(errOut, "invalid upload options; use upload --help")
@@ -104,6 +107,14 @@ func runUpload(args []string, out, errOut io.Writer) int {
 	if fs.NArg() != 0 {
 		fmt.Fprintln(errOut, "unexpected upload arguments")
 		return 4
+	}
+	if o.CookieJar == "" && o.Confirm {
+		var e error
+		o.CookieJar, e = savedCookies("upload", o.Plan, "")
+		if e != nil {
+			fmt.Fprintln(errOut, e)
+			return 4
+		}
 	}
 	result, err := upload.Run(o)
 	if err != nil {
@@ -134,9 +145,9 @@ func runAbstract(command string, args []string, out, errOut io.Writer) int {
 	if e := fs.Parse(args); e != nil {
 		if e == flag.ErrHelp {
 			if command == "abstract-plan" {
-				fmt.Fprintln(errOut, "dtmap abstract-plan --plan SUBMISSION-PLAN --document SLIDES-NAME --cookie-jar PRIVATE-FILE --output-dir NEW-DIR (GET requests only)")
+				fmt.Fprintln(errOut, "dtmap abstract-plan --plan SUBMISSION-PLAN --document SLIDES-NAME [--cookie-jar PRIVATE-FILE] --output-dir NEW-DIR (GET requests only)")
 			} else {
-				fmt.Fprintln(errOut, "dtmap abstract-update --plan ABSTRACT-PLAN --cookie-jar PRIVATE-FILE --confirm-abstract")
+				fmt.Fprintln(errOut, "dtmap abstract-update --plan ABSTRACT-PLAN [--cookie-jar PRIVATE-FILE] --confirm-abstract")
 			}
 			return 0
 		}
@@ -148,6 +159,14 @@ func runAbstract(command string, args []string, out, errOut io.Writer) int {
 		return 4
 	}
 	if command == "abstract-plan" {
+		if o.CookieJar == "" {
+			var e error
+			o.CookieJar, e = savedCookies(command, o.Plan, "")
+			if e != nil {
+				fmt.Fprintln(errOut, e)
+				return 4
+			}
+		}
 		jp, mp, e := upload.PlanAbstract(o)
 		if e != nil {
 			fmt.Fprintln(errOut, e)
@@ -157,6 +176,14 @@ func runAbstract(command string, args []string, out, errOut io.Writer) int {
 			return 3
 		}
 		return 0
+	}
+	if o.CookieJar == "" && o.Confirm {
+		var e error
+		o.CookieJar, e = savedCookies(command, o.Plan, "")
+		if e != nil {
+			fmt.Fprintln(errOut, e)
+			return 4
+		}
 	}
 	r, e := upload.UpdateAbstract(o)
 	if e != nil {
@@ -187,9 +214,9 @@ func runApproval(command string, args []string, out, errOut io.Writer) int {
 	if e := fs.Parse(args); e != nil {
 		if e == flag.ErrHelp {
 			if command == "approval-plan" {
-				fmt.Fprintln(errOut, "dtmap approval-plan --plan SUBMISSION-PLAN --upload-result UPLOAD-RESULT --cookie-jar PRIVATE-FILE --output-dir NEW-DIR (GET only)")
+				fmt.Fprintln(errOut, "dtmap approval-plan --plan SUBMISSION-PLAN --upload-result UPLOAD-RESULT [--cookie-jar PRIVATE-FILE] --output-dir NEW-DIR (GET only)")
 			} else {
-				fmt.Fprintln(errOut, "dtmap approve --plan APPROVAL-PLAN --cookie-jar PRIVATE-FILE --confirm-publication")
+				fmt.Fprintln(errOut, "dtmap approve --plan APPROVAL-PLAN [--cookie-jar PRIVATE-FILE] --confirm-publication")
 			}
 			return 0
 		}
@@ -201,6 +228,14 @@ func runApproval(command string, args []string, out, errOut io.Writer) int {
 		return 4
 	}
 	if command == "approval-plan" {
+		if o.CookieJar == "" {
+			var e error
+			o.CookieJar, e = savedCookies(command, o.Plan, "")
+			if e != nil {
+				fmt.Fprintln(errOut, e)
+				return 4
+			}
+		}
 		jp, mp, e := upload.PlanApproval(o)
 		if e != nil {
 			fmt.Fprintln(errOut, e)
@@ -210,6 +245,14 @@ func runApproval(command string, args []string, out, errOut io.Writer) int {
 			return 3
 		}
 		return 0
+	}
+	if o.CookieJar == "" && o.Confirm {
+		var e error
+		o.CookieJar, e = savedCookies(command, o.Plan, "")
+		if e != nil {
+			fmt.Fprintln(errOut, e)
+			return 4
+		}
 	}
 	r, e := upload.Approve(o)
 	if e != nil {
@@ -240,9 +283,9 @@ func runRevision(command string, args []string, out, errOut io.Writer) int {
 	if e := fs.Parse(args); e != nil {
 		if e == flag.ErrHelp {
 			if command == "revision-plan" {
-				fmt.Fprintln(errOut, "dtmap revision-plan --plan SUBMISSION-PLAN --document SLIDES-NAME --cookie-jar PRIVATE-FILE --output-dir NEW-DIR (GET only)")
+				fmt.Fprintln(errOut, "dtmap revision-plan --plan SUBMISSION-PLAN --document SLIDES-NAME [--cookie-jar PRIVATE-FILE] --output-dir NEW-DIR (GET only)")
 			} else {
-				fmt.Fprintln(errOut, "dtmap revise --plan REVISION-PLAN --cookie-jar PRIVATE-FILE --confirm-revision")
+				fmt.Fprintln(errOut, "dtmap revise --plan REVISION-PLAN [--cookie-jar PRIVATE-FILE] --confirm-revision")
 			}
 			return 0
 		}
@@ -254,6 +297,14 @@ func runRevision(command string, args []string, out, errOut io.Writer) int {
 		return 4
 	}
 	if command == "revision-plan" {
+		if o.CookieJar == "" {
+			var e error
+			o.CookieJar, e = savedCookies(command, o.Plan, "")
+			if e != nil {
+				fmt.Fprintln(errOut, e)
+				return 4
+			}
+		}
 		jp, mp, e := upload.PlanRevision(o)
 		if e != nil {
 			fmt.Fprintln(errOut, e)
@@ -263,6 +314,14 @@ func runRevision(command string, args []string, out, errOut io.Writer) int {
 			return 3
 		}
 		return 0
+	}
+	if o.CookieJar == "" && o.Confirm {
+		var e error
+		o.CookieJar, e = savedCookies(command, o.Plan, "")
+		if e != nil {
+			fmt.Fprintln(errOut, e)
+			return 4
+		}
 	}
 	r, e := upload.Revise(o)
 	if e != nil {

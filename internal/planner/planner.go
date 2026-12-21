@@ -248,6 +248,10 @@ func Build(o Options) (Plan, error) {
 	p.Eligible = len(p.Blockers) == 0
 	return p, nil
 }
+
+// LocalOrigin validates the same loopback origin accepted by submission plans.
+func LocalOrigin(value string) (string, error) { return baseURL(value) }
+
 func baseURL(value string) (string, error) {
 	if value == "" {
 		value = "http://127.0.0.1:8000"

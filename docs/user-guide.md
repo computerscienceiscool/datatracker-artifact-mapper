@@ -14,13 +14,23 @@ those outputs and maps them to Datatracker, including slides. Build with
 
 Planning writes JSON and Markdown review plans and makes no network request.
 After review, the separate `dtmap upload` command can submit a pending slide
-proposal with explicit confirmation and a private authenticated cookie jar. The output directory must be new and outside
-the input directory. Full input metadata remains in the report; the slide form
+proposal with explicit confirmation and the session saved by `dtmap login`.
+An explicit private `--cookie-jar` remains optional. The output directory must
+be new and outside the input directory. Full input metadata remains in the report; the slide form
 mapping contains only supported title/file/target information. Unreviewed AI
 summaries remain blockers. See [the README](../README.md) for the complete
 implemented CLI, file formats, flags, status meanings, and exit codes.
 The uploader verifies the pending proposal and staged bytes; it does not approve
 or publish slides, update abstracts, or implement the future Minutes adapter.
+
+## Sign in
+
+Run `./bin/dtmap login` in your terminal, enter your existing account/email and
+hidden password, then check `./bin/dtmap auth-status`. Later commands select the
+saved session for the submission plan's exact local origin. The password is not
+saved; the private cookie file is a credential and must not be shared.
+Use `--datatracker-url` on login/status for a nondefault local origin. Signing
+in does not grant upload/management permissions. See [authentication](authentication.md).
 
 ## Safe boundary
 
@@ -67,9 +77,9 @@ collaboration-editor metadata.
 ## Put a reviewed summary in an existing slide abstract
 
 Use `dtmap abstract-plan` with the submission plan, existing canonical slides
-name, private cookie jar, and a new output directory. Read the resulting
-`abstract-plan.md`; it shows exact current and proposed abstracts. Then use
-`dtmap abstract-update --plan .../abstract-plan.json --cookie-jar PRIVATE-FILE
+name, saved login (or an explicit private cookie jar), and a new output
+directory. Read the resulting `abstract-plan.md`; it shows exact current and proposed abstracts. Then use
+`dtmap abstract-update --plan .../abstract-plan.json
 --confirm-abstract`. Full commands and limits are in the README.
 
 This is separate from `dtmap upload`. A pending proposal cannot be used as an
@@ -83,11 +93,11 @@ other editors because the server form has no atomic stale-edit protection.
 ## Publish a pending new deck
 
 After a successful `dtmap upload`, run `dtmap approval-plan` with the original
-submission plan, upload result, private manager cookie jar, and a new output
+submission plan, upload result, saved manager login, and a new output
 directory. It makes GET requests only and writes `approval-plan.json`/`.md`.
 Review the proposal, staged file, title, meeting/session/group, candidate new
 document name, revision 00, and hash. Then run `dtmap approve --plan ...
---cookie-jar PRIVATE-FILE --confirm-publication`.
+--confirm-publication`.
 
 See README for complete commands. The initial adapter refuses existing decks,
 revision warnings, extra session choices, and changed inputs. Success is
@@ -104,10 +114,9 @@ separate abstract commands afterward if that change is also intended.
 
 Prepare an ordinary eligible submission plan for the replacement file and its
 existing owner meeting/session. Run `dtmap revision-plan --plan SOURCE-PLAN
---document CANONICAL-SLIDES-NAME --cookie-jar PRIVATE-MANAGER-FILE --output-dir
+--document CANONICAL-SLIDES-NAME --output-dir
 NEW-DIR`. Review old/new hashes, expected revision, and all affected sessions.
-Then use `dtmap revise --plan NEW-DIR/revision-plan.json --cookie-jar
-PRIVATE-MANAGER-FILE --confirm-revision`.
+Then use `dtmap revise --plan NEW-DIR/revision-plan.json --confirm-revision`.
 
 This immediately publishes the file replacement, preserving document identity,
 title, abstract, owner, and existing link identities/orders. It verifies new and

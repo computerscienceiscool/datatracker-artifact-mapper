@@ -1,5 +1,7 @@
 # TODO index
 
+- [x] 010 - Add terminal login, status and automatic private saved sessions; disposable login and all seven authenticated CLI operations passed. See [010-interactive-login-and-saved-sessions.md](010-interactive-login-and-saved-sessions.md).
+
 - [x] 009 - Implement/test explicit same-meeting slide-file revisions; two actual disposable CLI revisions preserved shared links and old files. See [009-explicit-slide-file-revisions.md](009-explicit-slide-file-revisions.md).
 
 - [x] 008 - Implement/test separately planned and confirmed new-deck publication; two disposable CLI publications passed. See [008-explicit-slide-approval-adapter.md](008-explicit-slide-approval-adapter.md).

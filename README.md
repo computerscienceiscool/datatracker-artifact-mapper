@@ -88,21 +88,59 @@ Successful planning exits 0 even when the report has blockers; inspect
 | 4 | Upload/abstract command refused before POST |
 | 5 | POST attempted; result uncertain or could not be safely recorded |
 
+## Sign in once at your terminal
+
+```sh
+./bin/dtmap login
+./bin/dtmap auth-status
+```
+
+`login` asks for your existing Datatracker account/email and password. Password
+entry is hidden, and the password is not saved. It creates a private session
+cookie file so later upload, abstract, publication, and revision commands can
+use the login automatically. Existing review and confirmation gates still apply;
+signing in does not grant a role or approve a source summary.
+
+The default origin is `http://127.0.0.1:8000`. For a different local origin:
+
+```sh
+./bin/dtmap login --datatracker-url http://localhost:8000
+./bin/dtmap auth-status --datatracker-url http://localhost:8000
+```
+
+Use exactly the origin in your submission plan: `localhost` and `127.0.0.1`,
+different ports, and HTTP/HTTPS have separate saved sessions. On Linux the
+default path is `$XDG_CONFIG_HOME/dtmap/sessions/<origin-hash>.cookies`, or
+`~/.config/dtmap/sessions/<origin-hash>.cookies` when XDG_CONFIG_HOME is unset.
+The JSON result names the path. Session files are mode 0600; dtmap's directories
+are mode 0700. **The cookie file grants account access: do not share or commit it.**
+It is not an encrypted password vault. Sign in again when the session expires.
+`auth-status` makes a GET request and exits 0 when signed in, 4 otherwise;
+malformed/unsupported sessions can return an error instead of status JSON.
+
+Only the installed ordinary password form and root-path cookies are supported.
+Login requires an interactive terminal. No password flags, password environment
+variables, browser-cookie extraction, SSO/MFA automation, or remote/Vesta login
+is implemented. Ctrl+C restores terminal echo. An unsuccessful or cancelled
+login preserves an existing saved file. `--cookie-jar PRIVATE-FILE` overrides
+the default; login only replaces recognized same-origin dtmap files.
+See [the authentication contract](docs/authentication.md) and
+[TODO 010](TODO/010-interactive-login-and-saved-sessions.md).
+
 ## Upload reviewed slides as pending proposals
 
 ```sh
 ./bin/dtmap upload \
   --plan /tmp/new-dtmap-plan/submission-plan.json \
-  --cookie-jar /path/to/private-auth.cookies \
   --confirm-upload
 ```
 
-Use a pre-existing authenticated Netscape-format cookie jar for the planned
-loopback origin. It must be a private regular file with no group/other access
-(mode 0600 recommended). No password or cookie value is accepted on the command
-line. Cookies marked Secure are used only with HTTPS. The client ignores proxy
-environment variables, disables automatic redirects, and pins connections to
-verified loopback addresses, including when the name `localhost` is used.
+Run `dtmap login` first; the CLI selects its saved session for the plan's
+exact loopback origin. An optional `--cookie-jar /path/to/private-auth.cookies`
+retains the external Netscape-format file workflow. The file must be private
+and regular (0600 recommended). Secure cookies are used only with HTTPS. The
+client ignores proxy environment variables, disables automatic redirects, and
+pins connections to verified loopback addresses, including `localhost`.
 
 The uploader rebuilds the plan from the unchanged manifest/artifacts and
 compares the target, mapping, retained metadata, hashes, and review gates.
@@ -144,13 +182,11 @@ canonical **document name**, not a proposal ID or the meeting's minutes name:
 ./bin/dtmap abstract-plan \
   --plan /tmp/new-dtmap-plan/submission-plan.json \
   --document slides-MEETING-sessa-DECK \
-  --cookie-jar /path/to/private-auth.cookies \
   --output-dir /tmp/new-abstract-plan
 
 # Read abstract-plan.md and check both target and old/new text before saving.
 ./bin/dtmap abstract-update \
   --plan /tmp/new-abstract-plan/abstract-plan.json \
-  --cookie-jar /path/to/private-auth.cookies \
   --confirm-abstract
 ```
 
@@ -196,13 +232,11 @@ pending-proposal receipt:
 ./bin/dtmap approval-plan \
   --plan /tmp/new-dtmap-plan/submission-plan.json \
   --upload-result /tmp/new-dtmap-plan/upload-result.json \
-  --cookie-jar /path/to/private-manager.cookies \
   --output-dir /tmp/new-approval-plan
 
 # Read approval-plan.md and review the staged file before publishing.
 ./bin/dtmap approve \
   --plan /tmp/new-approval-plan/approval-plan.json \
-  --cookie-jar /path/to/private-manager.cookies \
   --confirm-publication
 ```
 
@@ -248,13 +282,11 @@ remains an explicit `abstract-plan` / `abstract-update` step after publication.
 ./bin/dtmap revision-plan \
   --plan /tmp/replacement/submission-plan.json \
   --document slides-existing-canonical-name \
-  --cookie-jar /path/to/private-manager.cookies \
   --output-dir /tmp/new-revision-plan
 
 # Review revision-plan.md, including every affected existing session.
 ./bin/dtmap revise \
   --plan /tmp/new-revision-plan/revision-plan.json \
-  --cookie-jar /path/to/private-manager.cookies \
   --confirm-revision
 ```
 
