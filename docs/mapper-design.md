@@ -172,3 +172,17 @@ checkpoint/final receipts classify uncertainty and prevent repeated use of the
 same plan directory. HTTP helpers are shared with abstract editing; `upload`
 remains proposal-only. The server's concurrency and side-effect limits are in
 [the implemented contract](approval-adapter-spec.md).
+
+
+## Explicit file revisions (TODO 009)
+
+The independent revision adapter consumes an eligible replacement-artifact plan
+and exact existing Document name. It uses current list reads and document JSON,
+records all same-meeting associations/statuses and old bytes, and produces a
+GET-only before/after plan. The named manager form must have no extra session
+choices. Explicit execution freezes replacement bytes and posts unchanged
+title, file, CSRF, and approved=on once. Verification requires the same document
+and link identities/orders, unchanged title/abstract/owner, expected next
+revision, new public bytes, and preserved old bytes. Private checkpoint/result
+handling preserves uncertainty and refuses repeat use. See the
+[revision contract](revision-adapter.md) for bounds and server concurrency limits.

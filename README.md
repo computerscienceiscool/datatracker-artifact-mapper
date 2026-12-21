@@ -217,7 +217,8 @@ The initial adapter supports one pending **new deck** in one owning session.
 It refuses existing candidates, revision/collision warnings, multiple requested
 labels, session choosers, unsupported forms, resolved proposals, and changed
 inputs/receipts. A submitter's status-only 200 is refused. No title editing,
-file revision, decline, extra session selection, or abstract update is performed.
+file revision, decline, extra session selection, or abstract update is performed
+by the new-deck approval adapter.
 Accepted artifact sizes remain limited to 64 MiB; the real integration uses PDFs.
 
 `approve` repeats preflight, checks the snapshot against the reviewed plan, and
@@ -241,9 +242,42 @@ and integration work. Source summary approval and permission to publish are
 separate; these commands never mark AI summaries reviewed. Abstract mapping
 remains an explicit `abstract-plan` / `abstract-update` step after publication.
 
+## Revise an existing slide file
+
+```sh
+./bin/dtmap revision-plan \
+  --plan /tmp/replacement/submission-plan.json \
+  --document slides-existing-canonical-name \
+  --cookie-jar /path/to/private-manager.cookies \
+  --output-dir /tmp/new-revision-plan
+
+# Review revision-plan.md, including every affected existing session.
+./bin/dtmap revise \
+  --plan /tmp/new-revision-plan/revision-plan.json \
+  --cookie-jar /path/to/private-manager.cookies \
+  --confirm-revision
+```
+
+The input is an eligible artifact plan for the replacement and exact owner
+meeting/session; no pending upload is needed. The GET-only revision plan shows
+current/replacement hashes, expected next revision, canonical Document identity,
+and every affected session. Explicit execution immediately publishes through
+the named existing-deck manager form. It preserves title, name, abstract, owner,
+and association identities/orders, verifies the next revision, and checks both
+new and historical bytes using cookie-free downloads.
+
+The initial scope permits complete same-meeting links and the supported manager
+form without extra session choices. Cross-meeting/deleted/stale links, incomplete
+or malformed list responses, format changes, unchanged bytes, and changed
+snapshots are refused. Lists are bounded to 100 records; files to 64 MiB.
+Results/checkpoints are private; uncertain POSTs must be inspected without
+automatic retries. The server has no atomic expected-revision check, so
+coordinate edits. See [the revision contract](docs/revision-adapter.md) and
+[TODO 009](TODO/009-explicit-slide-file-revisions.md) for exact checks and limits.
+
 ## Not implemented yet
 
-Explicit active file revisions, MCP DOCX
+MCP DOCX
 inventory, conversion, and proposed `dtmap minutes plan/upload` commands remain
 later milestones. No command creates meetings, groups, sessions, or people.
 The default plan command remains offline. Vesta and other non-loopback origins

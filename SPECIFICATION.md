@@ -4,7 +4,8 @@
 implemented, and the reviewed explicit local slide-proposal uploader is now
 implemented. The separate existing-slide abstract planner/updater is also
 implemented. Separate confirmed publication of one pending new deck is
-implemented. Active file revisions and MCP conversion remain pending.
+implemented. Explicit existing-file revisions are implemented for the bounded
+same-meeting scope. MCP conversion remains pending.
 JJ confirmed that this mapper includes slides/artifacts/metadata mapping and
 Workslides generates those inputs. See README.md for the implemented command
 surface and explicit unsupported operations.
@@ -252,3 +253,13 @@ new deck in its owning session. It refuses known revision/collision/scope cases,
 verifies signed-out file bytes, and preserves uncertain POST outcomes without
 automatic retries. The server's lack of atomic preconditions remains a disclosed
 limit. See docs/approval-adapter-spec.md for the full implemented contract.
+
+
+## Explicit existing-slide file revisions
+
+`dtmap revision-plan` takes an eligible replacement-artifact plan and exact
+existing slide document. `dtmap revise --confirm-revision` publishes only after
+current-file, revision, identity, permission/form, and full same-meeting link
+checks match the reviewed snapshot. It verifies unchanged metadata and link
+identities/orders, expected next revision, new public bytes, and historical
+bytes. See docs/revision-adapter.md for the implemented contract and limits.

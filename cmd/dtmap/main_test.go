@@ -109,3 +109,19 @@ func TestApprovalCommandGuards(t *testing.T) {
 		}
 	}
 }
+
+func TestRevisionCommandGuards(t *testing.T) {
+	for _, command := range []string{"revision-plan", "revise"} {
+		for _, args := range [][]string{{command, "--help"}, {command}, {command, "--unknown"}, {command, "unexpected"}} {
+			var out, errs bytes.Buffer
+			code := run(args, &out, &errs)
+			if args[len(args)-1] == "--help" {
+				if code != 0 || out.Len() != 0 || !strings.Contains(errs.String(), command) {
+					t.Fatal("revision help invalid")
+				}
+			} else if code != 4 || out.Len() != 0 {
+				t.Fatal("invalid revision command accepted")
+			}
+		}
+	}
+}

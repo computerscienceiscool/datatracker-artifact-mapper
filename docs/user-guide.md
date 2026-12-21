@@ -98,3 +98,20 @@ the server does not provide transactional create-if-absent protection.
 
 Publication does not install the reviewed summary as an abstract. Use the
 separate abstract commands afterward if that change is also intended.
+
+
+## Replace the file of an existing deck
+
+Prepare an ordinary eligible submission plan for the replacement file and its
+existing owner meeting/session. Run `dtmap revision-plan --plan SOURCE-PLAN
+--document CANONICAL-SLIDES-NAME --cookie-jar PRIVATE-MANAGER-FILE --output-dir
+NEW-DIR`. Review old/new hashes, expected revision, and all affected sessions.
+Then use `dtmap revise --plan NEW-DIR/revision-plan.json --cookie-jar
+PRIVATE-MANAGER-FILE --confirm-revision`.
+
+This immediately publishes the file replacement, preserving document identity,
+title, abstract, owner, and existing link identities/orders. It verifies new and
+old public bytes. The initial adapter refuses cross-meeting/deleted links,
+extra session choices, incomplete lists, and stale snapshots. Inspect uncertain
+POSTs without retrying automatically. Coordinate edits because the server lacks
+an atomic expected-revision check. See [the full contract](revision-adapter.md).
