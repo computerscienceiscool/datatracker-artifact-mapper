@@ -3,7 +3,9 @@
 **Status:** Complete for the bounded implementation/test scope: 47 top-level
 tests/291 cases, race checks, vet/build and disposable CLI/Datatracker integration
 passed. Evidence is recorded in the parent TODO 157 proof.
-JJ has not yet run the new login command personally.
+JJ subsequently supplied successful `dtmap login` and `dtmap auth-status`
+output for the local `jj@example.test` account. This confirms personal
+authentication use, not a full presentation workflow rerun.
 
 - [x] Add terminal-only account/email and hidden-password `dtmap login`.
 - [x] Verify the ordinary CSRF-protected local login without credential flags.
