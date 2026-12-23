@@ -1,5 +1,7 @@
 # TODO index
 
+- [ ] 014 - Resolve portable MCP source context through a reviewed target map; 18-check baseline documented, resolver not implemented. See [014-mcp-context-target-resolution.md](014-mcp-context-target-resolution.md).
+
 - [x] 013 - Add reviewed related-link planning/update and saved-login support, preserving existing resources; 34 real CLI checks and corresponding slide display passed. See [013-reviewed-slide-related-links.md](013-reviewed-slide-related-links.md).
 
 - [x] 012 - Add GET-only official-session date comparison; timezone/base schedule handling, full Go checks, and 13 real CLI checks passed. See [012-presentation-date-check.md](012-presentation-date-check.md).

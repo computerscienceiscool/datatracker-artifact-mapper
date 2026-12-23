@@ -212,3 +212,11 @@ retained, generic links are added without inferring their purpose, and actor,
 source, authors, session associations, and slide bytes are verified. Receipts
 preserve uncertainty and prohibit blind repeats. The display change is in the
 Datatracker fork, not Workslides. See [related-links-adapter.md](related-links-adapter.md).
+
+## MCP source-context resolution gap (TODO 014)
+
+The current presentation planner retains `meeting_context` but neither resolves
+it nor checks it against a reviewed target map. Explicit target arguments are
+still required. [Findings and proposed contract](mcp-context-target-resolution.md)
+record the verified 18-assertion baseline and the bounded next implementation.
+No resolver command or mapping-file option is implemented by that documentation.

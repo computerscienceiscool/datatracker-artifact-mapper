@@ -4,3 +4,7 @@
 - Reject missing, ambiguous, or unresolved target mappings.
 - Retain participant/source metadata as sidecar report context only.
 - Keep stdout machine-readable, diagnostics on stderr, and outputs atomic.
+
+The bounded presentation-context resolver is tracked in
+[TODO 014](014-mcp-context-target-resolution.md). Its current findings do not
+complete this broader Minutes mapping/planning task.
