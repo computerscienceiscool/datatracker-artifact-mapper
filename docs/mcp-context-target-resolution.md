@@ -13,8 +13,18 @@ anonymous GET requests. Ordinary explicit-target planning is preserved.
 Mapped planning requires the portable MCP context in the source manifest and
 one exact record in the supplied JSONL file. It makes no network requests and
 leaves `verified_online` false. It does not infer context for a real deck that
-omits it. The two existing MCP 503 manifests still omit that optional context;
-this implementation did not edit/regenerate them or change their review state.
+omits it. The later real-source updates now provide it in both local MCP 503
+decks: Datatracker source commit `4b32f99` and trip-report commit `739b08a`.
+The trip-report update is published on its author's fork as
+[draft PR #1](https://github.com/ciwg/workshop-2026-12-03-ietf-trip-report-stevegt/pull/1),
+not merged upstream. These source updates preserved existing summaries and
+review states.
+
+The generator support is now committed in
+[Workslides `8d6f399`](https://github.com/computerscienceiscool/workslides/commit/8d6f399)
+on `jj/reusable-slides-tool-direction`. A clean checkout passed 29 reproduction
+checks, including exact temporary metadata refreshes of both real decks and
+offline mapped planning. Workslides remains separate from the mapper.
 
 ## Earlier verified baseline — December 23, 2026
 
