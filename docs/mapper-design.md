@@ -203,3 +203,12 @@ It revalidates input hashes, uses anonymous loopback GETs, verifies target and
 schedule identities, and reports explicit mismatch/unknown/error states.
 Offline planning and existing upload commands remain unchanged. See
 [presentation-date-check.md](presentation-date-check.md) for exit codes and limits.
+
+## Reviewed related-link resources (TODO 013)
+
+`links-plan` reads the source links and installed resource editor; `links-update`
+submits its reviewed, confirmed resource collection. Existing resources are
+retained, generic links are added without inferring their purpose, and actor,
+source, authors, session associations, and slide bytes are verified. Receipts
+preserve uncertainty and prohibit blind repeats. The display change is in the
+Datatracker fork, not Workslides. See [related-links-adapter.md](related-links-adapter.md).

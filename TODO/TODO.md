@@ -1,5 +1,7 @@
 # TODO index
 
+- [x] 013 - Add reviewed related-link planning/update and saved-login support, preserving existing resources; 34 real CLI checks and corresponding slide display passed. See [013-reviewed-slide-related-links.md](013-reviewed-slide-related-links.md).
+
 - [x] 012 - Add GET-only official-session date comparison; timezone/base schedule handling, full Go checks, and 13 real CLI checks passed. See [012-presentation-date-check.md](012-presentation-date-check.md).
 
 - [x] 011 - Add reviewed slide author attribution with same-person default, explicit on-behalf-of selection, and actual actor history; unit and 28 real disposable CLI/HTTP checks passed. See [011-slide-author-attribution.md](011-slide-author-attribution.md).

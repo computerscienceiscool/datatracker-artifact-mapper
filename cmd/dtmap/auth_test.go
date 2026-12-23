@@ -61,11 +61,11 @@ func TestSavedSessionSelectionForEveryOperation(t *testing.T) {
 	}
 	os.MkdirAll(filepath.Dir(jar), 0700)
 	os.WriteFile(jar, []byte("# Netscape HTTP Cookie File\n# dtmap origin: "+p.Target.BaseURL+"\n127.0.0.1\tFALSE\t/\tFALSE\t0\tsessionid\tFICTIONAL_AUTH_COOKIE\n"), 0600)
-	for _, command := range []string{"upload", "abstract-plan", "approval-plan", "revision-plan", "abstract-update", "approve", "revise"} {
+	for _, command := range []string{"upload", "abstract-plan", "approval-plan", "revision-plan", "abstract-update", "approve", "revise", "links-plan", "links-update"} {
 		plan := source
 		switch command {
-		case "abstract-update", "approve", "revise":
-			operation := map[string]string{"abstract-update": "slides-abstract-update", "approve": "slides-new-publication", "revise": "slides-file-revision"}[command]
+		case "abstract-update", "approve", "revise", "links-update":
+			operation := map[string]string{"abstract-update": "slides-abstract-update", "approve": "slides-new-publication", "revise": "slides-file-revision", "links-update": "slides-related-links-update"}[command]
 			raw, _ := json.Marshal(map[string]any{"schema_version": 1, "operation": operation, "source": p})
 			plan = filepath.Join(root, command+".json")
 			os.WriteFile(plan, raw, 0600)

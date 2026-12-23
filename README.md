@@ -65,6 +65,21 @@ entries. JSON goes to stdout: exit 0 means match, 3 means mismatch/unknown, and
 is a separate check, not an automatic upload gate.
 [Full contract and limits](docs/presentation-date-check.md).
 
+### Add reviewed related links to an existing slide
+
+```sh
+./bin/dtmap links-plan --plan /work/deck-plan/submission-plan.json \
+  --document slides-existing-name --output-dir /work/new-links-plan
+./bin/dtmap links-update --plan /work/new-links-plan/links-plan.json --confirm-links
+```
+
+Planning is GET-only; review the generated before/after Markdown first. The
+confirmed update uses the existing resources form, preserves existing entries,
+and adds source URLs as generic related links. It verifies unchanged slide
+content, credit, and session links. Existing saved login is used automatically.
+The initial adapter requires Secretariat access through its conservative
+snapshot helpers. [Details, permissions, and limits](docs/related-links-adapter.md).
+
 ### Formats
 
 The conservative extension profile comes from the recorded local Datatracker
