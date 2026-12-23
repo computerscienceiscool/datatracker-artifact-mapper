@@ -25,8 +25,9 @@ file, title, and target to the installed slide-form contract. Summaries and
 other metadata remain visible in the plan with their supported or deferred
 mapping; they are not silently discarded or invented as upload-form fields.
 
-Both existing MCP 503 summaries are unreviewed. Plans must retain that status
-and block upload eligibility. Planning does not approve the summary.
+Summary approval comes from the source manifest. Plans retain its status and
+block eligibility unless it is exactly `human-approved`; planning does not
+approve a summary.
 The reviewed `dtmap upload` adapter now submits pending slide proposals through
 the authenticated local form. It checks target identity and CSRF, verifies the
 new pending proposal and file bytes, and records a private receipt. It does not
@@ -186,3 +187,10 @@ and link identities/orders, unchanged title/abstract/owner, expected next
 revision, new public bytes, and preserved old bytes. Private checkpoint/result
 handling preserves uncertainty and refuses repeat use. See the
 [revision contract](revision-adapter.md) for bounds and server concurrency limits.
+
+## Reviewed content attribution (TODO 011)
+
+[The attribution adapter](attribution-adapter.md) adds reviewed existing-person
+author credit while preserving the authenticated operation actor. Its default
+and explicit on-behalf-of mode operate separately from upload and publication.
+No Datatracker permissions or source manifests are changed.

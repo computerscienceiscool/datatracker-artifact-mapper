@@ -22,12 +22,18 @@ func savedCookies(command, plan, explicit string) (string, error) {
 	}
 	var p planner.Plan
 	switch command {
-	case "upload", "abstract-plan", "approval-plan", "revision-plan":
+	case "upload", "abstract-plan", "approval-plan", "revision-plan", "attribution-plan":
 		var e error
 		p, e = planner.ReadPlan(plan)
 		if e != nil {
 			return "", e
 		}
+	case "attribution-update":
+		var a upload.AttributionPlan
+		if planner.ReadStructured(plan, &a) != nil || a.SchemaVersion != 1 || a.Operation != "slides-attribution-update" {
+			return "", errors.New("invalid attribution plan")
+		}
+		p = a.Source
 	case "abstract-update":
 		var a upload.AbstractPlan
 		if planner.ReadStructured(plan, &a) != nil || a.SchemaVersion != 1 || a.Operation != "slides-abstract-update" {

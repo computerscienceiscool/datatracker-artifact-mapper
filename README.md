@@ -326,3 +326,14 @@ The [approval adapter contract](docs/approval-adapter-spec.md) and
 [TODO 008](TODO/008-explicit-slide-approval-adapter.md) describe the separate
 implemented publication workflow. The existing `upload` command continues to
 create pending proposals only.
+
+## Author/presenter credit and on-behalf-of uploads
+
+The separate `dtmap attribution-plan` and `dtmap attribution-update` commands
+add reviewed author credit to existing slides. They default to the signed-in
+person when source credit agrees or is empty, and support explicit
+`--on-behalf-of PERSON-ID` selections. Existing authors and the actual
+authenticated operation actor are preserved. The existing Datatracker author
+editor requires Secretariat permission; the mapper does not grant that role.
+See [the attribution adapter guide](docs/attribution-adapter.md) for commands,
+review steps, tests, and current display/mapping limits.

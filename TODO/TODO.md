@@ -1,5 +1,7 @@
 # TODO index
 
+- [x] 011 - Add reviewed slide author attribution with same-person default, explicit on-behalf-of selection, and actual actor history; unit and 28 real disposable CLI/HTTP checks passed. See [011-slide-author-attribution.md](011-slide-author-attribution.md).
+
 - [x] 010 - Add terminal login, status and automatic private saved sessions; disposable login and all seven authenticated CLI operations passed. See [010-interactive-login-and-saved-sessions.md](010-interactive-login-and-saved-sessions.md).
 
 - [x] 009 - Implement/test explicit same-meeting slide-file revisions; two actual disposable CLI revisions preserved shared links and old files. See [009-explicit-slide-file-revisions.md](009-explicit-slide-file-revisions.md).
