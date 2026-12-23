@@ -91,7 +91,14 @@ func openMaterial(p planner.Plan, cookies string) (*materialSession, func(), err
 		return nil, nil, e
 	}
 	c, t := localClient(jar)
-	return &materialSession{client: c, source: p}, t.CloseIdleConnections, nil
+	session := &materialSession{client: c, source: p}
+	if p.TargetMap != nil {
+		if _, err := session.checkTarget(); err != nil {
+			t.CloseIdleConnections()
+			return nil, nil, err
+		}
+	}
+	return session, t.CloseIdleConnections, nil
 }
 func (s *materialSession) get(route string, limit int64) ([]byte, error) {
 	r, e := s.client.Get(s.source.Target.BaseURL + route)

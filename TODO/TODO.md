@@ -1,6 +1,6 @@
 # TODO index
 
-- [ ] 014 - Resolve portable MCP source context through a reviewed target map; 18-check baseline documented, resolver not implemented. See [014-mcp-context-target-resolution.md](014-mcp-context-target-resolution.md).
+- [x] 014 - Resolve portable MCP context through reviewed JSONL targets; input binding and live group checks implemented; 22 real CLI checks and full Go checks passed. See [014-mcp-context-target-resolution.md](014-mcp-context-target-resolution.md).
 
 - [x] 013 - Add reviewed related-link planning/update and saved-login support, preserving existing resources; 34 real CLI checks and corresponding slide display passed. See [013-reviewed-slide-related-links.md](013-reviewed-slide-related-links.md).
 

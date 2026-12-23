@@ -35,6 +35,21 @@ All declared hashes are verified, including hashes for unselected artifacts.
 Unknown metadata fields are retained and identified, not silently dropped.
 Credential-like fields are rejected; credentials do not belong in manifests.
 
+### Resolve an MCP reference to a reviewed target
+
+```sh
+./bin/dtmap plan --manifest /path/to/presentation.json --kind slides \
+  --target-map /work/mcp-targets.jsonl --output-dir /work/new-deck-plan
+./bin/dtmap target-check --plan /work/new-deck-plan/submission-plan.json
+```
+
+The map resolves the exact portable `meeting_context.source_name` to one
+instance/group/meeting/session. Offline planning records the map path/hash;
+changed maps require fresh planning. `target-check` uses anonymous GETs, and
+later mapped writes repeat their own owning-group checks. Missing context is
+not guessed; explicit `--meeting` / `--session` planning remains available.
+[JSONL format, validation, and limits](docs/mcp-context-target-resolution.md).
+
 ### Mapping and review
 
 - A slide plan maps the title, selected file, and explicit meeting/session

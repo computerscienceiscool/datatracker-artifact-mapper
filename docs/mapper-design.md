@@ -213,10 +213,12 @@ source, authors, session associations, and slide bytes are verified. Receipts
 preserve uncertainty and prohibit blind repeats. The display change is in the
 Datatracker fork, not Workslides. See [related-links-adapter.md](related-links-adapter.md).
 
-## MCP source-context resolution gap (TODO 014)
+## Reviewed MCP source-context resolution (TODO 014)
 
-The current presentation planner retains `meeting_context` but neither resolves
-it nor checks it against a reviewed target map. Explicit target arguments are
-still required. [Findings and proposed contract](mcp-context-target-resolution.md)
-record the verified 18-assertion baseline and the bounded next implementation.
-No resolver command or mapping-file option is implemented by that documentation.
+Presentation planning accepts a reviewed `--target-map` JSONL file, resolves
+one exact MCP source name, and binds the plan to the file's path/hash and target
+record. Ordinary explicit-target planning remains available. `target-check`
+verifies existing session/meeting/group records with anonymous GETs and leaves
+plan flags untouched; mapped mutations repeat their own validation and group
+checks. [Command contract and evidence](mcp-context-target-resolution.md).
+This does not implement the planned Minutes mapping/conversion commands.

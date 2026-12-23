@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"sort"
 	"strconv"
@@ -22,7 +23,7 @@ import (
 const Version = "0.2.0-proposals"
 
 type Options struct {
-	Manifest, ArtifactDir, Artifact, Kind, Meeting, Session, BaseURL string
+	Manifest, ArtifactDir, Artifact, Kind, Meeting, Session, BaseURL, TargetMap string
 }
 type Target struct {
 	BaseURL        string `json:"base_url"`
@@ -40,6 +41,7 @@ type Artifact struct {
 	DeclaredHash bool   `json:"declared_hash_verified"`
 }
 type Plan struct {
+	TargetMap         *TargetBinding             `json:"target_map,omitempty"`
 	ManifestSHA256    string                     `json:"manifest_sha256"`
 	AllowlistProfile  string                     `json:"allowlist_profile"`
 	SchemaVersion     int                        `json:"schema_version"`
@@ -71,20 +73,12 @@ var sessionPattern = regexp.MustCompile(`^[1-9][0-9]*$`)
 // not server validation or an implemented publication adapter.
 func Build(o Options) (Plan, error) {
 	p := Plan{AllowlistProfile: "ietf-local-inspection-2026-12-12", SchemaVersion: 1, ToolVersion: Version, Blockers: []string{}, Warnings: []string{}, UnknownFields: []string{}, Mapping: map[string]string{}}
-	if o.Manifest == "" || o.Meeting == "" || o.Session == "" {
+	if o.Manifest == "" || (o.TargetMap == "" && (o.Meeting == "" || o.Session == "")) {
 		return p, errors.New("manifest, meeting, and session are required")
 	}
 	if o.Kind != "slides" && o.Kind != "minutes" {
 		return p, errors.New("kind must be slides or minutes")
 	}
-	if len(o.Meeting) > 100 || !meetingPattern.MatchString(o.Meeting) || !sessionPattern.MatchString(o.Session) {
-		return p, errors.New("invalid meeting slug or positive session identifier")
-	}
-	base, err := baseURL(o.BaseURL)
-	if err != nil {
-		return p, err
-	}
-	p.Target = Target{BaseURL: base, Meeting: o.Meeting, Session: o.Session}
 	abs, err := filepath.Abs(o.Manifest)
 	if err != nil {
 		return p, errors.New("cannot resolve manifest")
@@ -122,6 +116,22 @@ func Build(o Options) (Plan, error) {
 	if strings.TrimSpace(m.Title) == "" || strings.IndexFunc(m.Title, unicode.IsControl) >= 0 {
 		return p, errors.New("title must be nonempty and contain no control characters")
 	}
+	if o.TargetMap != "" {
+		var binding *TargetBinding
+		o, binding, err = resolveTargets(o, p.RetainedMetadata["meeting_context"])
+		if err != nil {
+			return p, err
+		}
+		p.TargetMap = binding
+	}
+	if len(o.Meeting) > 100 || !meetingPattern.MatchString(o.Meeting) || !sessionPattern.MatchString(o.Session) {
+		return p, errors.New("invalid meeting slug or positive session identifier")
+	}
+	base, err := baseURL(o.BaseURL)
+	if err != nil {
+		return p, err
+	}
+	p.Target = Target{BaseURL: base, Meeting: o.Meeting, Session: o.Session}
 	root := o.ArtifactDir
 	if root == "" {
 		root = filepath.Dir(p.Manifest)
@@ -350,6 +360,9 @@ func Markdown(p Plan) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "# Datatracker submission plan\n\n**Plan only. No network requests or uploads were made.**\n\nFile/review eligibility: **%t**. Upload implemented: **%t**.\n\n", p.Eligible, p.UploadImplemented)
 	fmt.Fprintf(&b, "| Item | Value |\n|---|---|\n| Manifest | %s |\n| Artifact root | %s |\n| Target origin | %s |\n| Meeting | %s |\n| Session | %s |\n| Form route | %s |\n| Selected file | %s |\n| Bytes | %d |\n| SHA-256 | %s |\n\n", esc(p.Manifest), esc(p.ArtifactRoot), esc(p.Target.BaseURL), esc(p.Target.Meeting), esc(p.Target.Session), esc(p.Target.FormRoute), esc(p.Artifact.Path), p.Artifact.Bytes, p.Artifact.SHA256)
+	if p.TargetMap != nil {
+		fmt.Fprintf(&b, "## Reviewed MCP target resolution\n\n| Item | Value |\n|---|---|\n| Source name | %s |\n| Expected owning group | %s |\n| Target-map file | %s |\n| Target-map SHA-256 | %s |\n\nOffline resolution only; target existence/permissions are not verified.\n\n", esc(p.TargetMap.Record.SourceName), esc(p.TargetMap.Record.Target.Group), esc(p.TargetMap.Path), p.TargetMap.SHA256)
+	}
 	if p.Operation == "slides-upload" {
 		b.WriteString("## Supported slide-form mapping\n\n| Field | Value |\n|---|---|\n")
 		fmt.Fprintf(&b, "| title | %s |\n| file | %s |\n| scope | Explicit meeting/session route above |\n\n", esc(p.Mapping["title"]), esc(p.Artifact.Path))
@@ -479,11 +492,15 @@ func Revalidate(p Plan) (Plan, error) {
 	if p.SchemaVersion != 1 || p.Operation != "slides-upload" || !p.Eligible || len(p.Blockers) != 0 {
 		return p, errors.New("only eligible, reviewed slide plans can be uploaded")
 	}
-	fresh, err := Build(Options{Manifest: p.Manifest, ArtifactDir: p.ArtifactRoot, Artifact: p.Artifact.Key, Kind: "slides", Meeting: p.Target.Meeting, Session: p.Target.Session, BaseURL: p.Target.BaseURL})
+	mapPath := ""
+	if p.TargetMap != nil {
+		mapPath = p.TargetMap.Path
+	}
+	fresh, err := Build(Options{Manifest: p.Manifest, ArtifactDir: p.ArtifactRoot, Artifact: p.Artifact.Key, Kind: "slides", Meeting: p.Target.Meeting, Session: p.Target.Session, BaseURL: p.Target.BaseURL, TargetMap: mapPath})
 	if err != nil {
 		return p, errors.New("plan inputs no longer validate")
 	}
-	if !fresh.Eligible || p.ManifestSHA256 != fresh.ManifestSHA256 || p.AllowlistProfile != fresh.AllowlistProfile || p.ArtifactRoot != fresh.ArtifactRoot || p.Artifact != fresh.Artifact || p.Target != fresh.Target {
+	if !fresh.Eligible || p.ManifestSHA256 != fresh.ManifestSHA256 || p.AllowlistProfile != fresh.AllowlistProfile || p.ArtifactRoot != fresh.ArtifactRoot || p.Artifact != fresh.Artifact || p.Target != fresh.Target || !reflect.DeepEqual(p.TargetMap, fresh.TargetMap) {
 		return p, errors.New("plan inputs or target changed; generate and review a new plan")
 	}
 	originalMap, _ := json.Marshal(p.Mapping)

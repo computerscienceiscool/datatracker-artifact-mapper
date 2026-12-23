@@ -1,13 +1,24 @@
 # MCP context and reviewed target resolution
 
-**Current status: proposal, not an implemented command or plan option.**
-The current planner still requires explicit `--meeting` and `--session`.
-A matching MCP reference does not replace those arguments, and context alone
-is not checked against a reviewed target map.
+**Implemented:** presentation planning accepts `--target-map`, and
+`target-check` verifies existing session/meeting/group relationships with
+anonymous GET requests. Ordinary explicit-target planning is preserved.
 
-## Verified baseline — December 23, 2026
+```sh
+./bin/dtmap plan --manifest /path/to/presentation.json --kind slides \
+  --target-map /work/mcp-targets.jsonl --output-dir /work/new-deck-plan
+./bin/dtmap target-check --plan /work/new-deck-plan/submission-plan.json
+```
 
-A repeatable coordinating check passed 18 assertions with three anonymous
+Mapped planning requires the portable MCP context in the source manifest and
+one exact record in the supplied JSONL file. It makes no network requests and
+leaves `verified_online` false. It does not infer context for a real deck that
+omits it. The two existing MCP 503 manifests still omit that optional context;
+this implementation did not edit/regenerate them or change their review state.
+
+## Earlier verified baseline — December 23, 2026
+
+Before implementation, a repeatable coordinating check passed 18 assertions with three anonymous
 local target GETs, two actual manifests, the embedded MCP Name, and temporary
 fictional offline plans. It found:
 
@@ -26,7 +37,7 @@ Evidence is recorded at
 `/home/jj/lab/26-09/reports/research/datatracker-mcp-context-target-check.md`.
 The observed mapping example is not a claim that JJ approved a configuration.
 
-## Proposed data boundary
+## Implemented data boundary
 
 Workslides emits only the portable source reference:
 
@@ -40,11 +51,11 @@ A separately reviewed mapper JSONL record can hold target identifiers:
 {"source_name":"mcp-503-cswg-workshop-status","target":{"base_url":"http://127.0.0.1:8000","group":"cswg","meeting":"mcp-503-cswg-workshop-status","session":"36233"}}
 ```
 
-The origin field is proposed to bind target IDs to one installation. It is not
+The required origin field binds target IDs to one installation. It is not
 source metadata. This single example does not establish that a source name is
 always the same as a meeting slug.
 
-## Required implementation behavior
+## Resolution and revalidation behavior
 
 1. Match the exact canonical source identity. Do not use titles, dates, ordinal
    MCP numbers, fuzzy name matching, or a guessed hierarchy to choose a target.
@@ -63,10 +74,62 @@ always the same as a meeting slug.
    sources or regenerate manifests with changed review states as a side effect
    of inspecting a proposed map.
 
-The already planned Minutes examples using `--mapping` remain unimplemented.
-This proposal must not make those examples look like working commands. No new
-Workslides field or Datatracker model has been established as necessary for the
-portable-reference/resolution boundary.
+The implemented presentation input has exactly `source_name` and `target`,
+with required `base_url`, `group`, `meeting`, and positive string `session`
+inside target. Unknown fields, duplicate JSON keys, and duplicate source rows
+are refused. Files are bounded to 4 MiB, lines to 64 KiB. Nonselected records
+must also be valid. Matching is case-sensitive and does not rewrite names.
+The map origin must be loopback. Matching explicit meeting/session/origin
+arguments are accepted; conflicting arguments are refused.
 
-Implementation tracking: [TODO 014](../TODO/014-mcp-context-target-resolution.md),
+The plan's optional `target_map` records the absolute file path, whole-file
+SHA-256, and selected record with canonical origin. Even a whitespace-only map
+change requires a new plan. Existing plans without this field remain valid.
+All mutation adapters already revalidate source plans; they now also revalidate
+this mapping binding. Mapped writes additionally check the live owning group
+through the common material preflight or the proposal uploader's preflight.
+
+The target map is a caller-selected configuration input, not proof of who
+reviewed it. Neither planning nor target-check grants permissions or approves
+publication. Checks are preflight observations rather than an atomic lock on
+configuration and server records; concurrent target moves can still race.
+
+## Target-check contract
+
+`target-check --plan PATH` requires an eligible unchanged source plan. It makes
+three anonymous loopback GET list requests for exact session, meeting, and group
+IDs. Each list must contain exactly one matching record and be complete. For
+mapped plans the actual group must equal the mapped group. For explicit-target
+plans it reports the actual owner without asserting an MCP mapping.
+
+Success emits one JSON result and exits 0. Invalid plans, changed map/source,
+missing or mismatching targets, permission errors, redirects, or incompatible
+responses emit an error on stderr and exit 4 without result JSON. It does not
+use saved credentials, change the plan, or install a persistent verification
+gate. Each later mapped write repeats its own authenticated preflight.
+
+## Verification
+
+The full Go test suite, race checks, vet, and build passed. Resolver tests cover
+exact names, missing/invalid context, malformed and duplicate records/keys,
+explicit conflicts, unsupported origins, changed map content/bindings, and two
+distinct decks sharing one session. Target tests cover actual group/meeting
+checks, missing/ambiguous records, redirects/errors, and refusal before writes.
+A mocked metadata-update test verifies both a successful mapped operation and
+refusal after a mapping change or group move.
+
+The real CLI proof passed 22 checks against existing local MCP 503 target records
+using fictional source-context manifests. It verified separate deck identities,
+offline flags, map hashes, target ownership, explicit conflicts, duplicate and
+changed maps, and unchanged real manifests. Only plan/target-check commands
+were invoked against real records; no shared record was created or changed.
+Evidence is linked from personal TODOs 122 and 157 in the coordinating repo.
+
+The already planned Minutes examples using `--mapping` remain unimplemented.
+This feature implements presentation `--target-map`, not Minutes conversion or
+upload. One MCP resolves to one authoritative target; recipient-group sharing
+and discovery are separate mechanisms. No new Workslides schema field or
+Datatracker model was required.
+
+Completed presentation-resolver tracking: [TODO 014](../TODO/014-mcp-context-target-resolution.md),
 a bounded part of [TODO 002](../TODO/002-cli-contract-tests.md).

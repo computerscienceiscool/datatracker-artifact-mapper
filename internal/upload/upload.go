@@ -128,6 +128,11 @@ func Run(o Options) (result Result, err error) {
 	}
 	client, transport := localClient(jar)
 	defer transport.CloseIdleConnections()
+	if p.TargetMap != nil {
+		if _, e := (&materialSession{client: client, source: p}).checkTarget(); e != nil {
+			return result, failed(e.Error(), false)
+		}
+	}
 	get := func(route string) ([]byte, error) {
 		req, e := http.NewRequest("GET", p.Target.BaseURL+route, nil)
 		if e != nil {

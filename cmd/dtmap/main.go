@@ -15,6 +15,9 @@ import (
 )
 
 func run(args []string, out, errOut io.Writer) int {
+	if len(args) > 0 && args[0] == "target-check" {
+		return runTargetCheck(args[1:], out, errOut)
+	}
 	if len(args) > 0 && (args[0] == "links-plan" || args[0] == "links-update") {
 		return runLinks(args[0], args[1:], out, errOut)
 	}
@@ -47,7 +50,7 @@ func run(args []string, out, errOut io.Writer) int {
 	if len(args) > 0 && args[0] == "plan" {
 		args = args[1:]
 	} else if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
-		fmt.Fprintln(errOut, "unsupported command; use plan, upload, abstract-plan, abstract-update, approval-plan, approve, revision-plan, revise, login, auth-status, attribution-plan, attribution-update, date-check, links-plan, links-update, or version")
+		fmt.Fprintln(errOut, "unsupported command; use plan, upload, abstract-plan, abstract-update, approval-plan, approve, revision-plan, revise, login, auth-status, attribution-plan, attribution-update, date-check, links-plan, links-update, target-check, or version")
 		return 2
 	}
 	fs := flag.NewFlagSet("dtmap plan", flag.ContinueOnError)
@@ -60,12 +63,13 @@ func run(args []string, out, errOut io.Writer) int {
 	fs.StringVar(&o.Kind, "kind", "", "slides or minutes")
 	fs.StringVar(&o.Meeting, "meeting", "", "Existing meeting identifier")
 	fs.StringVar(&o.Session, "session", "", "Existing positive session ID")
-	fs.StringVar(&o.BaseURL, "datatracker-url", "http://127.0.0.1:8000", "Loopback origin")
+	fs.StringVar(&o.BaseURL, "datatracker-url", "", "Loopback origin (default local; mapped plans use map origin)")
+	fs.StringVar(&o.TargetMap, "target-map", "", "Reviewed MCP source-to-target JSONL file")
 	fs.StringVar(&dir, "output-dir", "", "New output directory outside input root")
 	fs.StringVar(&format, "format", "files", "files or json")
 	if err := fs.Parse(args); err != nil {
 		if err == flag.ErrHelp {
-			fmt.Fprintln(errOut, "dtmap plan --manifest PATH --kind slides|minutes --meeting ID --session ID --output-dir NEW-DIR [--artifact KEY] [--artifact-dir DIR] [--datatracker-url LOOPBACK-ORIGIN] [--format files|json]")
+			fmt.Fprintln(errOut, "dtmap plan --manifest PATH --kind slides|minutes [--meeting ID --session ID | --target-map JSONL] --output-dir NEW-DIR [--artifact KEY] [--artifact-dir DIR] [--datatracker-url LOOPBACK-ORIGIN] [--format files|json]")
 			return 0
 		}
 		fmt.Fprintln(errOut, "invalid command options; use --help")
