@@ -1,5 +1,7 @@
 # TODO index
 
+- [x] 012 - Add GET-only official-session date comparison; timezone/base schedule handling, full Go checks, and 13 real CLI checks passed. See [012-presentation-date-check.md](012-presentation-date-check.md).
+
 - [x] 011 - Add reviewed slide author attribution with same-person default, explicit on-behalf-of selection, and actual actor history; unit and 28 real disposable CLI/HTTP checks passed. See [011-slide-author-attribution.md](011-slide-author-attribution.md).
 
 - [x] 010 - Add terminal login, status and automatic private saved sessions; disposable login and all seven authenticated CLI operations passed. See [010-interactive-login-and-saved-sessions.md](010-interactive-login-and-saved-sessions.md).

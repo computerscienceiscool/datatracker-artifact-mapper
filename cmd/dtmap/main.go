@@ -15,6 +15,9 @@ import (
 )
 
 func run(args []string, out, errOut io.Writer) int {
+	if len(args) > 0 && args[0] == "date-check" {
+		return runDateCheck(args[1:], out, errOut)
+	}
 	if len(args) > 0 && (args[0] == "attribution-plan" || args[0] == "attribution-update") {
 		return runAttribution(args[0], args[1:], out, errOut)
 	}
@@ -41,7 +44,7 @@ func run(args []string, out, errOut io.Writer) int {
 	if len(args) > 0 && args[0] == "plan" {
 		args = args[1:]
 	} else if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
-		fmt.Fprintln(errOut, "unsupported command; use plan, upload, abstract-plan, abstract-update, approval-plan, approve, revision-plan, revise, login, auth-status, attribution-plan, attribution-update, or version")
+		fmt.Fprintln(errOut, "unsupported command; use plan, upload, abstract-plan, abstract-update, approval-plan, approve, revision-plan, revise, login, auth-status, attribution-plan, attribution-update, date-check, or version")
 		return 2
 	}
 	fs := flag.NewFlagSet("dtmap plan", flag.ContinueOnError)

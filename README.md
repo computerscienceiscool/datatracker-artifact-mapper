@@ -52,6 +52,19 @@ Credential-like fields are rejected; credentials do not belong in manifests.
 - `eligible_for_upload` describes file/review gates only. An explicit slide uploader is available and records `upload_implemented: true`
   for slide plans. It does not publish or approve the submission.
 
+### Check the presentation date against Datatracker
+
+```sh
+./bin/dtmap date-check --plan /work/deck-plan/submission-plan.json
+```
+
+This command makes anonymous local GETs and compares the source date with the
+session's official start in the meeting timezone, including base-schedule
+entries. JSON goes to stdout: exit 0 means match, 3 means mismatch/unknown, and
+4 means invalid input or a failed/incompatible read. It changes nothing and
+is a separate check, not an automatic upload gate.
+[Full contract and limits](docs/presentation-date-check.md).
+
 ### Formats
 
 The conservative extension profile comes from the recorded local Datatracker

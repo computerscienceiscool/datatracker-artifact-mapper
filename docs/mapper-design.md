@@ -194,3 +194,12 @@ handling preserves uncertainty and refuses repeat use. See the
 author credit while preserving the authenticated operation actor. Its default
 and explicit on-behalf-of mode operate separately from upload and publication.
 No Datatracker permissions or source manifests are changed.
+
+## Read-only presentation-date comparison (TODO 012)
+
+`dtmap date-check --plan SUBMISSION-PLAN` resolves the official agenda, including
+base-schedule entries, and compares the source date in the meeting timezone.
+It revalidates input hashes, uses anonymous loopback GETs, verifies target and
+schedule identities, and reports explicit mismatch/unknown/error states.
+Offline planning and existing upload commands remain unchanged. See
+[presentation-date-check.md](presentation-date-check.md) for exit codes and limits.
