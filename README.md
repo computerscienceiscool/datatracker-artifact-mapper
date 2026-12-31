@@ -59,9 +59,10 @@ mapped session, current Minutes revision/file hash and shared links with
 anonymous GET requests. No account, permission, approval or upload is inferred.
 [Commands, private output and actual-application proof](docs/minutes-upload-plan.md).
 
-The next [authenticated preflight checkpoint](docs/minutes-preflight.md) is
-implemented and unit-tested in source; actual-application qualification is
-pending. It has not replaced the previously qualified local binary.
+The separate [authenticated preflight](docs/minutes-preflight.md) now verifies
+the saved account, unambiguous Person, upload form and unchanged Minutes with
+GET only. Actual Datatracker qualification passed, and the local binary is
+updated. Confirmed submission remains unimplemented.
 
 ## Offline Grid Editor import plans
 

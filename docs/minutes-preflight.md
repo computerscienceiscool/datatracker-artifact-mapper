@@ -2,16 +2,13 @@
 
 December 31, 2026 · mapper local TODO 016 remains open.
 
-The source now implements `dtmap minutes preflight`. Focused Go fixtures verify
-the account, Person lookup, supported upload form, stale-state checks, private
-receipt and GET-only behavior. **Compatibility with the actual Datatracker
-profile/API/form has not yet been run for this command.** This is a saved
-development checkpoint, not a claim that the upload pipeline is complete.
-
-The existing installed `bin/dtmap` remains the previously qualified upload-plan
-build. A candidate containing preflight was compiled for verification, but has
-not replaced that installed binary. Build this commit before the next isolated
-compatibility run.
+`dtmap minutes preflight` is now qualified against the actual disposable
+Datatracker at `c621538`, not only fixture responses. The run passed 34 checks
+with 154 mapper GETs and zero mapper POSTs, covering the authorized chair,
+saved/explicit sessions, shared scope, private receipts, unprivileged/expired
+accounts, cancellation, cutoff, and stale revisions/links. The installed
+`bin/dtmap` is updated to the tested preflight build. Submission remains
+unimplemented, and mapper local TODO 016 stays open.
 
 ```sh
 dtmap minutes preflight \
@@ -35,6 +32,9 @@ roles, sign in automatically, or persist changed cookies.
    `X-Datatracker-Is-Authenticated: yes`. Parse the account username and Person
    name from the account form. Resolve that exact name to one linked Person
    through the existing API; ambiguous names are refused rather than guessed.
+   The API does not publish `UserResource` and returns an empty user reference.
+   Resolution uses the authenticated profile and its unique exact-name Person
+   match, rather than requiring a fabricated user URL.
 4. Recheck session → meeting/group and the current Minutes document, stored
    bytes and every linked session against the saved proposal. Refuse stale plans.
 5. GET the actual session Minutes form with the authenticated session. Require
@@ -69,18 +69,39 @@ They must be checked again before a future separately confirmed submission.
 The actual server account, not the source author or presenter, will own the
 submission event.
 
-## Verification and stopping point
+## Verification
 
-The [verification record](evidence/minutes-preflight-verification.json) identifies
-the tested source, candidate binary, checks, setup corrections and cleanup.
-Unit fixtures cover create/revise/shared targets, saved and explicit sessions,
-expired authentication, denied forms, ambiguous identities, unsupported form
-controls, actor/state changes, tampered plans, private output and absence of
-POSTs or credential leakage.
+The earlier [checkpoint record](evidence/minutes-preflight-verification.json)
+preserves last night's unit-only result. The new
+[qualification record](evidence/minutes-preflight-qualification.json) binds this
+candidate's sources and binary to the checks and cleanup. The
+[actual-application observations](evidence/minutes-preflight-django.json) list
+all 34 checks, including the nine existing public-plan checks.
 
-**Next session:** run this exact candidate against a disposable copy of the
-actual Datatracker. Verify the account-profile shape and Person reference, an
-authorized chair, an unauthorized participant, a canceled session, cutoff,
-stale revision/links, and unchanged revision/cookie/source files. Keep all real
-meetings and shared services untouched. Then qualify the preflight milestone
-before implementing submission or uncertain-POST recovery.
+The initial actual-application attempt refused the chair because the candidate
+incorrectly required a published user-resource URL. An isolated serialization
+check confirmed the empty reference; the implementation and regression fixture
+now reflect that observed contract. The original failure is preserved in the
+qualification record. It is not counted as a passing run.
+
+Unit fixtures additionally cover ambiguous identities, unsupported controls,
+actor/state changes and tampered plans. Full Go, race, vet and build checks
+pass. The previous 42 CLI planning checks are retained as a regression.
+The actual application run used fictional prepared Markdown; no fresh converter,
+live editor, real account or meeting publication was qualified here.
+
+To repeat the actual-application proof, reuse the network-none archived
+Datatracker/private-PostgreSQL runtime from
+[the workflow probe](minutes-upload-workflow.md). Copy
+`scripts/probe-minutes-preflight.py` as `/proof/run_probe.py`,
+`scripts/probe-minutes-workflow.py` as `/proof/minutes_workflow_probe.py`, and the
+candidate binary as `/proof/dtmap`. Use the existing disposable settings and set
+`XDG_CONFIG_HOME=/proof/config`. Require exit 0 and `preflight-results.json` with
+34 passing checks. The fixture creates its own private sessions and fictional
+setup revisions; only the mapper's observed HTTP traffic is counted, all GET.
+Remove the private runtime after preserving the bounded report.
+
+**Next:** implement separately confirmed submission, rechecking the actor,
+permissions and unchanged plan immediately before POST. Start with unshared
+Markdown only, retain before/after revision and actual-actor evidence, and
+reconcile an uncertain outcome without automatically repeating the upload.

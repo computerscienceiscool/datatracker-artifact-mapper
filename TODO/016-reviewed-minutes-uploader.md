@@ -1,7 +1,7 @@
 # TODO 016 - Implement a separately reviewed Minutes uploader
 
-**Status:** Open — upload planning qualified; authenticated preflight implemented
-and unit-tested, actual-application qualification pending; no submission.
+**Status:** Open — upload planning and authenticated preflight qualified;
+confirmed submission and uncertain-outcome reconciliation remain unimplemented.
 
 The completed local TODO 015 prepares/imports editor drafts and receives an
 explicit immutable snapshot. It does not upload Minutes to Datatracker.
@@ -19,7 +19,8 @@ publication pipeline when the editor adapter is checked off.
   Reuse existing account/access rules and preserve actual-operation attribution.
   - [x] GET-only planning records permissions/actor as unchecked and uses no saved login.
   - [x] Implement GET-only authenticated form/actor checks with fixture coverage.
-  - [ ] Qualify preflight against the actual disposable Datatracker profile/API/form.
+  - [x] Qualify preflight against the actual disposable Datatracker profile/API/form.
+    Passed 34 checks using 154 GETs and zero mapper POSTs; initial mismatch and fix recorded.
   - [ ] Add separately confirmed submission and actual-operation attribution.
 - [ ] Preserve the one-material Minutes model, existing URLs and revision history;
   verify behavior with fictional local materials rather than real meetings.
@@ -38,12 +39,11 @@ hashes to observed target/current Minutes/linked sessions using GET only. The
 42 CLI fixture checks and nine actual-Datatracker compatibility checks passed.
 See [command, limits and proof](../docs/minutes-upload-plan.md).
 
-**Stopping checkpoint:** authenticated preflight is implemented and fixture-tested,
-with [restart notes and limits](../docs/minutes-preflight.md). The installed binary
-remains the previously qualified upload-plan build.
+**Preflight qualification complete:** [commands, identity contract and proof](../docs/minutes-preflight.md).
+The installed binary is the tested candidate. The previous unit-only checkpoint
+is retained as historical evidence.
 
-**Next:** qualify preflight against an isolated actual Datatracker, then add
-confirmed submission with before/after evidence and reconciliation. The first
+**Next:** add confirmed submission with before/after evidence and reconciliation. The first
 executor should refuse shared/replacement scope and transformed formats until
 separately qualified. Never automatically retry an uncertain Minutes POST: the
 tested server created another revision for an identical retry.

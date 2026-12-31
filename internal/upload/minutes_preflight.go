@@ -231,17 +231,16 @@ func (s *materialSession) minutesActor() (MinutesActor, error) {
 	rows, err := currentList[struct {
 		ID   json.Number `json:"id"`
 		Name string      `json:"name"`
-		User string      `json:"user"`
 	}](s, "/api/v1/person/person/?name="+url.QueryEscape(name)+"&limit=2")
 	if err != nil {
 		return MinutesActor{}, err
 	}
 	if len(rows) != 1 || !positiveID.MatchString(rows[0].ID.String()) || rows[0].Name != name {
-		return MinutesActor{}, errors.New("signed-in profile does not resolve to one unambiguous linked Person")
+		return MinutesActor{}, errors.New("signed-in profile does not resolve to one unambiguous Person")
 	}
-	if _, ok := positiveResourceID(rows[0].User, "/api/v1/utils/user/"); !ok {
-		return MinutesActor{}, errors.New("signed-in Person has an incompatible user reference")
-	}
+	// UserResource is not published by this Datatracker and its reference can
+	// be empty. Identity comes from the authenticated profile and a unique
+	// exact-name Person match, not that optional serialized reference.
 	return MinutesActor{rows[0].ID, name, username}, nil
 }
 

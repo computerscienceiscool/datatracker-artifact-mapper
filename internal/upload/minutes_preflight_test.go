@@ -63,12 +63,13 @@ func minutesPreflightFixture(t *testing.T, materialMode string) (MinutesPrefligh
 		}
 		if r.URL.Path == "/api/v1/person/person/" {
 			name := r.URL.Query().Get("name")
-			rows := []any{map[string]any{"id": 7, "name": name, "user": "/api/v1/utils/user/9/"}}
+			// The actual API leaves this reference empty because UserResource is not published.
+			rows := []any{map[string]any{"id": 7, "name": name, "user": ""}}
 			if mode == "ambiguous-person" {
-				rows = append(rows, map[string]any{"id": 8, "name": name, "user": "/api/v1/utils/user/10/"})
+				rows = append(rows, map[string]any{"id": 8, "name": name, "user": ""})
 			}
 			if mode == "wrong-person-name" {
-				rows = []any{map[string]any{"id": 7, "name": "Wrong Person", "user": "/api/v1/utils/user/9/"}}
+				rows = []any{map[string]any{"id": 7, "name": "Wrong Person", "user": ""}}
 			}
 			_ = json.NewEncoder(w).Encode(map[string]any{"meta": map[string]any{"total_count": len(rows), "next": nil}, "objects": rows})
 			return

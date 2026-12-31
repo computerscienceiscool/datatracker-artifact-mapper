@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "recorded_at_utc": "2026-12-31T18:51:27.404089+00:00",
+  "mapper_parent_revision": "68cd2563268812b7df9ab1a3c500cea8828b21b0",
+  "datatracker_revision": "c621538b3203774adab8a202930e237c247ad43c",
+  "initial_attempt": {
+    "result": "failed safely",
+    "exit_code": 2,
+    "boundary": "shared chair preflight rejected the empty UserResource URI before the upload form",
+    "message": "signed-in Person has an incompatible user reference",
+    "receipt_saved": false
+  },
+  "diagnostic": {
+    "operation": "UserResource().get_resource_uri(User(pk=9,username=\"fictional\"))",
+    "observed_value": "",
+    "database_queries_required": false
+  },
+  "correction": "Resolve from the authenticated account profile plus a unique exact-name Person match; do not require an unpublished UserResource URI. Duplicate and mismatched Person results remain refused.",
+  "actual_application": {
+    "result": "passed",
+    "checks": 34,
+    "mapper_GETs": 154,
+    "mapper_POSTs": 0,
+    "source": "docs/evidence/minutes-preflight-django.json",
+    "fixture_mutations": "setup only, including source Minutes and controlled state changes"
+  },
+  "checks": {
+    "go test -count=1 ./...": "passed",
+    "go test -race -count=1 ./...": "passed",
+    "go vet ./...": "passed",
+    "go build ./cmd/dtmap": "passed",
+    "real CLI planning regression": "42 passed",
+    "Python AST and local documentation links": "passed"
+  },
+  "go_version": "go1.26.9 linux/amd64",
+  "candidate_binary_sha256": "061c768338cc75ca47d75ea0278d7bdf9780ccaa9be042f69dace1affdb9a2fd",
+  "source_sha256": {
+    "internal/upload/minutes_preflight.go": "4480701b48c126f631522ee59e777ad68507c218c08df939e024c60ec49d2275",
+    "internal/upload/minutes_preflight_test.go": "886cf7b445c6aeb1543e890288daf0067065e3b2754e0cb506b6c039b712d76c",
+    "scripts/probe-minutes-preflight.py": "8c83d5747e3fb34d3a0ad33299749f0c5474288c528c0c511ecc9105682efc4b"
+  },
+  "datatracker_source_sha256": {
+    "ietf/utils/resources.py": "d5ed22f67ea559058d291804ec907e041138bc22ba34ad41488ca766c917fb9a",
+    "ietf/person/resources.py": "c9306ed88ba9bb728e9d0f9ebf3ea19fc7438c14f969fb30edf149dd1d45136f",
+    "ietf/templates/registration/edit_profile.html": "e9486778438a21c1ce9cb0e8ba1c9490f3b71989afca57752ac0ab51287f82f9",
+    "ietf/meeting/views.py": "abb16a1c81f67bb0a48c3e6bca550c3aeab4b9e7625038d5fa7e76bc87a222a4",
+    "ietf/templates/meeting/upload_session_minutes.html": "33e14989057608dace1711b7cdddf1fa312b3d60360adfe53687409c159b8516"
+  },
+  "application_image": "sha256:4cdb3f3bbb3a3ba0f280b8b8c07783a0a0d7017c864372cd864f522de6d7a07f",
+  "limits": [
+    "No confirmed submission or uncertain-POST recovery implemented",
+    "Actual compatibility run used prepared Markdown; no fresh converter/live editor qualification",
+    "Actor resolution requires an unambiguous exact name from the authenticated profile",
+    "GET observations remain non-atomic and must be repeated before any future POST",
+    "No real meeting or shared service changed"
+  ],
+  "cleanup": {
+    "private_containers_removed": true,
+    "private_workspace_removed": true,
+    "shared_source_hashes_unchanged": true
+  },
+  "installed_binary_matches": true
+}
