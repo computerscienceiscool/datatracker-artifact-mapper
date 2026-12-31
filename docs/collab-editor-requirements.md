@@ -18,6 +18,10 @@ It does **not** implement an editor-import adapter, persist source-to-editor
 associations, or consume reviewed editor exports. Those remain future mapper
 work; documenting an interface does not deliver the integration.
 
+Implementation is now tracked separately in
+[mapper local TODO 015](../TODO/015-editor-import-and-reviewed-snapshot.md).
+Its first slice is an offline import plan; all implementation steps remain open.
+
 ### Implemented editor interface
 
 | Operation | Implemented interface | Important boundary |

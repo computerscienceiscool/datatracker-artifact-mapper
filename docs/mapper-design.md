@@ -145,8 +145,8 @@ Meetings without slides need no presentation manifest.
 The mapper may send derived Markdown to a generic collaborative editor for
 human editing, then later consume a reviewed immutable editor snapshot. The
 editor must remain generic: it receives no MCP, Datatracker, meeting, target,
-or publication fields. The mapper privately stores any source-to-editor
-document association.
+or publication fields. A future mapper adapter must privately store any
+source-to-editor document association; that storage is not implemented.
 
 The maintained handoff is
 [collab-editor-requirements.md](collab-editor-requirements.md). It distinguishes
@@ -154,6 +154,11 @@ the editor's implemented lifecycle at `e4acdc4` from the mapper's unimplemented
 import/association/snapshot-intake adapter. The editor accepts Markdown/text up
 to 512 KiB; local extracted image files are not transferred with content.
 HTML snapshot export displays escaped source rather than rendered Markdown.
+
+[Mapper local TODO 015](../TODO/015-editor-import-and-reviewed-snapshot.md)
+tracks offline planning, confirmed import/association storage and immutable
+snapshot intake as separate implementation slices. None is delivered by the
+completed handoff-documentation task.
 
 
 ## Explicit existing-slide abstract adapter (TODO 007)
