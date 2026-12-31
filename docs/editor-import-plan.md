@@ -5,7 +5,8 @@ Mapper local TODO 015, slice A · implemented December 30, 2026.
 `dtmap editor plan` checks one saved Minutes bundle and prepares an exact
 generic Grid Editor create request for later review. It makes no HTTP/DNS
 request, reads no account credentials and runs no converter or browser.
-Editor import, association storage and snapshot intake remain unimplemented.
+[Confirmed import and association storage](editor-import.md) are now implemented
+separately. Snapshot intake remains unimplemented.
 
 ## Command
 
@@ -89,10 +90,14 @@ copied as supplied and may contain private names, links or meeting text.
 
 `inputs_ready_for_editor_import` means this slice's mechanical checks found no
 content/asset issue. It does not mean someone reviewed the plan.
-`eligible_for_editor_import`, `editor_import_implemented`, `eligible_for_upload`
-and `editor_verified_online` remain false. Every plan retains blockers for the
-missing importer and human review/confirmation. Content issues add another
-blocker; source review flags remain visible rather than being approved away.
+`eligible_for_editor_import`, `eligible_for_upload` and
+`editor_verified_online` remain false. New plans record
+`editor_import_implemented: true`, which describes available capability rather
+than a request or human approval. Every plan retains the human review/confirmation
+blocker. Content issues add another blocker; source review flags remain visible.
+Old slice-A plans retain their historical false capability flag and missing-importer
+blocker; the confirmed importer recognizes that exact older profile without
+rewriting its intent or retry key.
 
 Each newly generated plan gets a random opaque `idempotency_key`, saved with
 the exact request hash. Reuse that saved plan for a later confirmed import;
@@ -127,9 +132,12 @@ origin must still plan successfully, and PATH contains no converter/browser.
 The checks cover exact content, private context, retry intent, bounds, stale
 inputs, Markdown issues, no overwrite and preservation of the source files.
 
-[57-check CLI proof](evidence/editor-plan-cli.json) ·
-[Toolchain and source hashes](evidence/editor-plan-verification.json) ·
-[Remaining slices B and C](../TODO/015-editor-import-and-reviewed-snapshot.md).
+[Current 57-check regression](evidence/editor-import-plan-regression.json) ·
+[Current source/check record](evidence/editor-import-verification.json) ·
+[Remaining slice C](../TODO/015-editor-import-and-reviewed-snapshot.md).
+The [original slice-A proof](evidence/editor-plan-cli.json) and
+[source hashes](evidence/editor-plan-verification.json) remain historical evidence
+for `3e8dabf`, when import was not yet implemented.
 
 The checks were run by the assistant with disposable fictional inputs. They do
 not claim personal execution, review or understanding by JJ. No shared editor,

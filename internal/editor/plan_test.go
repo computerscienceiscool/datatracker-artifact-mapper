@@ -122,7 +122,7 @@ func TestOfflinePlanPreservesExactRequestAndPrivateContext(t *testing.T) {
 		t.Fatal("offline planner contacted editor")
 	}
 	p := a.Plan
-	if !p.InputsReady || p.Eligible || p.ImportImplemented || p.EligibleForUpload || p.EditorVerifiedOnline || len(p.Issues) != 0 || len(p.Blockers) != 2 {
+	if !p.InputsReady || p.Eligible || !p.ImportImplemented || p.EligibleForUpload || p.EditorVerifiedOnline || len(p.Issues) != 0 || len(p.Blockers) != 1 {
 		t.Fatalf("incorrect readiness/approval claims: %#v", p)
 	}
 	var request CreateRequest

@@ -2,20 +2,25 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"path/filepath"
 
 	"github.com/computerscienceiscool/datatracker-artifact-mapper/internal/editor"
 )
 
 func runEditor(args []string, out, errOut io.Writer) int {
+	if len(args) > 0 && args[0] == "import" {
+		return runEditorImport(args[1:], out, errOut)
+	}
 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
-		fmt.Fprintln(errOut, "dtmap editor plan --minutes-plan PATH --editor-url LOOPBACK-ORIGIN --title TITLE --output-dir NEW-DIR (offline only; no editor import)")
+		fmt.Fprintln(errOut, "dtmap editor plan --minutes-plan PATH --editor-url LOOPBACK-ORIGIN --title TITLE --output-dir NEW-DIR (offline only; sends no request)\n  dtmap editor import --plan PATH --confirm-import (explicit local document creation)")
 		return 0
 	}
 	if len(args) == 0 || args[0] != "plan" {
-		fmt.Fprintln(errOut, "editor supports plan only; import and snapshot intake are not implemented")
+		fmt.Fprintln(errOut, "editor supports plan and confirmed import; snapshot intake is not implemented")
 		return 2
 	}
 	flags := flag.NewFlagSet("dtmap editor plan", flag.ContinueOnError)
@@ -50,6 +55,40 @@ func runEditor(args []string, out, errOut io.Writer) int {
 	if err := json.NewEncoder(out).Encode(map[string]string{"plan_json": plan, "plan_markdown": report, "request_json": request}); err != nil {
 		fmt.Fprintln(errOut, "editor files were written but the result could not be emitted")
 		return 3
+	}
+	return 0
+}
+
+func runEditorImport(args []string, out, errOut io.Writer) int {
+	flags := flag.NewFlagSet("dtmap editor import", flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	var options editor.ImportOptions
+	flags.StringVar(&options.Plan, "plan", "", "Saved reviewed editor-import plan")
+	flags.BoolVar(&options.Confirm, "confirm-import", false, "Explicitly create one editor document using the saved retry key")
+	if err := flags.Parse(args); err != nil {
+		if err == flag.ErrHelp {
+			fmt.Fprintln(errOut, "dtmap editor import --plan PATH --confirm-import (loopback only; retry the same saved plan after uncertainty)")
+			return 0
+		}
+		fmt.Fprintln(errOut, "invalid editor import options; use editor import --help")
+		return 4
+	}
+	if flags.NArg() != 0 {
+		fmt.Fprintln(errOut, "unexpected editor import arguments")
+		return 4
+	}
+	result, err := editor.Import(options)
+	if err != nil {
+		fmt.Fprintln(errOut, err)
+		var failure *editor.ImportFailure
+		if errors.As(err, &failure) && failure.Attempted {
+			return 5
+		}
+		return 4
+	}
+	if err := json.NewEncoder(out).Encode(map[string]any{"classification": result.Classification, "document_id": result.DocumentID, "editor_url": result.EditorURL, "association_json": result.AssociationPath, "result_json": filepath.Join(filepath.Dir(result.PlanPath), "editor-import-result.json"), "result_markdown": filepath.Join(filepath.Dir(result.PlanPath), "editor-import-result.md"), "post_attempted": result.PostAttempted}); err != nil {
+		fmt.Fprintln(errOut, "import result could not be emitted; preserve the saved plan and receipts")
+		return 5
 	}
 	return 0
 }

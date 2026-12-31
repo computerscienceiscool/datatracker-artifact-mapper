@@ -1,6 +1,6 @@
 # TODO index
 
-- [ ] 015 - Partial: offline `editor plan` implemented; full Go/race/vet/build and 57 CLI checks passed with zero HTTP requests. Confirmed import/private associations and immutable snapshot intake remain open. See [015-editor-import-and-reviewed-snapshot.md](015-editor-import-and-reviewed-snapshot.md).
+- [ ] 015 - Partial: offline planning plus confirmed retry-safe editor import/private associations implemented. Full Go/race/vet/build, 33 real-editor checks and 57 offline checks passed. Immutable snapshot intake remains open. See [015-editor-import-and-reviewed-snapshot.md](015-editor-import-and-reviewed-snapshot.md).
 
 - [x] 014 - Resolve portable MCP context through reviewed JSONL targets; input binding and live group checks implemented; 22 real CLI checks and full Go checks passed. See [014-mcp-context-target-resolution.md](014-mcp-context-target-resolution.md).
 

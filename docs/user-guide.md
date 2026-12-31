@@ -106,9 +106,11 @@ live document. MCP identity and target mapping remain mapper data, never
 collaboration-editor metadata.
 
 Grid Editor's generic import/snapshot/export interface is implemented, but this
-mapper does not yet automate that round trip. Its implemented
-[`dtmap editor plan`](editor-import-plan.md) prepares an offline review bundle
-for one existing Markdown derivative; it does not send it. Import content is
+mapper now supports offline planning and confirmed import, with immutable
+snapshot intake still pending. [`dtmap editor plan`](editor-import-plan.md)
+prepares an offline review bundle for one existing Markdown derivative; it does
+not send it. [`dtmap editor import --confirm-import`](editor-import.md) sends the
+saved exact request, records a private association, and supports same-key retry. Import content is
 limited to 512 KiB, and extracted local images are not sent automatically.
 [Current interface, exact export semantics and remaining adapter work](collab-editor-requirements.md).
 

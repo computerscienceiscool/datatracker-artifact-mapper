@@ -145,22 +145,24 @@ Meetings without slides need no presentation manifest.
 The mapper may send derived Markdown to a generic collaborative editor for
 human editing, then later consume a reviewed immutable editor snapshot. The
 editor must remain generic: it receives no MCP, Datatracker, meeting, target,
-or publication fields. A future mapper adapter must privately store any
-source-to-editor document association; that storage is not implemented.
+or publication fields. Confirmed loopback import stores source-to-editor
+associations privately in the mapper; immutable snapshot intake remains
+unimplemented.
 
 The maintained handoff is
 [collab-editor-requirements.md](collab-editor-requirements.md). It distinguishes
 the editor's implemented lifecycle at `e4acdc4` from the mapper's unimplemented
-import/association/snapshot-intake adapter. The editor accepts Markdown/text up
+snapshot-intake adapter. The editor accepts Markdown/text up
 to 512 KiB; local extracted image files are not transferred with content.
 HTML snapshot export displays escaped source rather than rendered Markdown.
 
 [Mapper local TODO 015](../TODO/015-editor-import-and-reviewed-snapshot.md)
 tracks separate implementation slices. [Offline import planning](editor-import-plan.md)
 is implemented; it checks source/derivative bindings and writes a generic
-request without contacting either service. Confirmed import/association storage
-and immutable snapshot intake remain open. The handoff-maintenance checkpoint
-itself remains documentation work.
+request without contacting either service. [Confirmed loopback import](editor-import.md)
+now adds the retry checkpoint and private association without changing the
+source or Datatracker. Immutable snapshot intake remains open. The
+handoff-maintenance checkpoint itself remains documentation work.
 
 
 ## Explicit existing-slide abstract adapter (TODO 007)

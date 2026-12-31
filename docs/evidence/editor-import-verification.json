@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-30",
+  "parent_revision": "3e8dabf70814fd442ce505d658ee1c383471ae57",
+  "go_version": "go1.26.9 linux/amd64",
+  "node_version": "v22.22.1",
+  "environment": "Matching Go 1.26.9 GOROOT/PATH with GOTOOLCHAIN=local; real-editor proof uses cached modules with downloads disabled",
+  "source_sha256": {
+    "cmd/dtmap/editor.go": "9b7a492ad8277feb67913c535ba83102832b27489deda2143cc09af1d587eabc",
+    "cmd/dtmap/editor_test.go": "db2eaf8b87ca96e3bbabf2a3099c6ca3be2505f3f484205de6d57e8b3cee4199",
+    "cmd/dtmap/main.go": "4bd501ad9ff8871977058d0e8936c49bb73f31625072089ee6281cabc7f68dd4",
+    "go.mod": "70e0e05021f7e2ccbfc5da878e3cc8ec1303db62d62401251a11ad83c214c0aa",
+    "go.sum": "68bb46702d055d12532ae9fcaaaa98efb56256606fd5ca97bed59cc8c9272dbc",
+    "internal/editor/client.go": "9d8a7e2c36aa9b16251446e25b1744717a98c94e5ce2c5db688e11b559d0016e",
+    "internal/editor/import.go": "8965f4600e8d809e54c2501253eca43c9ca200f4bf0ae164b552bee78e1ca601",
+    "internal/editor/import_test.go": "7a6a9fbc4a857ad92cbe3c716d19617239e2757098426587fb262a00e3aafc4b",
+    "internal/editor/lock_linux.go": "1f606d93d4924a1f55555676e0ce9936e11c67ded9ccb43e7c436bc77d127177",
+    "internal/editor/lock_other.go": "cc2a67d7a90624030209d75b3c77de0eea78882fc700f843997b5f5243233af8",
+    "internal/editor/markdown.go": "470263a47dfcca59fcf891d368a1e74b124ce201d0afc10ea380c4f4dfdb302e",
+    "internal/editor/markdown_test.go": "20e5689308c09f3705538d44115f58414a63734b7d7a7055be38ec7febf94b3e",
+    "internal/editor/output.go": "bc600934aa43953ea09300415b4957f017402e500e047336cc05972a65f06b0f",
+    "internal/editor/plan.go": "4b554c86740baabccb1a30656284dc8fd21222f4b81355183af2634a9001c4a6",
+    "internal/editor/plan_test.go": "4cd7d7854f79f4304fb48309f889c55b4e2a6f6d1dca860dd8693d8e19fb9805",
+    "internal/editor/read.go": "5de0fa2d32a92aa45ad48df02af9e292daec464c136441e81951c482ed4155b0",
+    "internal/editor/state.go": "b456b791c2426a679a1f5e4aac49dd2af8b0ba84f7ecbcd9d20cf21fff4c146b",
+    "internal/minutes/prepared.go": "84bd382864d098c11786ac935bf88fc9b92bdb40a35d8d4c880dd8bffeb276b4",
+    "internal/planner/validation.go": "4d383eaa136dd9cb5d31cda503e0301aa7636cfa9cb5e42baa8ccb02ebc05053",
+    "scripts/check-editor-import.py": "ea03799eb3512c4898d630b08b48485c917e81cbc9d9ae7d0dc4af5d6693692b",
+    "scripts/check-editor-plan.py": "3c9b64b640f9f0edeef436540048a913e0ea7f90e4794b561f29527946128e69"
+  },
+  "checks": {
+    "go_test_all": 0,
+    "go_test_race_all": 0,
+    "go_vet_all": 0,
+    "binary_build": 0,
+    "real_editor_import_cli_checks": 33,
+    "offline_editor_plan_regression_checks": 57,
+    "inventory_cli_regression_checks": 27,
+    "minutes_plan_regression_checks": 35
+  },
+  "editor_revision": "e4acdc4f0e61736079089e79ba36e457ce8cfe05",
+  "editor_initializer_dependency": "@automerge/automerge 2.2.9, installed version matched pinned lockfile",
+  "create_statuses": [
+    201,
+    200
+  ],
+  "tested_binary_sha256": "cc180a4bc505b86f6a908d2ffc6132e6b86e5c0c1f42f04ef950490e86de06e7",
+  "scope": "Assistant-run real pinned editor lifecycle API and real Node/Automerge initializer with one fictional source/document; killed importer, restarted editor and retried exact saved request/key; no actual archive, shared service, account, Datatracker, snapshot intake, browser/DTLS requalification or publication",
+  "conversion_fixture": "Prepared Markdown was converter-independent; no converter ran in the import proof; conversion qualification remains separate under local TODO 003."
+}

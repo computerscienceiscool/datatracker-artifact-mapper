@@ -21,7 +21,7 @@ func Markdown(bundle Bundle) string {
 	b.WriteString("# Offline editor-import plan\n\nNo service was contacted and no document was created. Parsing does not establish human review, team approval or publication permission.\n\n")
 	fmt.Fprintf(&b, "Source: %s\n\nSource SHA-256: `%s`\n\nMarkdown SHA-256: `%s` (%d bytes)\n\n", safe(p.Source.Name), p.Source.SHA256, p.Markdown.SHA256, p.Markdown.Bytes)
 	fmt.Fprintf(&b, "Editor origin (not checked online): %s\n\nTitle: %s\n\nProposed request: `%s %s`\n\nGeneric request body: [editor-request.json](editor-request.json)\n\nRequest SHA-256: `%s`\n\n", safe(p.EditorOrigin), safe(p.Title), p.HTTPMethod, p.HTTPPath, p.Request.SHA256)
-	fmt.Fprintf(&b, "Input checks ready: %t. Execution eligible: false; editor import is not implemented.\n\n", p.InputsReady)
+	fmt.Fprintf(&b, "Input checks ready: %t. Execution eligible from planning alone: false; import requires a separate --confirm-import command.\n\n", p.InputsReady)
 	b.WriteString("## Blockers\n\n")
 	for _, v := range p.Blockers {
 		fmt.Fprintf(&b, "- %s\n", v)
@@ -48,7 +48,7 @@ func Markdown(bundle Bundle) string {
 	for _, w := range p.SourceWarnings {
 		fmt.Fprintf(&b, "- %s\n", safe(w))
 	}
-	b.WriteString("\nThe plan binds a private exact request and an opaque retry key. Keep this saved plan for any later confirmed import; generating a new plan creates a new import intent. No cookies, editor capabilities or browser-handoff values are needed or stored. The Markdown itself may contain private meeting text.\n\nMinutes upload remains unimplemented. Later execution must revalidate inputs and require explicit confirmation; it must never infer approval from this report.\n")
+	b.WriteString("\nThe plan binds a private exact request and an opaque retry key. Keep this saved plan for any later confirmed import; generating a new plan creates a new import intent. No cookies, editor capabilities or browser-handoff values are needed or stored. The Markdown itself may contain private meeting text.\n\nMinutes upload remains unimplemented. Confirmed import revalidates inputs and requires explicit confirmation; it never infers approval from this report.\n")
 	return b.String()
 }
 

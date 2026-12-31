@@ -1,10 +1,13 @@
 # TODO 015 - Import prepared Markdown into Grid Editor and receive a reviewed snapshot
 
-**Status:** Partial — slice A implemented December 30, 2026; slices B/C remain open.
+**Status:** Partial — slices A/B implemented December 30, 2026; slice C remains open.
 
 Slice A passed the full Go/race/vet/build checks and 57 real CLI assertions,
 including zero observed HTTP requests. [Command, limits and proof](../docs/editor-import-plan.md).
-No editor document was created and no snapshot was received.
+Slice B passed full Go/race/vet/build checks and 33 real-editor CLI checks.
+The importer was killed after acceptance, the disposable editor restarted, and
+exact-key retry returned the same document. One fictional document was retained;
+no snapshot was received. [Import, recovery and proof](../docs/editor-import.md).
 
 **Owner repository:** `datatracker-artifact-mapper`. This is mapper local 015,
 not a task number from Grid Editor or the central tracker.
@@ -29,7 +32,7 @@ intact: importing a draft is a different operation from publishing Minutes.
 ## A. First implementation slice — offline import plan
 
 - [x] Add the separate implemented editor-planning command, `dtmap editor plan`.
-  Commands in later slices remain proposed and unimplemented.
+  Confirmed import in slice B is also implemented; snapshot intake remains proposed.
 - [x] Require the prepared `minutes-plan.json`, an explicit editor origin,
   a generic document title and a new private output directory. No defaults
   derived from Datatracker's hostname, an editor example URL or MCP metadata.
@@ -76,35 +79,38 @@ asset tampering, schema/path checks and Markdown reference interpretation.
 
 ## B. Confirmed import and durable association
 
-- [ ] Add a distinct execution command, proposed `dtmap editor import`, requiring
+- [x] Add the distinct execution command, `dtmap editor import`, requiring
   the saved plan and explicit import confirmation. Revalidate all bound inputs
   and the exact payload before contacting the editor.
-- [ ] Implement a bounded HTTP client for the configured loopback origin and
+- [x] Implement a bounded HTTP client for the configured loopback origin and
   generic `POST /api/documents`. Deny cross-origin redirects; never forward
   Datatracker credentials or silently move to another server.
-- [ ] Durably checkpoint the attempt/key before POST. Preserve an uncertain
+- [x] Durably checkpoint the attempt/key before POST. Preserve an uncertain
   outcome after a lost response. Retry only the exact saved payload and key;
   do not generate a fresh key and risk making a duplicate document.
-- [ ] Accept the documented 201 new-create or 200 identical-retry result.
+- [x] Accept the documented 201 new-create or 200 identical-retry result.
   Validate document ID, origin-bound editor URL, byte count, format where
   available and content SHA-256 against the request. A malformed response or
   conflict must not become a successful association.
-- [ ] Save a private, atomic association/receipt with source identity and hash,
+- [x] Save a private, atomic association/receipt with source identity and hash,
   prepared-plan and derivative hashes, intended Datatracker target, editor
   origin, returned document ID/URL, request binding and opaque idempotency key.
   Do not invent a persisted schema before implementing and testing it.
-- [ ] Keep bearer values and browser-handoff values out of plans, receipts,
+- [x] Keep bearer values and browser-handoff values out of plans, receipts,
   URLs and diagnostics. No broad credential or new authentication scheme is
   part of the initial loopback slice.
-- [ ] Never launch a browser automatically. If opening is later offered, keep
+- [x] Never launch a browser automatically. If opening is later offered, keep
   it a separate explicit action using the configured editor access workflow.
-- [ ] Use fictional content against a disposable compatible Grid Editor for
+- [x] Use fictional content against a disposable compatible Grid Editor for
   one real CLI proof after deterministic HTTP-fixture tests pass. Record the
   exact tested revision and leave shared services untouched.
 
-**Slice B done when:** an import plus an interrupted-response retry produces
-one document with the expected bytes and a recoverable private association.
-No Datatracker material, approval state or source file changes.
+**Slice B verified:** the real editor accepted one fictional document. The
+importer was killed before receiving the response, then both the editor and
+importing process restarted. The exact same request/key returned the original
+document, with matching saved text and a recoverable private association.
+All 33 CLI checks passed; known-success recovery made no additional request.
+No Datatracker material, approval state or source file changed.
 
 ## C. Explicit immutable snapshot intake
 
@@ -147,8 +153,10 @@ then later live edits leave that exported content and provenance unchanged.
 
 Slice A now uses `cmd/dtmap/editor.go`, `internal/minutes/prepared.go` and
 `internal/editor/` for the offline planner, plus its CLI proof and docs.
-Online client, association/attempt receipts and snapshot intake remain future
-work. Do not copy editor implementation code into this project.
+Slice B adds the bounded HTTP client, strict saved-plan revalidation, Linux
+advisory lock, attempt checkpoints and private association/result receipts in
+`internal/editor/`. Snapshot intake remains future work. The real editor proof
+uses a private source archive; no editor product code is copied into this mapper.
 
 ## Required regression coverage
 
@@ -179,8 +187,8 @@ embedded asset hosting, Datatracker helper upgrades, team approval policy,
 legacy bulk migration and release/deployment are outside this task.
 
 Do not mark TODO 015 complete until all three slices pass. Record partial
-progress by checking only finished substeps. Only the checked slice-A steps
-are complete; later implementation and verification remain unchecked.
+progress by checking only finished substeps. Only the checked slice-A/B steps
+are complete; slice-C implementation and verification remain unchecked.
 
 [Current generic editor handoff](../docs/collab-editor-requirements.md) ·
 [Prepared derivative contract](../docs/minutes-derivatives.md) ·

@@ -16,7 +16,9 @@ publication selection. Minutes upload remains pending.
 Offline `dtmap editor plan` is implemented with source/derivative revalidation,
 a hash-bound generic request, private target context and a saved retry key;
 [its contract](docs/editor-import-plan.md) keeps execution ineligible. Confirmed
-editor import/association storage and immutable snapshot intake remain pending.
+loopback editor import and private association/attempt receipts are implemented
+through `dtmap editor import --confirm-import`; [its recovery contract](docs/editor-import.md)
+keeps the original request/key across retries. Immutable snapshot intake remains pending.
 JJ confirmed that this mapper includes slides/artifacts/metadata mapping and
 Workslides generates those inputs. See README.md for the implemented command
 surface and explicit unsupported operations.

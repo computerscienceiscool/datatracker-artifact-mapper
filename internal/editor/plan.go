@@ -1,5 +1,5 @@
-// Package editor prepares a private offline import intent for a generic editor.
-// It implements no HTTP client, document import or snapshot intake.
+// Package editor prepares private offline import plans and explicitly confirmed
+// generic editor imports. It does not implement snapshot intake or publication.
 package editor
 
 import (
@@ -125,11 +125,11 @@ func build(options Options, key func() (string, error)) (Bundle, error) {
 	if err != nil {
 		return Bundle{}, err
 	}
-	blockers := []string{"editor_import_not_implemented", "human_review_and_confirmation_required"}
+	blockers := []string{"human_review_and_confirmation_required"}
 	if len(issues) > 0 {
 		blockers = append(blockers, "unresolved_content_or_asset_references")
 	}
 	p := prepared.Plan
-	plan := Plan{SchemaVersion: 1, Operation: "editor-import-plan", MinutesPlan: prepared.Binding, SourceRoot: p.SourceRoot, Source: p.Source, Catalog: p.Catalog, Mapping: p.Mapping, Evidence: prepared.EvidenceBinding, Target: p.Target, Markdown: prepared.Markdown, EditorOrigin: origin, HTTPMethod: "POST", HTTPPath: "/api/documents", Title: options.Title, Request: RequestFile{"editor-request.json", sha(raw), int64(len(raw))}, IdempotencyKey: id, InputsReady: len(issues) == 0, Issues: issues, Blockers: blockers, SourceWarnings: append([]string{}, p.Warnings...)}
+	plan := Plan{SchemaVersion: 1, Operation: "editor-import-plan", MinutesPlan: prepared.Binding, SourceRoot: p.SourceRoot, Source: p.Source, Catalog: p.Catalog, Mapping: p.Mapping, Evidence: prepared.EvidenceBinding, Target: p.Target, Markdown: prepared.Markdown, EditorOrigin: origin, HTTPMethod: "POST", HTTPPath: "/api/documents", Title: options.Title, Request: RequestFile{"editor-request.json", sha(raw), int64(len(raw))}, IdempotencyKey: id, InputsReady: len(issues) == 0, ImportImplemented: true, Issues: issues, Blockers: blockers, SourceWarnings: append([]string{}, p.Warnings...)}
 	return Bundle{plan, raw}, nil
 }

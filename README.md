@@ -40,7 +40,8 @@ Minutes upload remains unimplemented.
 
 For optional human editing, Grid Editor already has a generic document
 import/snapshot/export interface. The mapper can now prepare its offline import
-plan; actual import, association storage and snapshot intake remain pending.
+plan and perform a separately confirmed import with private association
+receipts. Immutable snapshot intake remains pending.
 See the [maintained handoff](docs/collab-editor-requirements.md).
 
 ## Offline Grid Editor import plans
@@ -55,8 +56,20 @@ Supply the actual configured loopback editor origin explicitly. The command
 rechecks the prepared source/Markdown evidence and writes private plan/report/
 request files with one saved retry key. It contacts no service and needs no
 converter. Missing assets and unsupported content stay visible blockers;
-`editor import` and snapshot intake are not implemented.
+planning never creates a document.
 [Command, readiness flags and proof](docs/editor-import-plan.md).
+
+## Confirmed Grid Editor import
+
+```sh
+./bin/dtmap editor import --plan /work/editor-plan/editor-plan.json --confirm-import
+```
+
+This creates one editor draft at the saved loopback origin. It rechecks the
+request, saves its retry checkpoint, and uses the same key after uncertainty.
+A successful association stays private; source files and Datatracker materials
+are unchanged. Linux is the qualified import host. Snapshot intake and Minutes
+upload remain pending. [Recovery, receipt paths and real-editor proof](docs/editor-import.md).
 
 ## Offline submission plans
 
