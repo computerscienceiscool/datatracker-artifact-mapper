@@ -30,8 +30,13 @@ Select exactly one catalog identity and supplied Minutes target. The planner
 rechecks the source DOCX against its catalog evidence and writes a private
 `minutes-plan.json`, readable report, and separate `source-evidence.json`.
 Missing/ambiguous matches and stale/tampered inputs are refused. The target is
-not verified online; no conversion or Minutes upload is implemented. See
-[the mapping-only contract and map profile](docs/minutes-plan.md).
+not verified online. Add repeatable `--minutes-format pdf|markdown|html|text`
+flags to prepare private, hash-bound derivatives with local converters.
+`--publish-minutes-format` records an explicit proposed selection; it does not
+upload. Missing/failed converters remain visible blockers. See
+[the mapping contract](docs/minutes-plan.md) and
+[conversion dependencies, review limits, and proof](docs/minutes-derivatives.md).
+Minutes upload remains unimplemented.
 
 ## Offline submission plans
 
@@ -380,8 +385,9 @@ coordinate edits. See [the revision contract](docs/revision-adapter.md) and
 
 ## Not implemented yet
 
-MCP conversion and `dtmap minutes upload` remain later milestones. Read-only
-DOCX inventory and mapping-only `dtmap minutes plan` are implemented separately
+`dtmap minutes upload` remains a later milestone. Read-only DOCX inventory
+and one-source `dtmap minutes plan`, with optional PDF/Markdown/HTML/text
+conversion, are implemented separately
 above. Repeatable conversion-format flags are not accepted until that milestone. No command creates meetings, groups, sessions, or people.
 The default plan command remains offline. Vesta and other non-loopback origins
 are refused by the uploader.

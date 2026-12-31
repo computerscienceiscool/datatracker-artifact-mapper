@@ -1,5 +1,5 @@
-// Package minutes creates offline, mapping-only plans for one explicit MCP.
-// It does not convert files, contact Datatracker, or implement Minutes upload.
+// Package minutes prepares local plans and optional derivatives for one explicit MCP.
+// It does not contact Datatracker or implement Minutes upload.
 package minutes
 
 import (
@@ -15,7 +15,11 @@ import (
 	"github.com/computerscienceiscool/datatracker-artifact-mapper/internal/planner"
 )
 
-type Options struct{ Root, Catalog, Mapping, SourceName string }
+type Options struct {
+	Root, Catalog, Mapping, SourceName string
+	Formats                            []string
+	PublishFormat                      string
+}
 
 type FileBinding struct {
 	Path   string `json:"path"`
@@ -52,6 +56,9 @@ type Plan struct {
 	Evidence              FileBinding          `json:"source_evidence"`
 	Blockers              []string             `json:"blockers"`
 	Warnings              []string             `json:"warnings"`
+	RequestedFormats      []string             `json:"requested_formats,omitempty"`
+	PublishFormat         string               `json:"publish_minutes_format,omitempty"`
+	Derivatives           []Derivative         `json:"derivatives,omitempty"`
 }
 
 type Bundle struct {
@@ -69,6 +76,10 @@ func digest(raw []byte) string {
 func Build(options Options) (Bundle, error) {
 	if !planner.IsCanonicalSourceName(options.SourceName) || options.Catalog == "" || options.Mapping == "" {
 		return Bundle{}, errors.New("explicit source-name, catalog, and mapping are required")
+	}
+	formats, err := normalizeFormats(options.Formats, options.PublishFormat)
+	if err != nil {
+		return Bundle{}, err
 	}
 	root, err := catalog.ResolveRoot(options.Root)
 	if err != nil {
@@ -98,9 +109,10 @@ func Build(options Options) (Bundle, error) {
 		SchemaVersion: 1, Operation: "minutes-plan", MaterialKind: "minutes", SourceRoot: root,
 		Source:  Source{record.SourceName, record.SourcePath, record.RelativePath, record.SHA256, record.Bytes},
 		Catalog: catalogBinding, Mapping: mappingBinding, Target: mapping.Target,
-		Evidence: FileBinding{"source-evidence.json", digest(evidence)},
-		Blockers: []string{"minutes_derivatives_not_prepared", "minutes_upload_not_implemented", "target_not_verified_online"},
-		Warnings: append([]string{}, record.Warnings...),
+		Evidence:         FileBinding{"source-evidence.json", digest(evidence)},
+		Blockers:         []string{"minutes_derivatives_not_prepared", "minutes_upload_not_implemented", "target_not_verified_online"},
+		Warnings:         append([]string{}, record.Warnings...),
+		RequestedFormats: formats, PublishFormat: options.PublishFormat,
 	}
 	return Bundle{plan, evidence}, nil
 }

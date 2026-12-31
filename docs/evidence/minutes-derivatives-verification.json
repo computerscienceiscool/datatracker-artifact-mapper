@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-30",
+  "parent_revision": "ee0b4da9e3bd964f5498bb9ae57a2220beea7dfb",
+  "go_version": "go1.26.9 linux/amd64",
+  "environment": "Matching Go 1.26.9 GOROOT/PATH with GOTOOLCHAIN=local",
+  "source_sha256": {
+    "cmd/dtmap/minutes.go": "67d934c6924b28823b28cb0d9a507b4b02726b214fef65afea01d6e6cff647f6",
+    "cmd/dtmap/minutes_test.go": "0d9603604fc2c4b528795438016b9ddd6ea25b48fe0543af295883fd633cd2e0",
+    "go.mod": "bd0efa376812f68b0c4ab99c503e853adb2c92a93002aeb93fa38ae1ebb31ed3",
+    "go.sum": "3fac21009fd58685e9d6101e919e083d5e42031dcb3700d4af915765bb454fe2",
+    "internal/minutes/conversion.go": "b8ebccd1e6c9d69377193f40f6ea05b65f96fb6a0010c2bb35203f02c988166b",
+    "internal/minutes/conversion_linux.go": "8d66fae77fca39012ed239d6ce2dfe06492b08d545518550f0af5d73518d0160",
+    "internal/minutes/conversion_other.go": "24ebc669395562078a3f181c881134d88bb354aa1c803d2632034e7a36beb5e6",
+    "internal/minutes/conversion_test.go": "aeda8c74f2585ad0e67d9fcf39ce4bdfd61c4c1bec6cf67cc304d09f0033e4ea",
+    "internal/minutes/inputs.go": "21732429ca08f88ad7efba820e32e46e9fc81ce65e1e135de28ac517996b8405",
+    "internal/minutes/limits_test.go": "d7d49d17a88e0b98c122078fd6b7e5833b55603215155996182ad2ede1409bca",
+    "internal/minutes/output.go": "ae8e088e94833d9f0099112e08cf61a8ab296c132fccf87237b7453d08571995",
+    "internal/minutes/plan.go": "b666b881b5e00b0de6ef36b3dd36a5e8f9fbb5369b34b2e5a84b9c8dda670a18",
+    "internal/minutes/plan_test.go": "dcb349f2e5ea1976697dfc6aef2d3a0d6a6bb265d8866ef0b71a33203915ffcd",
+    "scripts/check-minutes-derivatives.py": "7c192134cf503d26d937748142e03402c16b85c0b636347e4e18859690ef9a98",
+    "scripts/check-minutes-plan.py": "eff7ef63bf50c1a13dbb8be0d66254ffc1eeebab52fc12263633217ceb1fa75b"
+  },
+  "checks": {
+    "go_test_all": 0,
+    "go_test_race_all": 0,
+    "go_vet_all": 0,
+    "binary_build": 0,
+    "real_derivative_cli_checks": 39,
+    "mapping_only_cli_regression_checks": 35,
+    "inventory_cli_regression_checks": 27
+  },
+  "converter_qualification": {
+    "pandoc_version": "3.1.11.1",
+    "pandoc_binary_sha256": "3768fba7eaffb658d6485cd968e9e83c4d4642f95c84fd0f334796f53d19d069",
+    "download_url": "https://github.com/jgm/pandoc/releases/download/3.1.11.1/pandoc-3.1.11.1-linux-amd64.tar.gz",
+    "installation": "Temporary qualification binary only; not installed on normal PATH",
+    "libreoffice_version": "24.2.7.2 420(Build:2)"
+  },
+  "tested_binary_sha256": "9cf70aa5a6830f1d73aa263d801642cd997da9517d4efb4f5f87d8229b5aa269",
+  "scope": "Assistant-run fictional/disposable DOCX and target mappings only; real converters qualified, no actual MCP archive, account, server, Minutes upload or human content review"
+}

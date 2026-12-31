@@ -74,7 +74,7 @@ func fixture(t *testing.T) (Options, string, MappingRecord, catalog.Record) {
 	mapping := MappingRecord{"mcp-fixture", planner.MappedTarget{BaseURL: "http://127.0.0.1:8000/", Group: "cswg", Meeting: "mcp-fixture", Session: "123"}, "minutes"}
 	path := filepath.Join(parent, "mapping.jsonl")
 	write(t, path, encode(t, mapping))
-	return Options{root, catalogPath, path, "mcp-fixture"}, parent, mapping, c.Records[0]
+	return Options{Root: root, Catalog: catalogPath, Mapping: path, SourceName: "mcp-fixture"}, parent, mapping, c.Records[0]
 }
 
 func TestBuildMappingOnlyPlanAndPrivateEvidence(t *testing.T) {

@@ -60,7 +60,7 @@ This prepares one private plan/report/evidence bundle and rechecks the selected
 source. It leaves all upload/conversion/online-verification flags false.
 [Map format, refusals, and evidence boundaries](minutes-plan.md).
 
-## Future MCP derivatives and upload — not implemented yet
+## Implemented local MCP derivatives; upload remains pending
 
 1. Use the implemented inventory above and review its evidence flags.
 2. Review source evidence such as title, session date/time, and participants.
@@ -80,9 +80,16 @@ dtmap minutes plan \
   --output-dir /work/meeting-plan
 ```
 
-The format flags in this future example are not accepted by the current
-mapping-only command. The planned formats are `pdf`, `markdown`, `html`, and `text`. A DOCX is
-never edited. A converter failure blocks that artifact and is reported.
+The repeatable format flags are implemented for `pdf`, `markdown`, `html`, and
+`text`. PDF requires LibreOffice; the other formats require Pandoc on PATH.
+The mapper does not install them. A DOCX is never edited; failed/missing tools
+produce blocked entries, not silent substitution. Exit 0 can include blocked
+formats: inspect `derivatives` and `blockers` before using any output.
+
+Optionally record `--publish-minutes-format markdown` (or another requested
+format) during preparation. There is no automatic selection, and Minutes
+upload is still refused. Review the artifacts before any later publication.
+[Dependencies, exact outputs, limits, and reproducible checks](minutes-derivatives.md).
 
 ## What appears on the meeting page
 

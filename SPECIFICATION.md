@@ -9,8 +9,10 @@ same-meeting scope. Read-only DOCX inventory is implemented as `dtmap inventory`
 its bounded contract is documented in [the inventory guide](docs/mcp-inventory.md).
 Mapping-only Minutes target planning is implemented as `dtmap minutes plan`;
 [its contract](docs/minutes-plan.md) keeps participant evidence in a private
-sidecar and leaves upload eligibility false. MCP conversion and Minutes upload
-remain pending.
+sidecar and leaves upload eligibility false. Optional PDF/Markdown/HTML/text
+conversion is implemented with local tools and per-file hashes;
+[its contract](docs/minutes-derivatives.md) preserves blockers and explicit
+publication selection. Minutes upload remains pending.
 JJ confirmed that this mapper includes slides/artifacts/metadata mapping and
 Workslides generates those inputs. See README.md for the implemented command
 surface and explicit unsupported operations.

@@ -79,7 +79,7 @@ convert/upload material. The three private outputs keep source participant
 context outside the target plan fields. [Current contract](minutes-plan.md).
 The map above uses illustrative valid identifiers, not verified real targets.
 
-## Future Minutes derivatives and upload — not implemented yet
+## Implemented Minutes derivatives; future upload
 
 MCPs are normally meeting notes and are mapped to `minutes`, not slides. The
 archive uses DOCX; the target Minutes workflow accepts PDF, Markdown, HTML, or
@@ -97,7 +97,7 @@ dtmap minutes plan \
   --output-dir /work/dtmap-plan
 ```
 
-The future `--minutes-format` interface is repeatable and accepts `pdf`, `markdown`, `html`, and
+The implemented `--minutes-format` interface is repeatable and accepts `pdf`, `markdown`, `html`, and
 `text`. Each derivative records its path, converter, size, and SHA-256. A
 missing/failed converter is a blocker; no format is silently substituted.
 
@@ -116,9 +116,12 @@ The meeting page shows a Minutes link. Opening a published Markdown Minutes
 artifact renders readable HTML in a browser; the text is not inline on the
 meeting page. Other derivatives remain in the local output bundle.
 
-Current mapping-only planning is offline. The derivative/upload commands above
-remain future interfaces. Upload is a separate reviewed action and never a side
-effect of inventory, conversion, or planning.
+Mapping-only planning and local derivative preparation are implemented.
+[The derivative contract](minutes-derivatives.md) records tools, hashes,
+blockers, review limits, and tested versions. The upload command above remains
+an unimplemented future interface: one explicitly chosen planned format,
+never inferred from ordering or availability. Upload is a separate reviewed
+action and never a side effect of inventory, conversion, or planning.
 
 ## Presentation context
 

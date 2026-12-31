@@ -11,11 +11,11 @@ import (
 
 func runMinutes(args []string, out, errOut io.Writer) int {
 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
-		fmt.Fprintln(errOut, "dtmap minutes plan --mcp-root ROOT --catalog JSONL --mapping JSONL --source-name NAME --output-dir NEW-DIRECTORY (offline mapping only; no conversion or upload)")
+		fmt.Fprintln(errOut, "dtmap minutes plan --mcp-root ROOT --catalog JSONL --mapping JSONL --source-name NAME --output-dir NEW-DIRECTORY [--minutes-format pdf|markdown|html|text ...] [--publish-minutes-format FORMAT] (local preparation only; no upload)")
 		return 0
 	}
 	if len(args) == 0 || args[0] != "plan" {
-		fmt.Fprintln(errOut, "minutes supports plan only; conversion and Minutes upload are not implemented")
+		fmt.Fprintln(errOut, "minutes supports plan only; Minutes upload is not implemented")
 		return 2
 	}
 	flags := flag.NewFlagSet("dtmap minutes plan", flag.ContinueOnError)
@@ -27,6 +27,11 @@ func runMinutes(args []string, out, errOut io.Writer) int {
 	flags.StringVar(&options.Mapping, "mapping", "", "Supplied Minutes target JSONL map")
 	flags.StringVar(&options.SourceName, "source-name", "", "Exact source identity to plan")
 	flags.StringVar(&output, "output-dir", "", "New private directory outside the source archive")
+	flags.Func("minutes-format", "Repeat for each requested derivative: pdf, markdown, html, text", func(value string) error {
+		options.Formats = append(options.Formats, value)
+		return nil
+	})
+	flags.StringVar(&options.PublishFormat, "publish-minutes-format", "", "Explicit planned publication format; must be requested; does not upload")
 	if err := flags.Parse(args[1:]); err != nil {
 		if err == flag.ErrHelp {
 			return runMinutes([]string{"--help"}, out, errOut)

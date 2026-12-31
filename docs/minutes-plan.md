@@ -1,6 +1,10 @@
 # Offline Minutes target planning
 
-Mapper local TODO 002 · implemented December 30, 2026
+Mapper local TODO 002 · implemented December 30, 2026.
+
+This page describes the converter-free invocation below. Local TODO 003 adds
+[optional requested derivatives](minutes-derivatives.md) to this same command;
+its flags and output entries do not change the mapping validation rules.
 
 ## Current command — one selected MCP, mapping only
 

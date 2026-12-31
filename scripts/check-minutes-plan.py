@@ -110,7 +110,7 @@ def main():
         refused = invoke("minutes", "upload")
         check("minutes_upload_not_implemented", refused.returncode == 2 and refused.stdout == "")
         refused = invoke("minutes", "plan", "--minutes-format", "markdown")
-        check("conversion_flag_not_silently_accepted", refused.returncode == 2 and refused.stdout == "")
+        check("incomplete_conversion_invocation_refused", refused.returncode == 2 and refused.stdout == "")
         check("catalog_and_mapping_inputs_unchanged_by_commands", catalog.read_bytes() == original_catalog and mapping.read_bytes() == original_map)
         check("previous_valid_plan_stays_unchanged", plan_path.read_bytes() == plan_raw)
     check("temporary_workspace_removed", not root.exists())
