@@ -23,6 +23,8 @@ and anonymous `target-check` are implemented. Full Go tests/race/vet/build pass;
   calling this complete.
 
 [Implemented command contract](../docs/mcp-context-target-resolution.md).
-This is the bounded presentation component of broader TODO 002. It does not
-complete MCP inventory, Minutes derivatives, or the unimplemented Minutes CLI.
+This is the bounded presentation component, independent of the separately
+completed inventory (local TODO 001) and mapping-only Minutes planner (local
+TODO 002). Minutes derivatives and upload are not established by this
+presentation milestone.
 Personal coordination remains in TODOs 122 and 157 of `/home/jj/lab/26-09`.

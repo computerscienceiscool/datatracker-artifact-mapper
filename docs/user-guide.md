@@ -48,7 +48,19 @@ The new private output directory receives `catalog.jsonl` and
 participant text is evidence, not verified people or attendance. No source file
 is modified, and no server is contacted. Read the [limits and exit contract](mcp-inventory.md).
 
-## Planned MCP minutes workflow — not implemented yet
+## Implemented mapping-only Minutes plan
+
+```sh
+./bin/dtmap minutes plan --mcp-root /archive/MCP \
+  --catalog /work/inventory/catalog.jsonl --mapping /work/minutes-targets.jsonl \
+  --source-name mcp-example --output-dir /work/new-minutes-plan
+```
+
+This prepares one private plan/report/evidence bundle and rechecks the selected
+source. It leaves all upload/conversion/online-verification flags false.
+[Map format, refusals, and evidence boundaries](minutes-plan.md).
+
+## Future MCP derivatives and upload — not implemented yet
 
 1. Use the implemented inventory above and review its evidence flags.
 2. Review source evidence such as title, session date/time, and participants.
@@ -62,12 +74,14 @@ dtmap minutes plan \
   --mcp-root /archive/MCP \
   --catalog /work/mcp-catalog.jsonl \
   --mapping /work/mcp-targets.jsonl \
+  --source-name mcp-example \
   --minutes-format markdown \
   --minutes-format pdf \
   --output-dir /work/meeting-plan
 ```
 
-The planned formats are `pdf`, `markdown`, `html`, and `text`. A DOCX is
+The format flags in this future example are not accepted by the current
+mapping-only command. The planned formats are `pdf`, `markdown`, `html`, and `text`. A DOCX is
 never edited. A converter failure blocks that artifact and is reported.
 
 ## What appears on the meeting page

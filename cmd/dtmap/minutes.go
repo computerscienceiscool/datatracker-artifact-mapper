@@ -1,0 +1,58 @@
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+
+	"github.com/computerscienceiscool/datatracker-artifact-mapper/internal/minutes"
+)
+
+func runMinutes(args []string, out, errOut io.Writer) int {
+	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
+		fmt.Fprintln(errOut, "dtmap minutes plan --mcp-root ROOT --catalog JSONL --mapping JSONL --source-name NAME --output-dir NEW-DIRECTORY (offline mapping only; no conversion or upload)")
+		return 0
+	}
+	if len(args) == 0 || args[0] != "plan" {
+		fmt.Fprintln(errOut, "minutes supports plan only; conversion and Minutes upload are not implemented")
+		return 2
+	}
+	flags := flag.NewFlagSet("dtmap minutes plan", flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	var options minutes.Options
+	var output string
+	flags.StringVar(&options.Root, "mcp-root", "", "Explicit read-only source archive root")
+	flags.StringVar(&options.Catalog, "catalog", "", "Inventory JSONL file")
+	flags.StringVar(&options.Mapping, "mapping", "", "Supplied Minutes target JSONL map")
+	flags.StringVar(&options.SourceName, "source-name", "", "Exact source identity to plan")
+	flags.StringVar(&output, "output-dir", "", "New private directory outside the source archive")
+	if err := flags.Parse(args[1:]); err != nil {
+		if err == flag.ErrHelp {
+			return runMinutes([]string{"--help"}, out, errOut)
+		}
+		fmt.Fprintln(errOut, "invalid minutes plan options; use minutes plan --help")
+		return 2
+	}
+	if options.Root == "" || options.Catalog == "" || options.Mapping == "" || options.SourceName == "" || output == "" || flags.NArg() != 0 {
+		fmt.Fprintln(errOut, "minutes plan requires explicit root, catalog, mapping, source-name, and output-dir, with no positional arguments")
+		return 2
+	}
+	bundle, err := minutes.Build(options)
+	if err != nil {
+		fmt.Fprintln(errOut, err)
+		return 2
+	}
+	planPath, reportPath, evidencePath, err := minutes.WriteFiles(bundle, output)
+	if err != nil {
+		fmt.Fprintln(errOut, err)
+		return 3
+	}
+	if err := json.NewEncoder(out).Encode(map[string]string{
+		"plan_json": planPath, "plan_markdown": reportPath, "source_evidence": evidencePath,
+	}); err != nil {
+		fmt.Fprintln(errOut, "Minutes files were written but the result could not be emitted")
+		return 3
+	}
+	return 0
+}

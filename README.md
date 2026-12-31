@@ -18,6 +18,21 @@ name/title/date/participant evidence, flags missing or ambiguous metadata, and
 skips child symlinks. No target lookup, conversion, login, or upload occurs.
 See [the command contract and extraction limits](docs/mcp-inventory.md).
 
+## Offline MCP Minutes mapping plans
+
+```sh
+./bin/dtmap minutes plan --mcp-root /archive/MCP \
+  --catalog /work/inventory/catalog.jsonl --mapping /work/minutes-targets.jsonl \
+  --source-name mcp-example --output-dir /work/new-minutes-plan
+```
+
+Select exactly one catalog identity and supplied Minutes target. The planner
+rechecks the source DOCX against its catalog evidence and writes a private
+`minutes-plan.json`, readable report, and separate `source-evidence.json`.
+Missing/ambiguous matches and stale/tampered inputs are refused. The target is
+not verified online; no conversion or Minutes upload is implemented. See
+[the mapping-only contract and map profile](docs/minutes-plan.md).
+
 ## Offline submission plans
 
 Requires Go 1.26 or newer; tested with the already-installed Go 1.26.9.
@@ -365,8 +380,9 @@ coordinate edits. See [the revision contract](docs/revision-adapter.md) and
 
 ## Not implemented yet
 
-MCP conversion and the proposed `dtmap minutes plan/upload` commands remain
-later milestones. Read-only DOCX inventory is implemented separately above. No command creates meetings, groups, sessions, or people.
+MCP conversion and `dtmap minutes upload` remain later milestones. Read-only
+DOCX inventory and mapping-only `dtmap minutes plan` are implemented separately
+above. Repeatable conversion-format flags are not accepted until that milestone. No command creates meetings, groups, sessions, or people.
 The default plan command remains offline. Vesta and other non-loopback origins
 are refused by the uploader.
 

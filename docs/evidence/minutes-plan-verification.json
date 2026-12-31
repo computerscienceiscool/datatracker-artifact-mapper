@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-30",
+  "parent_revision": "fe568c0c0c480b5cc055159686cb831c7cb27b0d",
+  "go_version": "go1.26.9 linux/amd64",
+  "environment": "Matching Go 1.26.9 GOROOT/PATH with GOTOOLCHAIN=local",
+  "source_sha256": {
+    "cmd/dtmap/main.go": "acd9c84829557c673aae624f97b72e0f412e8896f2d7262a192f9e5095b3632f",
+    "cmd/dtmap/minutes.go": "575bf0f58735f321f2e42be2669f9804d8f42d411c6bc1780ae2ed1bd0056cc5",
+    "cmd/dtmap/minutes_test.go": "0d9603604fc2c4b528795438016b9ddd6ea25b48fe0543af295883fd633cd2e0",
+    "internal/catalog/source.go": "bfb5799b742d802d83a9322ff714171896ac453a6a681201a9b06e79a7c7a43b",
+    "internal/planner/targets.go": "fb94da3ac3b25a02b310fb38614ee88b75d9003e5c50fa7e0284fb357ed3bcf4",
+    "internal/planner/validation.go": "46472590c7f8fd0486a6cfde2b1e4b74caa46971010bc8b97046ee3768ee12f8",
+    "internal/minutes/inputs.go": "21732429ca08f88ad7efba820e32e46e9fc81ce65e1e135de28ac517996b8405",
+    "internal/minutes/limits_test.go": "d7d49d17a88e0b98c122078fd6b7e5833b55603215155996182ad2ede1409bca",
+    "internal/minutes/output.go": "eb678b8e103238fea08aee24e188c665cd64b3604c7059365bf84c9e1b0d0b18",
+    "internal/minutes/plan.go": "57e8985166efc212d4500a96fcf676e0b87c37578ca907494a3798f8e25b30ca",
+    "internal/minutes/plan_test.go": "3af57ac69781fdf3d8320c6a87e28f714959e5c5b7c43772cf33c78866d95007",
+    "go.mod": "bd0efa376812f68b0c4ab99c503e853adb2c92a93002aeb93fa38ae1ebb31ed3",
+    "go.sum": "3fac21009fd58685e9d6101e919e083d5e42031dcb3700d4af915765bb454fe2"
+  },
+  "checks": {
+    "go_test_all": 0,
+    "go_test_race_all": 0,
+    "go_vet_all": 0,
+    "binary_build": 0,
+    "real_cli_checks": 35
+  },
+  "scope": "Assistant-run fictional/disposable sources and targets; no online existence check, credentials, conversion, or Minutes upload"
+}

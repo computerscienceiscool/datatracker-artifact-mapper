@@ -99,11 +99,11 @@ func resolveTargets(o Options, context json.RawMessage) (Options, *TargetBinding
 			return o, nil, errors.New("target map has invalid or duplicate source names")
 		}
 		seen[record.SourceName] = true
-		origin, e := baseURL(target.BaseURL)
-		if target.BaseURL == "" || e != nil || target.Group == "" || len(target.Group) > 100 || !meetingPattern.MatchString(target.Group) || len(target.Meeting) > 100 || !meetingPattern.MatchString(target.Meeting) || len(target.Session) > 20 || !sessionPattern.MatchString(target.Session) {
-			return o, nil, errors.New("target map has an invalid origin, group, meeting, or session")
+		target, e := NormalizeMappedTarget(target)
+		if e != nil {
+			return o, nil, e
 		}
-		record.Target.BaseURL = origin
+		record.Target = target
 		if record.SourceName == source.Name {
 			copy := record
 			selected = &copy

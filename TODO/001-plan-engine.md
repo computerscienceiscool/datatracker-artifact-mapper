@@ -19,4 +19,6 @@ Full Go tests, race, vet, and build passed with matching Go 1.26.9 settings.
 All test archives were fictional and disposable. No real MCP archive, personal
 review by JJ, Datatracker mutation, or wider migration is claimed.
 
-Minutes planning/conversion and the collaboration handoff remain TODOs 002–004.
+Mapping-only Minutes planning is now separately complete under local TODO 002.
+Configurable derivatives and the collaboration handoff remain TODOs 003–004;
+Minutes upload is not implemented.

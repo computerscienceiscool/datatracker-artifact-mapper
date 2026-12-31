@@ -21,6 +21,6 @@
 - [x] 005 - Presentation planner implemented/tested; JJ confirmed plan review. See [005-presentation-artifact-planner.md](005-presentation-artifact-planner.md).
 
 - [x] 001 - Implement offline DOCX inventory with deterministic JSONL and private review evidence; Go/race/vet/build and 27 real CLI checks passed. See [001-plan-engine.md](001-plan-engine.md).
-- [ ] 002 - Validate MCP-to-target mappings and generate offline Minutes plans. See [002-cli-contract-tests.md](002-cli-contract-tests.md).
+- [x] 002 - Implement one-source offline Minutes mapping plans with source/evidence revalidation and private sidecars; Go/race/vet/build and 35 real CLI checks passed. See [002-cli-contract-tests.md](002-cli-contract-tests.md).
 - [ ] 003 - Add configurable Minutes derivatives, user documentation, and tests. See [003-upload-adapter.md](003-upload-adapter.md).
 - [ ] 004 - Maintain the generic collaboration-editor handoff only. See [004-collab-editor-handoff.md](004-collab-editor-handoff.md).

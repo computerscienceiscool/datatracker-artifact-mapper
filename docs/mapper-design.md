@@ -34,7 +34,8 @@ new pending proposal and file bytes, and records a private receipt. It does not
 approve/publish a deck, update abstracts, or create an active revision.
 MCP inventory is implemented as the separate offline `dtmap inventory`
 command; [its contract and limits](mcp-inventory.md) distinguish evidence from
-reviewed target mappings. Minutes conversion/planning remains separate work.
+reviewed target mappings. Mapping-only Minutes planning is implemented separately; conversion and Minutes
+upload remain pending.
 
 ## Mapper data
 
@@ -55,19 +56,30 @@ The reviewed mapping uses `source_name` as its only identity key:
 {
   "source_name": "mcp-502-example",
   "target": {
+    "base_url": "http://127.0.0.1:8000",
     "group": "cswg",
-    "meeting": "TARGET-MEETING-ID",
-    "session": "TARGET-SESSION-ID"
+    "meeting": "mcp-example",
+    "session": "123"
   },
   "material_kind": "minutes"
 }
 ```
 
-The target group, meeting, and session already exist. A missing, unresolved,
-or ambiguous mapping blocks the plan. The mapper never creates groups,
+Maps must identify existing target groups, meetings, and sessions; offline
+parsing does not establish their existence. A missing, unresolved, or ambiguous
+mapping blocks the plan. The mapper never creates groups,
 meetings, sessions, people, or participant records.
 
-## Planned MCP Minutes workflow — not implemented yet
+## Implemented mapping-only Minutes planning
+
+`dtmap minutes plan` requires an explicit root, catalog, Minutes map,
+`--source-name`, and new output directory. It resolves one exact source/target
+and revalidates source evidence, but does not verify the target online or
+convert/upload material. The three private outputs keep source participant
+context outside the target plan fields. [Current contract](minutes-plan.md).
+The map above uses illustrative valid identifiers, not verified real targets.
+
+## Future Minutes derivatives and upload — not implemented yet
 
 MCPs are normally meeting notes and are mapped to `minutes`, not slides. The
 archive uses DOCX; the target Minutes workflow accepts PDF, Markdown, HTML, or
@@ -79,12 +91,13 @@ dtmap minutes plan \
   --mcp-root /archive/MCP \
   --catalog /work/mcp-catalog.jsonl \
   --mapping /work/mcp-targets.jsonl \
+  --source-name mcp-example \
   --minutes-format pdf \
   --minutes-format markdown \
   --output-dir /work/dtmap-plan
 ```
 
-`--minutes-format` is repeatable and accepts `pdf`, `markdown`, `html`, and
+The future `--minutes-format` interface is repeatable and accepts `pdf`, `markdown`, `html`, and
 `text`. Each derivative records its path, converter, size, and SHA-256. A
 missing/failed converter is a blocker; no format is silently substituted.
 
@@ -103,7 +116,8 @@ The meeting page shows a Minutes link. Opening a published Markdown Minutes
 artifact renders readable HTML in a browser; the text is not inline on the
 meeting page. Other derivatives remain in the local output bundle.
 
-Planning is offline. Upload is a separate reviewed action and never a side
+Current mapping-only planning is offline. The derivative/upload commands above
+remain future interfaces. Upload is a separate reviewed action and never a side
 effect of inventory, conversion, or planning.
 
 ## Presentation context

@@ -7,7 +7,10 @@ implemented. Separate confirmed publication of one pending new deck is
 implemented. Explicit existing-file revisions are implemented for the bounded
 same-meeting scope. Read-only DOCX inventory is implemented as `dtmap inventory`;
 its bounded contract is documented in [the inventory guide](docs/mcp-inventory.md).
-MCP conversion and Minutes target planning remain pending.
+Mapping-only Minutes target planning is implemented as `dtmap minutes plan`;
+[its contract](docs/minutes-plan.md) keeps participant evidence in a private
+sidecar and leaves upload eligibility false. MCP conversion and Minutes upload
+remain pending.
 JJ confirmed that this mapper includes slides/artifacts/metadata mapping and
 Workslides generates those inputs. See README.md for the implemented command
 surface and explicit unsupported operations.

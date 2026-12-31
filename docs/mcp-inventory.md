@@ -150,8 +150,8 @@ personal review or execution.
 
 ## Remaining work
 
-This completes the bounded DOCX inventory task. Mapper TODOs 002–004 remain
-separate: reviewed Minutes target mapping/planning, derivatives, and the generic
-editor handoff. The proposed `dtmap minutes plan/upload` commands are still
-unimplemented. Inventory does not begin a mass migration or select an approval
-or publication policy.
+This completes the bounded DOCX inventory task. The separate mapping-only
+[Minutes planner](minutes-plan.md) is now implemented under local TODO 002.
+Configurable derivatives, Minutes upload, and the generic editor handoff remain
+separate. Inventory does not begin a mass migration or select an approval or
+publication policy.
