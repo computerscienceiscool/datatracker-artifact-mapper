@@ -28,6 +28,7 @@ type RecordingFormObservation struct {
 }
 type RecordingPreflightResult struct {
 	RecordingTargetResult
+	Proposed recording.Form           `json:"proposed_form"`
 	Actor    MinutesActor             `json:"actor"`
 	Form     RecordingFormObservation `json:"form"`
 	Blockers []string                 `json:"blockers"`
@@ -38,10 +39,15 @@ var recordingCSRF = regexp.MustCompile(`^[A-Za-z0-9]{32}([A-Za-z0-9]{32})?$`)
 // recordingCreateForm observes the supported add form; delete forms are never
 // selected. The token is checked in memory and deliberately absent from output.
 func recordingCreateForm(raw []byte, route string) (RecordingFormObservation, error) {
+	form, _, err := recordingCreateControls(raw, route)
+	return form, err
+}
+
+func recordingCreateControls(raw []byte, route string) (RecordingFormObservation, string, error) {
 	result := RecordingFormObservation{Route: route, Method: "post", TitleField: "title", URLField: "url"}
 	doc, err := html.Parse(bytes.NewReader(raw))
 	if err != nil {
-		return result, errors.New("recording form HTML is incompatible")
+		return result, "", errors.New("recording form HTML is incompatible")
 	}
 	var forms []*html.Node
 	walk(doc, func(n *html.Node) {
@@ -59,13 +65,14 @@ func recordingCreateForm(raw []byte, route string) (RecordingFormObservation, er
 		}
 	})
 	if len(forms) != 1 {
-		return result, errors.New("one unambiguous recording create form is required")
+		return result, "", errors.New("one unambiguous recording create form is required")
 	}
 	form := forms[0]
 	if !strings.EqualFold(attr(form, "method"), "post") || (attr(form, "action") != "" && attr(form, "action") != route) ||
 		(attr(form, "enctype") != "" && !strings.EqualFold(attr(form, "enctype"), "application/x-www-form-urlencoded")) || hasAttribute(form, "novalidate") {
-		return result, errors.New("recording create form has unsupported destination or encoding")
+		return result, "", errors.New("recording create form has unsupported destination or encoding")
 	}
+	token := ""
 	counts := map[string]int{}
 	valid := true
 	walk(doc, func(n *html.Node) {
@@ -104,6 +111,7 @@ func recordingCreateForm(raw []byte, route string) (RecordingFormObservation, er
 		}
 		switch name {
 		case "csrfmiddlewaretoken":
+			token = attr(n, "value")
 			if attr(n, "type") != "hidden" || !recordingCSRF.MatchString(attr(n, "value")) {
 				valid = false
 			}
@@ -120,10 +128,10 @@ func recordingCreateForm(raw []byte, route string) (RecordingFormObservation, er
 		}
 	})
 	if !valid || len(counts) != 3 || counts["title"] != 1 || counts["url"] != 1 || counts["csrfmiddlewaretoken"] != 1 {
-		return result, errors.New("recording create controls are unsupported, disabled or ambiguous")
+		return result, "", errors.New("recording create controls are unsupported, disabled or ambiguous")
 	}
 	result.CSRFPresent = true
-	return result, nil
+	return result, token, nil
 }
 
 func (s *materialSession) recordingReferences(target planner.MappedTarget, owner RecordingOwner) ([]RecordingReference, error) {
@@ -172,44 +180,54 @@ func PreflightRecording(o RecordingPreflightOptions) (result RecordingPreflightR
 	client, transport := localClient(jar)
 	defer transport.CloseIdleConnections()
 	s := &materialSession{client: client, source: planner.Plan{Target: planner.Target{BaseURL: p.Target.BaseURL, Meeting: p.Target.Meeting, Session: p.Target.Session}}}
+	result, _, err = observeRecordingAccess(s, p, binding)
+	if err != nil {
+		return result, "", "", err
+	}
+	jsonPath, reportPath, err = writeRecordingPreflight(result, p, o.OutputDir)
+	return result, jsonPath, reportPath, err
+}
+
+// observeRecordingAccess retains no token outside the current operation.
+func observeRecordingAccess(s *materialSession, p recording.Plan, binding recording.Source) (result RecordingPreflightResult, token string, err error) {
 	actor, err := s.minutesActor()
 	if err != nil {
-		return result, "", "", fmt.Errorf("recording account check: %w", err)
+		return result, "", fmt.Errorf("recording account check: %w", err)
 	}
 	owner, err := s.recordingOwner(p.Target)
 	if err != nil {
-		return result, "", "", err
+		return result, "", err
 	}
 	refs, err := s.recordingReferences(p.Target, owner)
 	if err != nil {
-		return result, "", "", err
+		return result, "", err
 	}
-	observeForm := func() (RecordingFormObservation, error) {
+	observeForm := func() (RecordingFormObservation, string, error) {
 		raw, e := s.authenticatedGET(p.FormRoute, 2<<20)
 		if e != nil {
-			return RecordingFormObservation{}, fmt.Errorf("recording form access: %w", e)
+			return RecordingFormObservation{}, "", fmt.Errorf("recording form access: %w", e)
 		}
-		return recordingCreateForm(raw, p.FormRoute)
+		return recordingCreateControls(raw, p.FormRoute)
 	}
-	form, err := observeForm()
+	form, _, err := observeForm()
 	if err != nil {
-		return result, "", "", err
+		return result, "", err
 	}
 	finalActor, err := s.minutesActor()
 	if err != nil || finalActor != actor {
-		return result, "", "", errors.New("signed-in recording actor changed or became unavailable")
+		return result, "", errors.New("signed-in recording actor changed or became unavailable")
 	}
 	finalOwner, err := s.recordingOwner(p.Target)
 	if err != nil || finalOwner != owner {
-		return result, "", "", errors.New("recording target changed during preflight")
+		return result, "", errors.New("recording target changed during preflight")
 	}
 	finalRefs, err := s.recordingReferences(p.Target, owner)
 	if err != nil || !reflect.DeepEqual(refs, finalRefs) {
-		return result, "", "", errors.New("recording references changed during preflight")
+		return result, "", errors.New("recording references changed during preflight")
 	}
-	finalForm, err := observeForm()
+	finalForm, token, err := observeForm()
 	if err != nil || finalForm != form {
-		return result, "", "", errors.New("recording form access changed during preflight")
+		return result, "", errors.New("recording form access changed during preflight")
 	}
 	result = RecordingPreflightResult{
 		RecordingTargetResult: RecordingTargetResult{SchemaVersion: 1, Operation: "recording-preflight", Status: "access-observed", Plan: binding, Input: p.Source, Target: p.Target, Observed: owner, Recordings: refs, RecordingsComplete: true, TargetVerifiedOnline: true, Authenticated: true, ActorVerified: true, PermissionsChecked: true, LifecycleChecked: true, CheckedAt: time.Now().UTC().Format(time.RFC3339Nano), Warnings: []string{
@@ -218,10 +236,9 @@ func PreflightRecording(o RecordingPreflightOptions) (result RecordingPreflightR
 			"This is not an atomic snapshot, reservation or write gate. Account, access and records must be rechecked before any later submission.",
 			"Media URLs are metadata only. No media availability, privacy or identity was verified; no team approval is inferred.",
 			"The offline plan remains unchanged and blocked. Recording creation and exact-record correction are outside this command.",
-		}}, Actor: actor, Form: form, Blockers: []string{"Recording creation is not implemented by this command.", "Media review and team approval are unverified."},
+		}}, Proposed: p.Mapping, Actor: actor, Form: form, Blockers: []string{"Recording creation is not implemented by this command.", "Media review and team approval are unverified."},
 	}
-	jsonPath, reportPath, err = writeRecordingPreflight(result, p, o.OutputDir)
-	return result, jsonPath, reportPath, err
+	return result, token, nil
 }
 
 func recordingPreflightMarkdown(r RecordingPreflightResult) string {
@@ -238,6 +255,8 @@ func recordingPreflightMarkdown(r RecordingPreflightResult) string {
 	field("Actual signed-in Person ID", r.Actor.PersonID.String())
 	field("Account", r.Actor.Username)
 	field("Display name", r.Actor.Name)
+	field("Proposed recording title", r.Proposed.Title)
+	field("Proposed recording URL — reference only", r.Proposed.URL)
 	field("Create form route", r.Form.Route)
 	field("Offline plan SHA-256", r.Plan.SHA256)
 	field("Intent SHA-256", r.Input.SHA256)

@@ -41,6 +41,21 @@ observe the actual Person, exact target, current references and native add-form
 access. Authenticated GETs only: no creation, media fetch or inferred approval.
 [Contract and proof](docs/recording-preflight.md).
 
+## Confirmed recording-reference creation
+
+After reviewing a current recording preflight with its exact proposed title,
+URL, target and signed-in account:
+
+```sh
+./bin/dtmap recording create --preflight /private/checks/recording-preflight.json \
+  --confirm-create
+./bin/dtmap recording reconcile --plan /private/offline/recording-plan.json
+```
+
+One attempt is saved before POST. Reconciliation makes GETs only; it never
+retries an uncertain creation. This stores a link, without uploading media.
+[Commands, receipts and proof](docs/recording-create.md).
+
 ## Offline MCP inventory
 
 ```sh

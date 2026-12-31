@@ -53,7 +53,7 @@ Only paths are printed on stdout: `preflight_json` and `preflight_markdown`.
 The fresh directory is mode 0700, with `recording-preflight.json` and
 `recording-preflight.md` mode 0600. A refusal exits 2 without success output.
 Files record source/plan hashes, exact target and current recording identities,
-actual signed-in Person/account, supported control names, token-presence
+actual signed-in Person/account, exact `proposed_form` title/URL, supported control names, token-presence
 boolean, timestamp, warnings and remaining blockers. JSON includes current
 recording titles and URLs as metadata; keep these reports private.
 
@@ -71,9 +71,11 @@ observed times**. They do not certify a role assignment or future authorization.
 `media_verified`, `team_approval_verified` and `snapshot_atomic` remain false.
 This non-atomic observation is neither a reservation nor a submission gate.
 A later write must freshly recheck authorization, intent and target state.
-Confirmed creation, durable attempt receipts, uncertain-outcome reconciliation
-and exact-ID corrections remain separate implementation work. Do not retry a
-future uncertain create blindly: the native form permits duplicate references.
+Confirmed creation, durable attempt receipts and GET-only recovery are provided
+by the separate [create/reconcile commands](recording-create.md), which repeat
+the fresh checks. Earlier preflights without `proposed_form` must be regenerated
+and reviewed. Exact-ID corrections remain separate. Never blindly retry an
+uncertain create: the native form permits duplicate references.
 
 ## Qualification
 

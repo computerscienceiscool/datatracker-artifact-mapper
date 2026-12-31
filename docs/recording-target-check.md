@@ -97,8 +97,10 @@ for result collection; remove that directory after collecting the receipt.
 The probe records fictional creation during fixture setup separately from the
 read-only CLI, and checks document/association/history counts are unchanged.
 
-Account-based preflight, explicit confirmed creation, durable attempt receipts,
-uncertain-outcome handling and exact-ID correction are separate future work.
+Account-based [preflight](recording-preflight.md), explicit confirmed creation,
+durable receipts and GET-only recovery are separate
+[create/reconcile commands](recording-create.md). Exact-ID correction remains
+future work.
 No recording capture, hosting or publication provider is selected here.
 
 Qualified: **22 actual Datatracker checks, 33 anonymous GETs, zero POST/media

@@ -90,18 +90,21 @@ implement creation. The offline command itself still makes zero requests.
 meeting/session/group agreement, official scheduling, lifecycle, account,
 actor, permissions, media and team approval remain unverified. The plan cannot
 authorize a write: `creation_implemented` and `eligible_for_submission` are
-false and blockers stay present. Creation capability here means the **mapper
-command**, not whether a Datatracker installation exposes a recording form.
+false and blockers stay present. Creation capability here describes the
+**offline recording plan command**, not the separate confirmed create command
+or whether Datatracker exposes a recording form.
 
 The proposed route is `/meeting/<meeting>/session/<session>/recordings`, the
 account-based create form. No request is made. The plan is refused by the slide
-and Minutes upload commands; `recording create`/`recording upload` do not exist.
+and Minutes upload commands. The separate [recording create/reconcile
+workflow](recording-create.md) requires reviewed authenticated preflight and
+explicit confirmation; `recording upload` is not a command.
 No API key, service selector, CSRF value, idempotency key or retry is generated.
 
 The existing form creates an active reference and repeated valid requests can
-duplicate records. A later write operation needs its own target/authority
-checks, explicit confirmation, actual-actor receipt and uncertain-outcome
-handling. Correction must identify the exact record rather than guess by title
+duplicate records. The separate create command repeats target/authority
+checks, requires explicit confirmation and keeps an actual-actor attempt receipt
+with GET-only uncertain-outcome recovery. Correction must identify the exact record rather than guess by title
 or presentation order. Capturing/hosting media, consent, retention and team
 publication choices remain separate; no personal approval task is inferred.
 

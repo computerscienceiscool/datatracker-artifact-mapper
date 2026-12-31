@@ -1,0 +1,92 @@
+{
+  "scope": "Mapper local TODO 020; confirmed recording-reference creation and GET-only recovery",
+  "datatracker_revision": "dc80ea9dd0847da0eedc375bed22884a6439379f",
+  "go_version": "go1.26.9",
+  "source_sha256": {
+    "cmd/dtmap/main.go": "93e25938da14ca5bdd45d6c48d0bc8bdd3b195bfb3545a1d25e08df161ba578c",
+    "cmd/dtmap/recording.go": "2bfaae32f79eb52abc95526eea97d008d2d15abebff4838cf2ad0e657d49a822",
+    "cmd/dtmap/recording_submit.go": "60cbb917eb7540a6333b00ac4cad86251ea0cfb4966fea991318f12f6a2bf58d",
+    "cmd/dtmap/recording_submit_test.go": "00a52c0edf5826ae5718b327b33d90c9f6558199b199c73c61f6428fef865371",
+    "internal/upload/recording_preflight.go": "af253a9898a8c9dc75e10ad554e6f900d900cdfc6e945f9ed54247b0fa65cb89",
+    "internal/upload/recording_lock_linux.go": "ce0bd63a6d2ec7d1ea0170a13e3cb7a086cbd9059f3ca4a2ca080943d334340f",
+    "internal/upload/recording_lock_other.go": "9d47c26c5ab45a42fd8fe0ea801904a3b8df10a97d2ac91bf606e99dd22cc5da",
+    "internal/upload/recording_submit.go": "efc85f1650deb1c116c9d03b830829e7832a604ad7232d8dfbce9d15a032e31c",
+    "internal/upload/recording_submit_test.go": "7796cb3fe662bf445e9ef5fd9efe535bcce50936de1f432048531a7f1f73077f",
+    "scripts/fixtures/recording-create-settings.py": "777584b71b428ad794f12bf3525a738d379d13c9af63631aedd26cc6d8250c41",
+    "scripts/probe-recording-create-django.py": "b9ee7b27ca3a704380a82bd80764488a0cea016febf3dad2a060991ed6cdb0d6",
+    "scripts/run-recording-create-django.sh": "738b940e38777a83103c3342c871d03f598ae8d5abc388640c3f880f6dad7600"
+  },
+  "binary_sha256": "d7340535e5074b7be0dae9c4cbdfabe8daf32182f0b3c4b61e8c454282b90dfc",
+  "checks": [
+    {
+      "command": "go test -count=1 ./...",
+      "exit_code": 0,
+      "seconds": 11.309
+    },
+    {
+      "command": "go test -race -count=1 ./...",
+      "exit_code": 0,
+      "seconds": 23.012
+    },
+    {
+      "command": "go vet ./...",
+      "exit_code": 0,
+      "seconds": 0.487
+    },
+    {
+      "command": "go build -o /tmp/jj-dtmap-recording-create-20261231/dtmap-final ./cmd/dtmap",
+      "exit_code": 0,
+      "seconds": 0.766
+    },
+    {
+      "command": "python3 scripts/check-recording-plan.py --binary /tmp/jj-dtmap-recording-create-20261231/dtmap-final --output /tmp/jj-dtmap-recording-create-20261231/qualified-offline-regression.json",
+      "exit_code": 0,
+      "seconds": 1.138
+    },
+    {
+      "command": "bash -n scripts/run-recording-create-django.sh",
+      "exit_code": 0,
+      "seconds": 0.003
+    }
+  ],
+  "actual_native_assertions": 61,
+  "actual_get_requests": 224,
+  "actual_post_requests": 3,
+  "actual_media_requests": 0,
+  "post_scope": "Two fictional native creates and one fixture-rejected request; no repeated creation POST during recovery",
+  "earlier_attempts": [
+    {
+      "result": "Proof stopped before POST",
+      "cause": "Proof compared escaped quoted JSON with literal ampersands; corrected to decode report values",
+      "check_count": 0
+    },
+    {
+      "result": "First working candidate passed native creation and dropped-response recovery",
+      "check_count": 61
+    },
+    {
+      "result": "Native creation returned HTTP 302 but was conservatively unresolved",
+      "cause": "Added timing comparison used nanosecond attempt time against whole-second API event time",
+      "check_count": 2
+    },
+    {
+      "result": "Final candidate passed with native whole-second precision and old-event refusal",
+      "check_count": 61
+    }
+  ],
+  "timestamp_contract": "ietf/api/__init__.py Serializer.format_datetime uses isoformat(timespec=\"seconds\"); event ordering within a second is not causality evidence",
+  "recovery_method": "Authenticated GET only; original account; no blind retries",
+  "server_idempotency_guaranteed": false,
+  "real_recording_changed": false,
+  "media_verified": false,
+  "team_approval_verified": false,
+  "jj_review_or_reproduction_claimed": false,
+  "images": {
+    "datatracker-app:latest": "sha256:4cdb3f3bbb3a3ba0f280b8b8c07783a0a0d7017c864372cd864f522de6d7a07f",
+    "postgres:17-alpine": "sha256:526f86d93c6ea08fd3f1fe5605650cacc781b2c6013169a0ad8f42c7d3d84f32"
+  },
+  "installed_binary_matches": true,
+  "private_runtimes_and_build_cache_removed": true,
+  "private_containers_removed": true,
+  "shared_app_remains_stopped": true
+}

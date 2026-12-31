@@ -1,5 +1,13 @@
 # User guide
 
+## Confirmed recording references
+
+Review a fresh preflight, then use `dtmap recording create --preflight PATH
+--confirm-create`. If uncertain, use `dtmap recording reconcile --plan PATH`
+with the original offline plan; recovery never posts. This stores a reviewed
+link, not media bytes. See [the creation/recovery contract](recording-create.md)
+for one-attempt limits, receipts and current-outcome verification.
+
 ## Recording account preflight
 
 Use `dtmap recording preflight --plan PATH --output-dir NEW-DIRECTORY` to
