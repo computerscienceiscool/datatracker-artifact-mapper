@@ -156,9 +156,11 @@ to 512 KiB; local extracted image files are not transferred with content.
 HTML snapshot export displays escaped source rather than rendered Markdown.
 
 [Mapper local TODO 015](../TODO/015-editor-import-and-reviewed-snapshot.md)
-tracks offline planning, confirmed import/association storage and immutable
-snapshot intake as separate implementation slices. None is delivered by the
-completed handoff-documentation task.
+tracks separate implementation slices. [Offline import planning](editor-import-plan.md)
+is implemented; it checks source/derivative bindings and writes a generic
+request without contacting either service. Confirmed import/association storage
+and immutable snapshot intake remain open. The handoff-maintenance checkpoint
+itself remains documentation work.
 
 
 ## Explicit existing-slide abstract adapter (TODO 007)

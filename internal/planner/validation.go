@@ -1,6 +1,12 @@
 package planner
 
-import "errors"
+import (
+	"errors"
+	"net"
+	"net/url"
+	"strconv"
+	"strings"
+)
 
 // IsCanonicalSourceName shares the exact identity constraints used by target maps.
 func IsCanonicalSourceName(name string) bool { return canonicalSourceName(name) }
@@ -19,4 +25,33 @@ func NormalizeMappedTarget(target MappedTarget) (MappedTarget, error) {
 	}
 	target.BaseURL = origin
 	return target, nil
+}
+
+// NormalizeLoopbackOrigin requires an explicit local origin; unlike the
+// presentation default, it never silently selects a server or resolves DNS.
+func NormalizeLoopbackOrigin(value string) (string, error) {
+	if value == "" || strings.ContainsAny(value, "?#") {
+		return "", errors.New("explicit loopback editor origin without query or fragment is required")
+	}
+	origin, err := baseURL(value)
+	if err != nil {
+		return "", errors.New("editor URL must be an explicit loopback HTTP(S) origin without credentials or a path")
+	}
+	u, err := url.Parse(origin)
+	if err != nil {
+		return "", err
+	}
+	if strings.HasSuffix(u.Host, ":") {
+		return "", errors.New("editor origin has an empty port")
+	}
+	host := strings.ToLower(u.Hostname())
+	if port := u.Port(); port != "" {
+		n, _ := strconv.Atoi(port)
+		u.Host = net.JoinHostPort(host, strconv.Itoa(n))
+	} else if strings.Contains(host, ":") {
+		u.Host = "[" + host + "]"
+	} else {
+		u.Host = host
+	}
+	return u.String(), nil
 }

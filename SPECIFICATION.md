@@ -13,6 +13,10 @@ sidecar and leaves upload eligibility false. Optional PDF/Markdown/HTML/text
 conversion is implemented with local tools and per-file hashes;
 [its contract](docs/minutes-derivatives.md) preserves blockers and explicit
 publication selection. Minutes upload remains pending.
+Offline `dtmap editor plan` is implemented with source/derivative revalidation,
+a hash-bound generic request, private target context and a saved retry key;
+[its contract](docs/editor-import-plan.md) keeps execution ineligible. Confirmed
+editor import/association storage and immutable snapshot intake remain pending.
 JJ confirmed that this mapper includes slides/artifacts/metadata mapping and
 Workslides generates those inputs. See README.md for the implemented command
 surface and explicit unsupported operations.

@@ -39,8 +39,24 @@ upload. Missing/failed converters remain visible blockers. See
 Minutes upload remains unimplemented.
 
 For optional human editing, Grid Editor already has a generic document
-import/snapshot/export interface. The mapper's adapter to that interface is
-not implemented. See the [maintained handoff and current limits](docs/collab-editor-requirements.md).
+import/snapshot/export interface. The mapper can now prepare its offline import
+plan; actual import, association storage and snapshot intake remain pending.
+See the [maintained handoff](docs/collab-editor-requirements.md).
+
+## Offline Grid Editor import plans
+
+```sh
+./bin/dtmap editor plan --minutes-plan /work/prepared/minutes-plan.json \
+  --editor-url "$GRID_EDITOR_URL" --title 'Notes for editing' \
+  --output-dir /work/new-editor-plan
+```
+
+Supply the actual configured loopback editor origin explicitly. The command
+rechecks the prepared source/Markdown evidence and writes private plan/report/
+request files with one saved retry key. It contacts no service and needs no
+converter. Missing assets and unsupported content stay visible blockers;
+`editor import` and snapshot intake are not implemented.
+[Command, readiness flags and proof](docs/editor-import-plan.md).
 
 ## Offline submission plans
 

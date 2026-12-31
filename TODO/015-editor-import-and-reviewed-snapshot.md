@@ -1,6 +1,10 @@
 # TODO 015 - Import prepared Markdown into Grid Editor and receive a reviewed snapshot
 
-**Status:** Open — scoped December 30, 2026; implementation has not started.
+**Status:** Partial — slice A implemented December 30, 2026; slices B/C remain open.
+
+Slice A passed the full Go/race/vet/build checks and 57 real CLI assertions,
+including zero observed HTTP requests. [Command, limits and proof](../docs/editor-import-plan.md).
+No editor document was created and no snapshot was received.
 
 **Owner repository:** `datatracker-artifact-mapper`. This is mapper local 015,
 not a task number from Grid Editor or the central tracker.
@@ -24,48 +28,51 @@ intact: importing a draft is a different operation from publishing Minutes.
 
 ## A. First implementation slice — offline import plan
 
-- [ ] Add a separate editor-planning command. Proposed spelling is
-  `dtmap editor plan`; no command in this document is implemented yet.
-- [ ] Require the prepared `minutes-plan.json`, an explicit editor origin,
+- [x] Add the separate implemented editor-planning command, `dtmap editor plan`.
+  Commands in later slices remain proposed and unimplemented.
+- [x] Require the prepared `minutes-plan.json`, an explicit editor origin,
   a generic document title and a new private output directory. No defaults
   derived from Datatracker's hostname, an editor example URL or MCP metadata.
-- [ ] Load strict, bounded JSON; reject unknown/duplicate fields as appropriate
+- [x] Load strict, bounded JSON; reject unknown/duplicate fields as appropriate
   to the supported plan version, malformed paths and unsupported plan versions.
-- [ ] Revalidate the selected source through its catalog evidence, and rehash
+- [x] Revalidate the selected source through its catalog evidence, and rehash
   the catalog, target map and private evidence sidecar. Retain the exact target
   as mapper context; do not make a Datatracker request or infer target existence.
-- [ ] Require one prepared Markdown derivative and verify every file against
+- [x] Require one prepared Markdown derivative and verify every file against
   the recorded size and SHA-256. Refuse a missing, changed or blocked derivative.
   Do not select PDF/HTML/text as a substitute or reconvert behind the user's back.
-- [ ] Check nonempty UTF-8 content and the editor's 512 KiB content limit.
+- [x] Check nonempty UTF-8 content and the editor's 512 KiB content limit.
   Fail with an actionable blocker rather than truncate or split a document.
-- [ ] Inspect local asset references. At minimum, any extracted media in the
+- [x] Inspect local asset references. At minimum, any extracted media in the
   derivative manifest blocks this first text-only import. References in the
   Markdown must also be checked; absence of manifest assets alone does not prove
   the document has no unresolved local images. Keep source text unchanged and
   explain each unresolved reference. Do not claim that images were transferred.
-- [ ] Accept only a canonical explicit loopback HTTP(S) origin without embedded
+- [x] Accept only a canonical explicit loopback HTTP(S) origin without embedded
   credentials, path, query or fragment. Reuse existing URL rules where suitable;
   do not reuse Datatracker cookies for an editor request.
-- [ ] Build the exact generic create payload: title, `format: markdown`, exact
+- [x] Build the exact generic create payload: title, `format: markdown`, exact
   content and only explicitly supplied generic metadata. Never add source path,
   MCP/meeting/session IDs, approval status or publication destinations to it.
-- [ ] Generate one opaque idempotency key for the proposed import and persist
+- [x] Generate one opaque idempotency key for the proposed import and persist
   it with the exact request binding before any online call. The same saved plan
   must yield the same request/key on retry; content changes require a new plan.
-- [ ] Write private JSON and a readable review report outside the source tree,
+- [x] Write private JSON and a readable review report outside the source tree,
   showing source/Markdown hashes, target context, intended editor origin,
   generic title, content length, unresolved issues and proposed operation.
   Return machine-readable paths on stdout, diagnostics on stderr.
-- [ ] Give editor-import readiness its own field and blockers. Do not turn on
+- [x] Give editor-import readiness its own field and blockers. Do not turn on
   Datatracker upload eligibility or treat parsing as proof of human review.
-- [ ] Prove this entire command makes zero HTTP requests and leaves inputs
+- [x] Prove this entire command makes zero HTTP requests and leaves inputs
   unchanged, including when the editor is unavailable.
 
-**Slice A done when:** an unchanged fictional prepared bundle yields a private,
-reviewable import plan, and stale content, oversized input, unresolved local
-assets and invalid origins fail before a request or mutation can occur.
+**Slice A verified:** unchanged fictional prepared bundles yield private,
+reviewable plans. Stale/oversized inputs and invalid origins are refused;
+unresolved content/assets produce a visibly blocked review bundle with
+`inputs_ready_for_editor_import: false`. No request or mutation occurs.
 No running editor or converter is required for the unit/CLI planning fixtures.
+The real CLI proof passed 57 checks; unit tests also cover source/output aliases,
+asset tampering, schema/path checks and Markdown reference interpretation.
 
 ## B. Confirmed import and durable association
 
@@ -138,8 +145,10 @@ then later live edits leave that exported content and provenance unchanged.
 - `scripts/`: fictional real-CLI proof and its checked-in result.
 - `docs/`: actual implemented interface, privacy/output contract and reproduction.
 
-These are planning suggestions, not files already created or a requirement to
-copy existing editor code into this project.
+Slice A now uses `cmd/dtmap/editor.go`, `internal/minutes/prepared.go` and
+`internal/editor/` for the offline planner, plus its CLI proof and docs.
+Online client, association/attempt receipts and snapshot intake remain future
+work. Do not copy editor implementation code into this project.
 
 ## Required regression coverage
 
@@ -170,8 +179,8 @@ embedded asset hosting, Datatracker helper upgrades, team approval policy,
 legacy bulk migration and release/deployment are outside this task.
 
 Do not mark TODO 015 complete until all three slices pass. Record partial
-progress by checking only finished substeps. Creating this task marks none of
-its implementation or verification steps complete.
+progress by checking only finished substeps. Only the checked slice-A steps
+are complete; later implementation and verification remain unchecked.
 
 [Current generic editor handoff](../docs/collab-editor-requirements.md) ·
 [Prepared derivative contract](../docs/minutes-derivatives.md) ·

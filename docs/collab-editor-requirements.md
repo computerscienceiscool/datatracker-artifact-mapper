@@ -20,7 +20,8 @@ work; documenting an interface does not deliver the integration.
 
 Implementation is now tracked separately in
 [mapper local TODO 015](../TODO/015-editor-import-and-reviewed-snapshot.md).
-Its first slice is an offline import plan; all implementation steps remain open.
+Its [offline import planner](editor-import-plan.md) is implemented and tested.
+Confirmed editor import, association storage and snapshot intake remain open.
 
 ### Implemented editor interface
 

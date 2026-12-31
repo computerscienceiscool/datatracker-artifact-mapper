@@ -3,6 +3,7 @@ module github.com/computerscienceiscool/datatracker-artifact-mapper
 go 1.26.0
 
 require (
+	github.com/yuin/goldmark v1.8.7
 	golang.org/x/net v0.65.0
 	golang.org/x/term v0.49.0
 )

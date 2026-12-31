@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-30",
+  "parent_revision": "27d5b01ece24c12b2fca407456311f26e1178f4e",
+  "go_version": "go1.26.9 linux/amd64",
+  "environment": "Matching Go 1.26.9 GOROOT/PATH with GOTOOLCHAIN=local",
+  "source_sha256": {
+    "cmd/dtmap/editor.go": "5b882539453373cacf8723ead7204076e74c9263738dc3146315d646ef3a55ef",
+    "cmd/dtmap/editor_test.go": "b1276b987a3f140140113f5028d1b50e92b4c3d5b424bf36f1804294c603c067",
+    "cmd/dtmap/main.go": "4bd501ad9ff8871977058d0e8936c49bb73f31625072089ee6281cabc7f68dd4",
+    "go.mod": "70e0e05021f7e2ccbfc5da878e3cc8ec1303db62d62401251a11ad83c214c0aa",
+    "go.sum": "68bb46702d055d12532ae9fcaaaa98efb56256606fd5ca97bed59cc8c9272dbc",
+    "internal/editor/markdown.go": "470263a47dfcca59fcf891d368a1e74b124ce201d0afc10ea380c4f4dfdb302e",
+    "internal/editor/markdown_test.go": "20e5689308c09f3705538d44115f58414a63734b7d7a7055be38ec7febf94b3e",
+    "internal/editor/output.go": "6a00ea62b617bf7d4b56d6186af9b51c3e59b612a017afb03d168a8d53a2326e",
+    "internal/editor/plan.go": "6de085fc8777484dc477d6368068a2f651d8121bfc6e5ea36a28894cae507018",
+    "internal/editor/plan_test.go": "389d4b7aa574fd7702940639b01fe97b8911fc7e332fca8629ce861856a2009e",
+    "internal/minutes/prepared.go": "84bd382864d098c11786ac935bf88fc9b92bdb40a35d8d4c880dd8bffeb276b4",
+    "internal/planner/editor_origin_test.go": "f0f3bea7a35eb5527a1f8d99a125a0cb5eb16883a59e810b9b9046c88ec1e5ff",
+    "internal/planner/validation.go": "4d383eaa136dd9cb5d31cda503e0301aa7636cfa9cb5e42baa8ccb02ebc05053",
+    "scripts/check-editor-plan.py": "9536b18a9ee2183c4f31636907320a31ca24ece461666aec8a894ec7adca1736"
+  },
+  "checks": {
+    "go_test_all": 0,
+    "go_test_race_all": 0,
+    "go_vet_all": 0,
+    "binary_build": 0,
+    "real_editor_plan_cli_checks": 57,
+    "observed_http_requests": 0,
+    "inventory_cli_regression_checks": 27,
+    "mapping_only_cli_regression_checks": 35
+  },
+  "markdown_parser": "github.com/yuin/goldmark v1.8.7, GFM AST only; no rendering or fetching",
+  "tested_binary_sha256": "0f95342a04b747f0b25c74778373b38909e8cb8f0f565be05f3b7522f0533d75",
+  "scope": "Assistant-run fictional/disposable source, prepared Markdown and targets; converter-independent fixture; no actual conversion, editor import, account, snapshot intake, Datatracker or publication"
+}
