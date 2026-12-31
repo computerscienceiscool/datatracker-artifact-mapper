@@ -6,7 +6,7 @@ Mapper local TODO 015, slice A · implemented December 30, 2026.
 generic Grid Editor create request for later review. It makes no HTTP/DNS
 request, reads no account credentials and runs no converter or browser.
 [Confirmed import and association storage](editor-import.md) are now implemented
-separately. Snapshot intake remains unimplemented.
+separately. [Read-only snapshot intake](editor-snapshot-receive.md) is also implemented.
 
 ## Command
 
@@ -134,7 +134,7 @@ inputs, Markdown issues, no overwrite and preservation of the source files.
 
 [Current 57-check regression](evidence/editor-import-plan-regression.json) ·
 [Current source/check record](evidence/editor-import-verification.json) ·
-[Remaining slice C](../TODO/015-editor-import-and-reviewed-snapshot.md).
+[Completed local TODO 015](../TODO/015-editor-import-and-reviewed-snapshot.md).
 The [original slice-A proof](evidence/editor-plan-cli.json) and
 [source hashes](evidence/editor-plan-verification.json) remain historical evidence
 for `3e8dabf`, when import was not yet implemented.

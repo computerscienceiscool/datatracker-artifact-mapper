@@ -107,10 +107,13 @@ collaboration-editor metadata.
 
 Grid Editor's generic import/snapshot/export interface is implemented, but this
 mapper now supports offline planning and confirmed import, with immutable
-snapshot intake still pending. [`dtmap editor plan`](editor-import-plan.md)
+read-only selected snapshot intake now available. [`dtmap editor plan`](editor-import-plan.md)
 prepares an offline review bundle for one existing Markdown derivative; it does
 not send it. [`dtmap editor import --confirm-import`](editor-import.md) sends the
-saved exact request, records a private association, and supports same-key retry. Import content is
+saved exact request, records a private association, and supports same-key retry.
+Then [`dtmap editor receive`](editor-snapshot-receive.md) retrieves one explicitly
+selected frozen snapshot with identity/hash checks and a new private receipt.
+It does not freeze live text or publish Minutes. Import content is
 limited to 512 KiB, and extracted local images are not sent automatically.
 [Current interface, exact export semantics and remaining adapter work](collab-editor-requirements.md).
 

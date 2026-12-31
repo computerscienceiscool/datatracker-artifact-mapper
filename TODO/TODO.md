@@ -1,6 +1,8 @@
 # TODO index
 
-- [ ] 015 - Partial: offline planning plus confirmed retry-safe editor import/private associations implemented. Full Go/race/vet/build, 33 real-editor checks and 57 offline checks passed. Immutable snapshot intake remains open. See [015-editor-import-and-reviewed-snapshot.md](015-editor-import-and-reviewed-snapshot.md).
+- [ ] 016 - Implement a separate reviewed Minutes uploader using verified local behavior, explicit format selection and preserved revision history. Not implemented. See [016-reviewed-minutes-uploader.md](016-reviewed-minutes-uploader.md).
+
+- [x] 015 - Complete for Markdown/local-editor round trip: offline plan, confirmed retry-safe import/private associations and selected immutable snapshot intake. Full Go/race/vet/build and 51 real-editor round-trip checks passed. See [015-editor-import-and-reviewed-snapshot.md](015-editor-import-and-reviewed-snapshot.md).
 
 - [x] 014 - Resolve portable MCP context through reviewed JSONL targets; input binding and live group checks implemented; 22 real CLI checks and full Go checks passed. See [014-mcp-context-target-resolution.md](014-mcp-context-target-resolution.md).
 

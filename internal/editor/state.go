@@ -39,7 +39,7 @@ type importAttempt struct {
 }
 
 // Association records import provenance, not the mutable document's current
-// contents or meeting approval. Snapshot intake is a separate later operation.
+// contents or meeting approval. Snapshot intake is a separate read-only operation.
 type Association struct {
 	SchemaVersion  int                   `json:"schema_version"`
 	Classification string                `json:"classification"`

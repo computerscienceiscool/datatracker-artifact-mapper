@@ -41,7 +41,7 @@ Minutes upload remains unimplemented.
 For optional human editing, Grid Editor already has a generic document
 import/snapshot/export interface. The mapper can now prepare its offline import
 plan and perform a separately confirmed import with private association
-receipts. Immutable snapshot intake remains pending.
+receipts, then receive an explicitly selected immutable snapshot.
 See the [maintained handoff](docs/collab-editor-requirements.md).
 
 ## Offline Grid Editor import plans
@@ -68,8 +68,20 @@ planning never creates a document.
 This creates one editor draft at the saved loopback origin. It rechecks the
 request, saves its retry checkpoint, and uses the same key after uncertainty.
 A successful association stays private; source files and Datatracker materials
-are unchanged. Linux is the qualified import host. Snapshot intake and Minutes
-upload remain pending. [Recovery, receipt paths and real-editor proof](docs/editor-import.md).
+are unchanged. Linux is the qualified import host. Minutes upload remains pending. [Recovery, receipt paths and real-editor proof](docs/editor-import.md).
+
+## Receive a selected snapshot
+
+```sh
+./bin/dtmap editor receive --association /work/editor-plan/editor-association.json \
+  --snapshot SNAPSHOT_ID --output-dir /work/new-received-snapshot
+```
+
+Uses only GET to verify the selected snapshot's document, byte count and hash.
+The private output preserves exact Markdown and its source/import history.
+Live edits continue separately; no review, approval or publication is inferred.
+[Snapshot intake and real-editor proof](docs/editor-snapshot-receive.md).
+Minutes upload remains separate [local TODO 016](TODO/016-reviewed-minutes-uploader.md).
 
 ## Offline submission plans
 

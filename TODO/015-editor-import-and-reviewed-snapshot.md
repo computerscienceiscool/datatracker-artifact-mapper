@@ -1,13 +1,19 @@
 # TODO 015 - Import prepared Markdown into Grid Editor and receive a reviewed snapshot
 
-**Status:** Partial — slices A/B implemented December 30, 2026; slice C remains open.
+**Status:** Complete for the bounded Markdown/local-editor round trip, December 30, 2026.
 
 Slice A passed the full Go/race/vet/build checks and 57 real CLI assertions,
 including zero observed HTTP requests. [Command, limits and proof](../docs/editor-import-plan.md).
 Slice B passed full Go/race/vet/build checks and 33 real-editor CLI checks.
 The importer was killed after acceptance, the disposable editor restarted, and
 exact-key retry returned the same document. One fictional document was retained;
-no snapshot was received. [Import, recovery and proof](../docs/editor-import.md).
+no snapshot was received by that import proof. [Import and recovery proof](../docs/editor-import.md).
+
+Slice C passed full Go/race/vet/build checks and the extended 51-check real-editor
+proof. Three receives used only six GETs and retained the selected frozen bytes
+after later live edits and restart. [Snapshot intake and proof](../docs/editor-snapshot-receive.md).
+The first extended run stopped in fixture setup on the wrong broadcast-recipient
+value; the corrected fixture passed without receiver product changes.
 
 **Owner repository:** `datatracker-artifact-mapper`. This is mapper local 015,
 not a task number from Grid Editor or the central tracker.
@@ -32,7 +38,7 @@ intact: importing a draft is a different operation from publishing Minutes.
 ## A. First implementation slice — offline import plan
 
 - [x] Add the separate implemented editor-planning command, `dtmap editor plan`.
-  Confirmed import in slice B is also implemented; snapshot intake remains proposed.
+  Confirmed import and read-only snapshot intake are also implemented.
 - [x] Require the prepared `minutes-plan.json`, an explicit editor origin,
   a generic document title and a new private output directory. No defaults
   derived from Datatracker's hostname, an editor example URL or MCP metadata.
@@ -118,28 +124,30 @@ People review/edit and freeze the document using the editor's existing UI or
 `grid-editor document snapshot create`. This adapter does not infer review,
 choose a newest live version or automatically freeze/publish a document.
 
-- [ ] Add an explicit snapshot-intake operation, proposed `dtmap editor receive`,
+- [x] Add the explicit snapshot-intake operation, `dtmap editor receive`,
   requiring the saved association, selected snapshot ID and new output directory.
-- [ ] GET that snapshot's metadata from the association's editor origin and
+- [x] GET that snapshot's metadata from the association's editor origin and
   require its `document_id` to match the associated document. Never follow a
   caller-supplied snapshot URL to an unrelated origin.
-- [ ] Export that exact snapshot as Markdown through the existing API. Verify
+- [x] Export that exact snapshot as Markdown through the existing API. Verify
   nonempty UTF-8, bounded bytes, `content_sha256` and `bytes` against snapshot
   metadata before atomically committing output.
-- [ ] Save the Markdown and private provenance linking original source,
+- [x] Save the Markdown and private provenance linking original source,
   imported derivative, associated document, chosen snapshot ID/hash and received
   content hash. Store editor label/time as editor evidence, not proof of team
   approval or personal review by JJ.
-- [ ] Retain the original derivative and association without overwriting them.
+- [x] Retain the original derivative and association without overwriting them.
   Later live edits must not alter the received artifact or its recorded hash.
-- [ ] Keep snapshot intake read-only on the server. It must not approve meeting
+- [x] Keep snapshot intake read-only on the server. It must not approve meeting
   minutes, allocate an MCP number, publish a document or upload to Datatracker.
-- [ ] State HTML/text semantics accurately: editor text export preserves source
+- [x] State HTML/text semantics accurately: editor text export preserves source
   bytes and HTML wraps escaped source in `<pre>`. Neither is needed as an
   alternative to the initial exact Markdown intake.
 
-**Slice C done when:** a selected frozen snapshot can be received and verified,
-then later live edits leave that exported content and provenance unchanged.
+**Slice C verified:** the selected snapshot's exact Markdown and its
+source/import/document provenance were saved privately. Later accepted live
+edits and an editor restart left the frozen content and earlier receipt unchanged.
+Existing/unsafe output and snapshot URLs were refused before any GET.
 
 ## Proposed implementation locations
 
@@ -155,8 +163,9 @@ Slice A now uses `cmd/dtmap/editor.go`, `internal/minutes/prepared.go` and
 `internal/editor/` for the offline planner, plus its CLI proof and docs.
 Slice B adds the bounded HTTP client, strict saved-plan revalidation, Linux
 advisory lock, attempt checkpoints and private association/result receipts in
-`internal/editor/`. Snapshot intake remains future work. The real editor proof
-uses a private source archive; no editor product code is copied into this mapper.
+`internal/editor/`. Slice C adds the read-only receiver with shared association
+validation. The real editor proof uses a private source archive; no editor
+product code is copied into this mapper.
 
 ## Required regression coverage
 
@@ -186,9 +195,10 @@ with one explicit `--publish-minutes-format`. Remote editor authentication,
 embedded asset hosting, Datatracker helper upgrades, team approval policy,
 legacy bulk migration and release/deployment are outside this task.
 
-Do not mark TODO 015 complete until all three slices pass. Record partial
-progress by checking only finished substeps. Only the checked slice-A/B steps
-are complete; slice-C implementation and verification remain unchecked.
+All 28 bounded implementation substeps are verified. This closes the
+Markdown/local-editor round trip, not a real archive import, Minutes uploader,
+team adoption or release. Separate Minutes publication work stays visible in
+[local TODO 016](016-reviewed-minutes-uploader.md).
 
 [Current generic editor handoff](../docs/collab-editor-requirements.md) ·
 [Prepared derivative contract](../docs/minutes-derivatives.md) ·

@@ -4,7 +4,7 @@ Mapper local TODO 015, slice B · implemented December 30, 2026.
 
 The mapper can import one reviewed Markdown draft into the existing generic
 Grid Editor API and record its document association privately. It does not
-publish or approve Minutes. Snapshot intake remains local TODO 015 slice C.
+publish or approve Minutes. [Read-only snapshot intake](editor-snapshot-receive.md) completes local TODO 015 slice C.
 
 ## Import one saved plan
 
@@ -112,8 +112,8 @@ plans or silently relax content/target/payload checks.
 
 Successful stdout is one JSON object with classification, document ID/editor
 URL, association/result paths and whether this invocation attempted a POST.
-Diagnostics are stderr-only. `editor receive` and `minutes upload` remain
-unimplemented.
+Diagnostics are stderr-only. `editor receive` is a separate GET-only operation;
+`minutes upload` remains unimplemented.
 
 - Exit 0: verified import or recovery of a previously verified import.
 - Exit 4: preflight, confirmation, plan, permission, lock or saved-state failure

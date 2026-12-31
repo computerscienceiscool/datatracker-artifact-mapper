@@ -7,7 +7,7 @@ import (
 )
 
 func TestEditorCommandGuards(t *testing.T) {
-	for _, args := range [][]string{{"editor", "--help"}, {"editor", "plan", "--help"}, {"editor", "import", "--help"}, {"editor"}, {"editor", "import"}, {"editor", "receive"}, {"editor", "plan"}, {"editor", "plan", "--confirm-import"}, {"editor", "plan", "--cookie-jar", "private"}, {"editor", "plan", "unexpected"}} {
+	for _, args := range [][]string{{"editor", "--help"}, {"editor", "plan", "--help"}, {"editor", "import", "--help"}, {"editor", "receive", "--help"}, {"editor"}, {"editor", "import"}, {"editor", "receive"}, {"editor", "plan"}, {"editor", "plan", "--confirm-import"}, {"editor", "plan", "--cookie-jar", "private"}, {"editor", "plan", "unexpected"}} {
 		var out, errOut bytes.Buffer
 		code := run(args, &out, &errOut)
 		if args[len(args)-1] == "--help" {

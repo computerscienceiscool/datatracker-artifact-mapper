@@ -1,5 +1,5 @@
 // Package editor prepares private offline import plans and explicitly confirmed
-// generic editor imports. It does not implement snapshot intake or publication.
+// generic editor imports and read-only snapshot intake. It does not publish.
 package editor
 
 import (

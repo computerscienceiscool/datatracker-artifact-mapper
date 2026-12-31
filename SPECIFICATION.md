@@ -18,7 +18,10 @@ a hash-bound generic request, private target context and a saved retry key;
 [its contract](docs/editor-import-plan.md) keeps execution ineligible. Confirmed
 loopback editor import and private association/attempt receipts are implemented
 through `dtmap editor import --confirm-import`; [its recovery contract](docs/editor-import.md)
-keeps the original request/key across retries. Immutable snapshot intake remains pending.
+keeps the original request/key across retries. Read-only selected snapshot intake
+is implemented as `dtmap editor receive`; [its contract](docs/editor-snapshot-receive.md)
+checks identity, bytes and hashes without approval or publication. Minutes
+upload remains the separate open local TODO 016.
 JJ confirmed that this mapper includes slides/artifacts/metadata mapping and
 Workslides generates those inputs. See README.md for the implemented command
 surface and explicit unsupported operations.

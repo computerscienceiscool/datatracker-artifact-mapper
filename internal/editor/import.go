@@ -162,7 +162,7 @@ func validateReply(r createReply, p Plan, status int) error {
 func finishImport(s savedPlan, a importAttempt, result ImportResult, attempted bool) error {
 	run := a.Runs[len(a.Runs)-1]
 	reply := run.Reply
-	association := Association{SchemaVersion: 1, Classification: "editor-document-imported", EditorPlan: s.Binding, MinutesPlan: s.Plan.MinutesPlan, Source: s.Plan.Source, Markdown: s.Plan.Markdown, Target: s.Plan.Target, EditorOrigin: s.Plan.EditorOrigin, IdempotencyKey: s.Plan.IdempotencyKey, RequestSHA256: s.Plan.Request.SHA256, DocumentID: reply.DocumentID, EditorURL: reply.EditorURL, ImportedSHA256: reply.ContentSHA256, ImportedBytes: *reply.Bytes, VerifiedAt: run.FinishedAt}
+	association := associationFrom(s, run)
 	path := filepath.Join(s.Directory, "editor-association.json")
 	if err := writeAssociation(path, association); err != nil {
 		return err
@@ -183,4 +183,11 @@ func writeImportResult(dir string, result ImportResult) error {
 	}
 	text := fmt.Sprintf("# Grid Editor import receipt\n\nClassification: %s\n\nPOST attempted in this invocation: %t\n\nAttempt count: %d\n\nHTTP status: %d\n\nDocument: %s\n\nEditor URL: %s\n\nThe association records initial import provenance, not current live text or team approval. No Datatracker Minutes were uploaded or published. Preserve the original plan and retry key; do not generate a new import intent to recover an uncertain attempt.\n", safe(result.Classification), result.PostAttempted, result.AttemptCount, result.HTTPStatus, safe(result.DocumentID), safe(result.EditorURL))
 	return atomicBytes(filepath.Join(dir, "editor-import-result.md"), []byte(text))
+}
+
+// associationFrom is shared by import finalization and read-only snapshot
+// intake, keeping one definition of the verified provenance chain.
+func associationFrom(s savedPlan, run importRun) Association {
+	reply := run.Reply
+	return Association{SchemaVersion: 1, Classification: "editor-document-imported", EditorPlan: s.Binding, MinutesPlan: s.Plan.MinutesPlan, Source: s.Plan.Source, Markdown: s.Plan.Markdown, Target: s.Plan.Target, EditorOrigin: s.Plan.EditorOrigin, IdempotencyKey: s.Plan.IdempotencyKey, RequestSHA256: s.Plan.Request.SHA256, DocumentID: reply.DocumentID, EditorURL: reply.EditorURL, ImportedSHA256: reply.ContentSHA256, ImportedBytes: *reply.Bytes, VerifiedAt: run.FinishedAt}
 }

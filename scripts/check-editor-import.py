@@ -61,6 +61,7 @@ def main():
     parser.add_argument("--editor-root", required=True, type=Path)
     parser.add_argument("--go", required=True, type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--with-snapshot-intake", action="store_true", help="Also qualify read-only intake after real live edits, freeze and restart")
     args = parser.parse_args()
     binary, editor_root, go = args.binary.resolve(), args.editor_root.resolve(), args.go.resolve()
     tool_env=os.environ.copy()
@@ -70,6 +71,7 @@ def main():
     processes = []
     current = {"origin": ""}
     observed = []
+    observed_gets = []
     accepted, release, handler_done = threading.Event(), threading.Event(), threading.Event()
 
     def check(name, condition):
@@ -154,6 +156,22 @@ def main():
                         return
                     self.send_response(response.status)
                     self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(raw)))
+                    self.end_headers()
+                    self.wfile.write(raw)
+                finally:
+                    conn.close()
+
+            def do_GET(self):
+                observed_gets.append({"method": self.command, "path": self.path, "credentials_present": bool(self.headers.get("Cookie") or self.headers.get("Authorization"))})
+                upstream = urlsplit(current["origin"])
+                conn = http.client.HTTPConnection(upstream.hostname, upstream.port, timeout=8)
+                try:
+                    conn.request("GET", self.path, headers={"Host": self.headers["Host"], "Accept": self.headers.get("Accept", "application/json")})
+                    response = conn.getresponse()
+                    raw = response.read()
+                    self.send_response(response.status)
+                    self.send_header("Content-Type", response.getheader("Content-Type", "application/octet-stream"))
                     self.send_header("Content-Length", str(len(raw)))
                     self.end_headers()
                     self.wfile.write(raw)
@@ -249,6 +267,73 @@ def main():
             check("all_receipts_private", all((p.stat().st_mode & 0o777) == 0o600 for p in plan_path.parent.iterdir() if p.is_file()))
             check("all_source_and_plan_bytes_unchanged", all(p.read_bytes() == raw for p, raw in originals.items()))
             check("no_files_created_in_archive_root", sorted(p.name for p in source.iterdir()) == [document.name])
+            if args.with_snapshot_intake:
+                def mutate(path, payload):
+                    target = urlsplit(current["origin"])
+                    conn = http.client.HTTPConnection(target.hostname, target.port, timeout=8)
+                    try:
+                        conn.request("POST", path, json.dumps(payload).encode(), {"Content-Type": "application/json"})
+                        response = conn.getresponse()
+                        raw = response.read()
+                        if response.status not in (200, 201):
+                            raise AssertionError(f"fixture user action returned HTTP {response.status}")
+                        return json.loads(raw)
+                    finally:
+                        conn.close()
+
+                edit_script = code / "cmd/grid-nvim-sidecar/src/dtmap-receive-proof.mjs"
+                edit_script.write_text("""import * as A from '@automerge/automerge';
+const chunks=[];for await (const c of process.stdin) chunks.push(c);
+const input=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+const before=Buffer.from(input.text_base64,'base64').toString('utf8');
+const loaded=A.load(Buffer.from(input.replica_base64,'base64'));
+const changed=A.change(A.clone(loaded),(draft)=>{A.next.splice(draft,['content'],before.length,0,input.append);});
+process.stdout.write(JSON.stringify({participant_id:'receive-proof',recipient_id:'',embodiment:'browser',message_base64:Buffer.from(A.getLastLocalChange(changed)).toString('base64'),replica_base64:Buffer.from(A.save(changed)).toString('base64'),text_base64:Buffer.from(before+input.append,'utf8').toString('base64')}));
+""")
+
+                def live_edit(addition):
+                    state = api(f"/api/local/documents/{document_id}/state")
+                    output = subprocess.run([shutil.which("node"), str(edit_script)], input=json.dumps({**state, "append": addition}), text=True, capture_output=True, check=True, timeout=20, cwd=code, env=env)
+                    mutate(f"/api/local/documents/{document_id}/sync", json.loads(output.stdout))
+                    return base64.b64decode(api(f"/api/local/documents/{document_id}/state")["text_base64"])
+
+                frozen_content = live_edit("\nFictional edit before review freeze.\n")
+                check("real_live_edit_accepted_before_freeze", frozen_content != content and b"before review freeze" in frozen_content)
+                frozen = mutate(f"/api/documents/{document_id}/snapshots", {"label": "Fictional review snapshot"})["snapshot"]
+                snapshot_id = frozen["snapshot_id"]
+                check("real_immutable_snapshot_created_by_fixture", frozen["document_id"] == document_id and frozen["content_sha256"] == sha(frozen_content))
+                destination = root / "received-one"
+                response = invoke("editor", "receive", "--association", str(association_path), "--snapshot", snapshot_id, "--output-dir", str(destination))
+                check("real_snapshot_receive_succeeds", response.returncode == 0 and response.stderr == "")
+                received = json.loads(response.stdout)
+                received_path, receipt_path = Path(received["markdown"]), Path(received["receipt_json"])
+                receipt_raw = receipt_path.read_bytes()
+                receipt = json.loads(receipt_raw)
+                check("received_bytes_match_frozen_edited_document", received_path.read_bytes() == frozen_content and receipt["received_markdown"]["sha256"] == sha(frozen_content))
+                check("receipt_connects_original_import_and_snapshot", receipt["source"]["sha256"] == sha(document.read_bytes()) and receipt["imported_markdown"]["sha256"] == sha(content) and receipt["snapshot"]["snapshot_id"] == snapshot_id and receipt["snapshot"]["document_id"] == document_id)
+                check("receipt_does_not_claim_approval_or_upload", not any(receipt[k] for k in ("server_mutation_attempted", "team_approval_verified", "eligible_for_upload")))
+                check("raw_snapshot_metadata_hash_bound", sha(Path(received["metadata_json"]).read_bytes()) == receipt["snapshot_metadata"]["sha256"])
+                check("first_receive_uses_only_selected_metadata_and_export", [g["path"] for g in observed_gets] == [f"/api/snapshots/{snapshot_id}", f"/api/snapshots/{snapshot_id}/export?format=markdown"])
+                later_content = live_edit("\nLater live edit after freeze 🧪.\n")
+                check("actual_live_document_changes_after_freeze", later_content != frozen_content and b"after freeze" in later_content)
+                check("first_saved_artifact_unchanged_after_live_edit", received_path.read_bytes() == frozen_content and receipt_path.read_bytes() == receipt_raw)
+                response = invoke("editor", "receive", "--association", str(association_path), "--snapshot", snapshot_id, "--output-dir", str(root / "received-two"))
+                check("same_frozen_snapshot_received_after_live_edit", response.returncode == 0 and Path(json.loads(response.stdout)["markdown"]).read_bytes() == frozen_content)
+                editor.terminate()
+                editor.wait(timeout=5)
+                editor = start_editor(urlsplit(first_origin).netloc)
+                response = invoke("editor", "receive", "--association", str(association_path), "--snapshot", snapshot_id, "--output-dir", str(root / "received-after-restart"))
+                check("frozen_snapshot_received_after_real_editor_restart", response.returncode == 0 and Path(json.loads(response.stdout)["markdown"]).read_bytes() == frozen_content)
+                check("later_live_content_also_survives_restart", base64.b64decode(api(f"/api/local/documents/{document_id}/state")["text_base64"]) == later_content)
+                before_gets = len(observed_gets)
+                response = invoke("editor", "receive", "--association", str(association_path), "--snapshot", snapshot_id, "--output-dir", str(destination))
+                check("existing_receive_output_refused_without_get", response.returncode == 3 and len(observed_gets) == before_gets and receipt_path.read_bytes() == receipt_raw)
+                response = invoke("editor", "receive", "--association", str(association_path), "--snapshot", "https://outside.invalid/snapshot", "--output-dir", str(root / "invalid-snapshot"))
+                check("snapshot_url_refused_without_get", response.returncode == 2 and len(observed_gets) == before_gets and not (root / "invalid-snapshot").exists())
+                check("all_intake_requests_are_get_and_without_credentials", len(observed_gets) == 6 and all(g["method"] == "GET" and not g["credentials_present"] for g in observed_gets) and len(observed) == 2)
+                check("snapshot_outputs_private", (destination.stat().st_mode & 0o777) == 0o700 and all((p.stat().st_mode & 0o777) == 0o600 for p in destination.iterdir()))
+                check("source_association_and_old_receipt_unchanged", all(p.read_bytes() == raw for p, raw in originals.items()) and association_path.read_bytes() == association_raw and receipt_path.read_bytes() == receipt_raw)
+
         finally:
             release.set()
             proxy.shutdown()
@@ -265,7 +350,9 @@ def main():
             log.close()
             check("owned_processes_and_proxy_stopped", not thread.is_alive() and all(p.poll() is not None for p in processes))
     check("private_runtime_removed", not root.exists())
-    report = {"successful": True, "checks": checks, "check_count": len(checks), "editor_revision": PINNED_EDITOR, "editor_go_version": tool_version, "initializer_dependency_version": installed, "create_statuses": [x["status"] for x in observed], "scope": "Real pinned Grid Editor lifecycle API and real Node/Automerge initializer, one fictional document, killed importer then editor restart and exact-key retry; no browser/DTLS qualification rerun, account, shared service, actual MCP, Datatracker upload, snapshot intake or publication"}
+    report = {"successful": True, "checks": checks, "check_count": len(checks), "editor_revision": PINNED_EDITOR, "editor_go_version": tool_version, "initializer_dependency_version": installed, "create_statuses": [x["status"] for x in observed], "snapshot_intake_qualified": args.with_snapshot_intake, "receive_http_methods": [g["method"] for g in observed_gets], "scope": "Real pinned Grid Editor lifecycle API and real Node/Automerge initializer, one fictional document, killed importer then editor restart and exact-key retry; no browser/DTLS qualification rerun, account, shared service, actual MCP, Datatracker upload, snapshot intake or publication"}
+    if args.with_snapshot_intake:
+        report["scope"] = "Real pinned editor API, fictional prepared Markdown, import crash/restart retry plus actual Automerge live edits and explicit fixture freeze; mapper intake used only GET and preserved the snapshot after later edits/restart; no actual MCP, shared service, account, Datatracker upload or publication."
     text = json.dumps(report, indent=2) + "\n"
     if args.output:
         args.output.write_text(text)

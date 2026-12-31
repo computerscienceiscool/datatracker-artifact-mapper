@@ -162,7 +162,7 @@ def main():
             help_result = invoke("editor", "plan", "--help")
             check("help_is_stderr_only", help_result.returncode == 0 and help_result.stdout == "" and "offline" in help_result.stderr)
             check("incomplete_editor_import_refused", invoke("editor", "import", "--confirm-import").returncode == 4)
-            check("snapshot_intake_still_refused", invoke("editor", "receive").returncode == 2)
+            check("incomplete_snapshot_intake_refused", invoke("editor", "receive").returncode == 2)
             check("minutes_upload_still_refused", invoke("minutes", "upload").returncode == 2)
         finally:
             server.shutdown()

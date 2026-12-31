@@ -15,15 +15,16 @@ revision. This review did not run editor services, tests, or browser automation.
 
 The mapper has local DOCX inventory, target planning and derivative preparation.
 It now implements offline editor planning and separately confirmed loopback
-import with private source-to-document associations. Consuming reviewed editor
-exports remains future mapper work. This later implementation is recorded under
+import with private source-to-document associations, plus read-only intake of
+an explicitly selected immutable editor snapshot. This later implementation is recorded under
 local TODO 015, not claimed by the earlier documentation-only TODO 004.
 
 Implementation is now tracked separately in
 [mapper local TODO 015](../TODO/015-editor-import-and-reviewed-snapshot.md).
 Its [offline import planner](editor-import-plan.md) is implemented and tested.
 [Confirmed import and association receipts](editor-import.md) are implemented
-and tested separately. Snapshot intake remains open.
+and tested separately. [Read-only snapshot intake](editor-snapshot-receive.md)
+now completes the bounded mapper round trip.
 
 ### Implemented editor interface
 
@@ -47,8 +48,8 @@ transport setting, port, credentials or integration pin changed in this review.
 ### Mapper responsibilities and remaining adapter work
 
 The following describes the mapper ownership boundary. Offline planning,
-confirmed loopback import and private associations are implemented; receiving
-reviewed immutable exports remains future work:
+confirmed loopback import, private associations and selected immutable
+snapshot intake are implemented:
 
 1. Select one prepared, reviewed Markdown derivative. Recheck its source,
    target mapping and output hashes before any call. Reject input over the
@@ -60,7 +61,8 @@ reviewed immutable exports remains future work:
 3. Keep source identity, source/derivative hashes, intended Datatracker target,
    opaque idempotency key, returned editor document ID/URL and later snapshot
    ID/hash in private mapper-owned evidence. Import provenance is implemented
-   as `editor-association.json`; snapshot IDs/hashes await the intake adapter.
+   as `editor-association.json`; snapshot IDs/hashes stay in a separate private
+   receipt alongside the received Markdown.
 4. Send only generic content and metadata to the editor. Do not encode target
    IDs, approval state, private source paths or MCP mapping semantics in tags
    or descriptions. Source text remains source text; the boundary concerns
