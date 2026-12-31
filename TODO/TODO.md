@@ -23,4 +23,4 @@
 - [x] 001 - Implement offline DOCX inventory with deterministic JSONL and private review evidence; Go/race/vet/build and 27 real CLI checks passed. See [001-plan-engine.md](001-plan-engine.md).
 - [x] 002 - Implement one-source offline Minutes mapping plans with source/evidence revalidation and private sidecars; Go/race/vet/build and 35 real CLI checks passed. See [002-cli-contract-tests.md](002-cli-contract-tests.md).
 - [x] 003 - Implement local PDF/Markdown/HTML/text Minutes derivatives, hash-bound assets and converter blockers; explicit publication selection, Go/race/vet/build and 39 real CLI checks passed. See [003-upload-adapter.md](003-upload-adapter.md).
-- [ ] 004 - Maintain the generic collaboration-editor handoff only. See [004-collab-editor-handoff.md](004-collab-editor-handoff.md).
+- [x] 004 - Refresh the generic editor handoff against qualified e4acdc4; document actual interfaces and remaining mapper adapter boundaries. Documentation checkpoint only. See [004-collab-editor-handoff.md](004-collab-editor-handoff.md).

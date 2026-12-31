@@ -38,6 +38,10 @@ upload. Missing/failed converters remain visible blockers. See
 [conversion dependencies, review limits, and proof](docs/minutes-derivatives.md).
 Minutes upload remains unimplemented.
 
+For optional human editing, Grid Editor already has a generic document
+import/snapshot/export interface. The mapper's adapter to that interface is
+not implemented. See the [maintained handoff and current limits](docs/collab-editor-requirements.md).
+
 ## Offline submission plans
 
 Requires Go 1.26 or newer; tested with the already-installed Go 1.26.9.

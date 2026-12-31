@@ -148,8 +148,12 @@ editor must remain generic: it receives no MCP, Datatracker, meeting, target,
 or publication fields. The mapper privately stores any source-to-editor
 document association.
 
-The external handoff draft is
-[collab-editor-requirements.md](collab-editor-requirements.md).
+The maintained handoff is
+[collab-editor-requirements.md](collab-editor-requirements.md). It distinguishes
+the editor's implemented lifecycle at `e4acdc4` from the mapper's unimplemented
+import/association/snapshot-intake adapter. The editor accepts Markdown/text up
+to 512 KiB; local extracted image files are not transferred with content.
+HTML snapshot export displays escaped source rather than rendered Markdown.
 
 
 ## Explicit existing-slide abstract adapter (TODO 007)

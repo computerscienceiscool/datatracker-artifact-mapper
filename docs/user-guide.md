@@ -105,6 +105,11 @@ and snapshotted after review. Publish the immutable snapshot, not a mutable
 live document. MCP identity and target mapping remain mapper data, never
 collaboration-editor metadata.
 
+Grid Editor's generic import/snapshot/export interface is implemented, but this
+mapper does not yet automate that round trip. Import content is limited to
+512 KiB of Markdown/text, and extracted local images are not sent automatically.
+[Current interface, exact export semantics and remaining adapter work](collab-editor-requirements.md).
+
 
 ## Put a reviewed summary in an existing slide abstract
 

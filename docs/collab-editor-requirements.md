@@ -5,14 +5,109 @@ generic editor capabilities needed by any automated client. It does not
 prescribe MCP, Datatracker, meeting, user, or any other client-specific data
 model.
 
-## Why this change is needed
+## Current status — December 30, 2026
 
-The inspected editor has browser UI file import/export, but its file import
-replaces the document currently open in that browser. It does not offer a
-supported script/CLI/API operation that creates a new persistent editable
-document from a file and returns its identity.
+Mapper local TODO 004's documentation checkpoint is complete. Read-only review
+of Grid Editor at `e4acdc4f0e61736079089e79ba36e457ce8cfe05` confirms the
+scriptable lifecycle below is implemented. The original claim that the editor
+lacks scripted create/import is historical and no longer describes that
+revision. This review did not run editor services, tests, or browser automation.
 
-An automated client needs this generic lifecycle:
+The mapper has local DOCX inventory, target planning and derivative preparation.
+It does **not** implement an editor-import adapter, persist source-to-editor
+associations, or consume reviewed editor exports. Those remain future mapper
+work; documenting an interface does not deliver the integration.
+
+### Implemented editor interface
+
+| Operation | Implemented interface | Important boundary |
+|---|---|---|
+| Import/create | `grid-editor document import` / `create`; `POST /api/documents` | UTF-8 `markdown` or `text`, nonempty, at most 512 KiB of content. DOCX, PDF and HTML input are not accepted. |
+| Safe create retry | `--idempotency-key`; `Idempotency-Key` header | Same request returns the original document; conflicting reuse fails. A future mapper must persist and reuse its chosen key. |
+| Discovery | `document show` / `list`; `GET /api/documents` and `GET /api/documents/{id}` | Generic durable metadata and filters; source/target mappings remain outside the editor. |
+| Open | `document open --id ... --browser`, or returned `editor_url` | Browser launch is explicit. Remote browser access uses the separate authorized browser-handoff contract. |
+| Freeze reviewed state | `document snapshot create`; `POST /api/documents/{id}/snapshots` | An immutable review artifact, not publication or automatic acceptance of meeting minutes. Live editing can continue. |
+| Discover snapshots | `document snapshot list`; `GET /api/documents/{id}/snapshots` and `GET /api/snapshots/{id}` | Record the chosen snapshot ID and its content hash; do not export an arbitrary latest live state. |
+| Export | `document export --snapshot ... --format markdown\|text\|html --output ...` | Markdown and text return stored source bytes. HTML wraps escaped source in `<pre>`; it is not rendered Markdown. |
+| Output discipline | `--json`, atomic file output, or content-only `--output -` | Content-only stdout cannot be combined with `--json`. |
+| Authorization | Existing lifecycle session and capability checks | Loopback automation uses the editor's existing local-access rule. Remote operations require a participant-bound capability; the host owns user authorization. |
+
+The CLI takes `--url` or `GRID_EDITOR_URL`; its standalone default is
+`http://127.0.0.1:7025`. That default is not a statement about the configured
+Datatracker helper's port. Use the actual service configuration. No service,
+transport setting, port, credentials or integration pin changed in this review.
+
+### Mapper responsibilities and remaining adapter work
+
+The following describes a future mapper adapter, not implemented commands:
+
+1. Select one prepared, reviewed Markdown derivative. Recheck its source,
+   target mapping and output hashes before any call. Reject input over the
+   editor's 512 KiB limit rather than truncate it.
+2. Examine local Markdown asset references before import. The generic create
+   request carries text and metadata, not image files. Extracted `media/`
+   folders are not transferred automatically; record the unresolved asset
+   handling explicitly instead of claiming a complete rendered import.
+3. Keep source identity, source/derivative hashes, intended Datatracker target,
+   opaque idempotency key, returned editor document ID/URL and later snapshot
+   ID/hash in private mapper-owned evidence. This is an ownership requirement,
+   not a newly implemented persisted schema.
+4. Send only generic content and metadata to the editor. Do not encode target
+   IDs, approval state, private source paths or MCP mapping semantics in tags
+   or descriptions. Source text remains source text; the boundary concerns
+   application metadata and behavior.
+5. Obtain explicit authorization for online import. A local `dtmap minutes
+   plan` must stay local and must not create editor documents as a side effect.
+   Never save bearer capabilities or browser-handoff values in a review plan,
+   association file, URL log, or publication artifact.
+6. After people review the live document, freeze and export an explicitly
+   selected immutable snapshot. Verify exported bytes against that snapshot's
+   hash, retaining the source-to-snapshot chain privately in the mapper.
+7. A review snapshot does not imply team acceptance or authorize publication.
+   Minutes upload still needs its own reviewed adapter and explicit format
+   selection; the current mapper refuses `dtmap minutes upload` entirely.
+
+The host's browser handoff and the lifecycle import API are separate concerns.
+Existing Datatracker integration does not prove a mapper-to-editor pipeline,
+change the generic editor's contract, or establish that every helper uses the
+same editor revision and transport configuration.
+
+### Evidence and qualification limits
+
+The reviewed editor already contains lifecycle, CLI, HTTP authorization,
+immutable export and retry tests. Relevant names and source hashes are listed
+in [the read-only review record](evidence/editor-handoff-review.json). The
+editor's final coordination entry records its earlier successful qualification;
+this documentation review neither reruns those checks nor reopens completed
+qualification as a new requirement for JJ.
+
+Read locally:
+
+- [Editor CLI implementation](../../grid-examples/ex3.5-grid-editor-dtls/cmd/grid-editor/document.go)
+- [Lifecycle HTTP handlers](../../grid-examples/ex3.5-grid-editor-dtls/service/server.go)
+- [Immutable snapshot implementation](../../grid-examples/ex3.5-grid-editor-dtls/service/app.go)
+- [Lifecycle records and HTML export](../../grid-examples/ex3.5-grid-editor-dtls/service/document_lifecycle.go)
+- [Browser handoff contract](../../grid-examples/ex3.5-grid-editor-dtls/docs/browser-handoff-api.md)
+- [Editor qualification report — use the final dated entry](../../grid-examples/ex3.5-grid-editor-dtls/docs/coordination-169/editor-comparison-status.md)
+
+Sibling-checkout links are local convenience links, not portable repository
+paths. The review record binds their exact revision and file hashes. Earlier
+report entries describe historical failures and are preserved in that repo.
+
+## Original requirements baseline
+
+The remainder preserves the original generic requirements for comparison. Its
+command examples describe the editor interface, not `dtmap` commands. Route
+examples and illustrative response values are not deployed endpoint settings.
+The current implementation and limits above take precedence where the original
+proposal was less precise, especially HTML export and authorization.
+
+### Original problem statement — historical
+
+At handoff time the inspected browser import replaced the document open in
+that browser, and the requested scriptable new-document lifecycle had not yet
+been delivered. That original absence has since been resolved in the reviewed
+editor revision. The generic lifecycle requested was:
 
 ```text
 Markdown file or stdin
@@ -26,7 +121,7 @@ Markdown file or stdin
 The imported document must be an ordinary collab-editor document, not a
 special-purpose imported-file type.
 
-## Proposed commands
+## Original proposed commands — now implemented in the editor
 
 ```sh
 grid-editor document import \

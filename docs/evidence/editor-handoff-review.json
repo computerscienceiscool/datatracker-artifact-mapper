@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-30",
+  "review_type": "Read-only source, existing-test and documentation inspection; no runtime tests executed",
+  "editor_repository": "ciwg/grid-examples",
+  "editor_revision": "e4acdc4f0e61736079089e79ba36e457ce8cfe05",
+  "editor_subdirectory": "ex3.5-grid-editor-dtls",
+  "mapper_parent_revision": "125059b26390e77d86fdb6afa802b90beb674bcc",
+  "source_sha256": {
+    "README.md": "d63ad2a174fac49ae4885658644b7f43975b450f748919c8e70887024dacdb7d",
+    "cmd/grid-editor/document.go": "dd920cc286d4be4e2a06eab4d7c53b4fd31271635d735d2d76c961b6b657e1a5",
+    "cmd/grid-editor/document_test.go": "291c90a92dc66836563b05227440e28f430672f054d290e875aee04df404e536",
+    "service/server.go": "9d412a4c3c8541bce52dca0f7a08d0d69a9e9a237233b807cff4b341c37b1908",
+    "service/app.go": "6a73dc774746891ebd44de44cdb868136c9c15f4fad76024d38b00f8ec66f4ce",
+    "service/document_lifecycle.go": "05785b2463b05d6f6007882a90341da46805d847adb5be3efba3cb59776dfee9",
+    "service/document_lifecycle_test.go": "425b8428ac25129fa1de2585fbb224d9530802239a3a68516b7a597dff191124",
+    "service/validation.go": "872a27acc10bcb6a3506e451480ff9f9eb264e5f23bbf84ca4081b33339ec2aa",
+    "docs/browser-handoff-api.md": "96c4ccce023ed3edcb6d28a274d78a6b3f44ad75a4dd8ed6bf692fcccea828a1",
+    "docs/coordination-169/editor-comparison-status.md": "ccca840289f0fc62030b151e8b94ab2e48c93ec821ca8eec85c5b0a432dd35d5"
+  },
+  "existing_tests_inspected_not_rerun": {
+    "cmd/grid-editor/document_test.go": [
+      "TestReadDocumentInputPreservesMarkdownSource",
+      "TestReadDocumentInputRequiresExplicitFormatWithoutMarkdownExtension",
+      "TestDocumentExportEndpointAcceptsSnapshotIDAndSnapshotURL",
+      "TestWriteDocumentFileAtomicallyWritesCompleteExport",
+      "TestDocumentCreateFromStdinWritesOnlyJSON",
+      "TestDocumentExportToStdoutWritesOnlySnapshotBytes",
+      "TestDocumentCreateDryRunValidatesWithoutMutation"
+    ],
+    "service/document_lifecycle_test.go": [
+      "TestDocumentCreatePersistsEditableReplicaAndReviewSnapshot",
+      "TestConcurrentIdempotentDocumentCreateProducesOneDocument",
+      "TestDocumentHTTPCreateAndSnapshotExport",
+      "TestDocumentCreateRejectsInvalidInputAndRemoteUnauthorizedMutation",
+      "TestDocumentLifecycleRemoteCapabilityCreatesAndSnapshots"
+    ]
+  },
+  "findings": [
+    "Generic document create/import, discovery, review snapshots and immutable export are implemented in the inspected editor.",
+    "Import accepts nonempty UTF-8 markdown/text up to 512 KiB; no DOCX/PDF/HTML or media upload in the create payload.",
+    "Markdown and text export return stored snapshot source bytes; HTML is deterministic escaped source inside pre.",
+    "The mapper has no editor-import adapter, persisted source-to-editor association or reviewed snapshot intake.",
+    "Prior editor qualification remains completed for its agreed scope; this review does not rerun or extend it."
+  ],
+  "scope": "Documentation maintenance only; no writes to editor repository or services; no actual source archive, user account, capability, upload or personal execution/review by JJ.",
+  "documentation_checks": {
+    "local_links_resolved": 59,
+    "whitespace_check": "passed",
+    "editor_tracked_files_unchanged": true,
+    "editor_tests_rerun": false
+  }
+}
