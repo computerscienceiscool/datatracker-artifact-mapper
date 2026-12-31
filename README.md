@@ -5,6 +5,18 @@ team's presentation format. **This separate project maps those outputs to
 Datatracker, including slides.** It also implements the separate MCP Minutes preparation and confirmed-upload
 workflow. It does not generate slides or modify Workslides.
 
+## Offline recording-reference plans
+
+```sh
+./bin/dtmap recording plan --input /private/input/recording.json \
+  --output-dir /private/plans/new-recording-plan
+```
+
+Plan one explicit recording title/URL and supplied group/meeting/session. The
+private JSON/Markdown pair binds the input but verifies no target, account or
+media. No network, saved login or recording creation occurs.
+[Contract, privacy limits and proof](docs/recording-plan.md).
+
 ## Offline MCP inventory
 
 ```sh

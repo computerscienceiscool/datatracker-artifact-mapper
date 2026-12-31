@@ -1,5 +1,13 @@
 # User guide
 
+## Offline recording references
+
+Use `dtmap recording plan --input PATH --output-dir NEW-DIRECTORY` for a
+standalone explicit title/URL/target intent. It contacts no server, loads no
+login and creates no recording. Read the [input/output contract](recording-plan.md)
+for required fields, private output and unverified readiness. This is separate
+from slide proposals and Minutes submission.
+
 ## Current presentation-artifact planner
 
 Workslides generates slides, artifacts, and AI metadata. This mapper consumes

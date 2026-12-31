@@ -1,5 +1,7 @@
 # TODO index
 
+- [x] 017 - Complete offline recording-reference plans: explicit title/URL/target, private output and no network/auth/creation. Full Go/race/vet/build and 59 compiled-CLI checks passed; zero observed requests. See [017-offline-recording-reference-plan.md](017-offline-recording-reference-plan.md).
+
 - [x] 016 - Complete initial Linux/unshared-Markdown Minutes upload adapter: explicit plan/preflight/confirmation, creation/revision, actual uploader evidence, durable one-attempt guard and GET-only recovery. Actual Datatracker proof passed 52 checks with three fictional POSTs; other upload formats/shared execution remain outside scope. See [016-reviewed-minutes-uploader.md](016-reviewed-minutes-uploader.md).
 
 - [x] 015 - Complete for Markdown/local-editor round trip: offline plan, confirmed retry-safe import/private associations and selected immutable snapshot intake. Full Go/race/vet/build and 51 real-editor round-trip checks passed. See [015-editor-import-and-reviewed-snapshot.md](015-editor-import-and-reviewed-snapshot.md).

@@ -1,0 +1,77 @@
+{
+  "scope": "Offline recording-reference planning only; no login, network, media or server writes",
+  "source_parent": "d75ebd8aca22c78a70fa8f290059992487951504",
+  "go_version": "go version go1.26.9 linux/amd64",
+  "source_sha256": {
+    "internal/recording/plan.go": "2c201a59d76f08620bf44d99d7cbcba5f5595c3560fdc9f829f65290582bc926",
+    "internal/recording/output.go": "d93055a59af618b3fb69def2cb1398a770663d1585633f645c69261521b31d4c",
+    "internal/recording/plan_test.go": "61d553a674708b0de5c5df8e166c18f50fd78471d15e00113e7d75ffe423a068",
+    "cmd/dtmap/recording.go": "61f9f510c622b17a39ea898f263fcb95f367de730b4730eb4b5e8b612bdafad5",
+    "cmd/dtmap/recording_test.go": "04f771b6053267732e81a238f8f7b24ed0dbeec3e30887c695c8cf28727a0eaf",
+    "cmd/dtmap/main.go": "a31be3b95f76ad45fca330359e5cafb6a99bfe5f3028283cfa157eff53c23ec1",
+    "scripts/check-recording-plan.py": "bcadd7a4bb284ea0a35f544ad3a36e6a6b249c19acf7627a3c1c2c091041755c"
+  },
+  "go_checks": [
+    {
+      "check": "go_test",
+      "command": [
+        "test",
+        "-count=1",
+        "./..."
+      ],
+      "exit_code": 0,
+      "duration_seconds": 26.329
+    },
+    {
+      "check": "go_race",
+      "command": [
+        "test",
+        "-race",
+        "-count=1",
+        "./..."
+      ],
+      "exit_code": 0,
+      "duration_seconds": 119.482
+    },
+    {
+      "check": "go_vet",
+      "command": [
+        "vet",
+        "./..."
+      ],
+      "exit_code": 0,
+      "duration_seconds": 5.205
+    },
+    {
+      "check": "go_build",
+      "command": [
+        "build",
+        "-o",
+        "/tmp/jj-dtmap-recording-plan-20261231/dtmap",
+        "./cmd/dtmap"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 1.539
+    }
+  ],
+  "compiled_cli_checks": 59,
+  "observed_cli_http_requests": 0,
+  "binary_sha256": "a64e38118412973a637335113a5a1f4a019ba1fe23aaf8498d28b857a7a4ffc6",
+  "installed_binary_matches_tested": true,
+  "first_cli_proof": {
+    "passed_checks_before_failure": 54,
+    "issue": "Proof expected the word schema; existing slide uploader correctly returned cannot read a valid tool-generated plan."
+  },
+  "second_cli_proof": {
+    "passed_checks_before_failure": 55,
+    "issue": "Proof expected schema/preflight wording; existing Minutes uploader correctly returned operation state is invalid or changed while reading."
+  },
+  "proof_corrections_changed_go_code": false,
+  "actual_datatracker_tested": false,
+  "recording_creation_implemented": false,
+  "real_recording_changed": false,
+  "shared_app_started": false,
+  "fixture_cleanup_verified": true,
+  "private_build_cache_cleanup_pending": false,
+  "private_build_cache_removed": true
+}
