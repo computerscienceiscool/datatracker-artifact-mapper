@@ -87,9 +87,11 @@ func minutesUploadFixture(t *testing.T, base string, content []byte) MinutesUplo
 
 func minutesServer(t *testing.T, mode string, onFirst func()) *httptest.Server {
 	t.Helper()
+	authenticated := strings.HasPrefix(mode, "authenticated:")
+	mode = strings.TrimPrefix(mode, "authenticated:")
 	first := true
 	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != "GET" || r.Header.Get("Cookie") != "" || r.Header.Get("Authorization") != "" {
+		if r.Method != "GET" || (!authenticated && r.Header.Get("Cookie") != "") || r.Header.Get("Authorization") != "" {
 			t.Error("planner attempted mutation or credentials")
 		}
 		if first {

@@ -1,6 +1,6 @@
 # TODO index
 
-- [ ] 016 - Implement a separate reviewed Minutes uploader using verified local behavior, explicit format selection and preserved revision history. Workflow inspection and GET-only Markdown upload planning delivered for prepared/snapshot inputs; 42 CLI and nine actual-application checks passed. Authenticated confirmed submission remains unimplemented. See [016-reviewed-minutes-uploader.md](016-reviewed-minutes-uploader.md).
+- [ ] 016 - Implement a separate reviewed Minutes uploader using verified local behavior, explicit format selection and preserved revision history. Workflow inspection and GET-only Markdown upload planning delivered for prepared/snapshot inputs; 42 CLI and nine actual-application checks passed. Authenticated preflight is implemented/unit-tested with actual-application qualification pending; confirmed submission remains unimplemented. See [016-reviewed-minutes-uploader.md](016-reviewed-minutes-uploader.md).
 
 - [x] 015 - Complete for Markdown/local-editor round trip: offline plan, confirmed retry-safe import/private associations and selected immutable snapshot intake. Full Go/race/vet/build and 51 real-editor round-trip checks passed. See [015-editor-import-and-reviewed-snapshot.md](015-editor-import-and-reviewed-snapshot.md).
 

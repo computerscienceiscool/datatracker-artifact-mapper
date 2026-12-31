@@ -59,6 +59,10 @@ mapped session, current Minutes revision/file hash and shared links with
 anonymous GET requests. No account, permission, approval or upload is inferred.
 [Commands, private output and actual-application proof](docs/minutes-upload-plan.md).
 
+The next [authenticated preflight checkpoint](docs/minutes-preflight.md) is
+implemented and unit-tested in source; actual-application qualification is
+pending. It has not replaced the previously qualified local binary.
+
 ## Offline Grid Editor import plans
 
 ```sh

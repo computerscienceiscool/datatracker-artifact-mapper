@@ -223,25 +223,7 @@ func PlanMinutesUpload(o MinutesUploadOptions) (planPath, reportPath string, err
 	if err != nil {
 		return "", "", err
 	}
-	if o.OutputDir == "" {
-		return "", "", errors.New("upload-plan requires --output-dir")
-	}
-	abs, err := filepath.Abs(o.OutputDir)
-	if err != nil {
-		return "", "", err
-	}
-	parent, err := filepath.EvalSymlinks(filepath.Dir(abs))
-	if err != nil {
-		return "", "", errors.New("upload-plan output parent must exist")
-	}
-	abs = filepath.Join(parent, filepath.Base(abs))
-	for _, root := range roots {
-		rel, e := filepath.Rel(root, abs)
-		if e == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-			return "", "", errors.New("upload-plan output must be outside source and input bundles")
-		}
-	}
-	abs, err = planner.ReserveOutputDir(input.SourceRoot, abs)
+	abs, err := reserveMinutesOutput(input.SourceRoot, o.OutputDir, roots)
 	if err != nil {
 		return "", "", err
 	}
@@ -263,23 +245,7 @@ func PlanMinutesUpload(o MinutesUploadOptions) (planPath, reportPath string, err
 	if err != nil {
 		return "", "", err
 	}
-	plan := MinutesUploadPlan{SchemaVersion: 1, Operation: "minutes-upload-plan", Input: input, PublishFormat: o.PublishFormat,
-		ProposedAction: "create", FormRoute: "/meeting/" + input.Target.Meeting + "/session/" + input.Target.Session + "/minutes",
-		Current: current, NextRevision: "00", TargetVerifiedOnline: true, CheckedAt: time.Now().UTC().Format(time.RFC3339Nano),
-		Blockers: []string{"minutes_upload_not_implemented", "authenticated_permissions_and_actor_not_checked", "explicit_submission_confirmation_required"}}
-	if current != nil {
-		plan.ProposedAction = "revise"
-		plan.NextRevision, _ = followingRevision(current.Revision)
-		if len(current.Links) > 1 {
-			plan.Blockers = append(plan.Blockers, "shared_minutes_scope_requires_separate_review")
-		}
-		if filepath.Ext(current.UploadedFilename) != ".md" {
-			plan.Blockers = append(plan.Blockers, "current_minutes_format_change_requires_review")
-		}
-	}
-	if len(input.Issues) > 0 {
-		plan.Blockers = append(plan.Blockers, "markdown_content_or_assets_require_review")
-	}
+	plan := newMinutesUploadPlan(input, current, o.PublishFormat, time.Now().UTC().Format(time.RFC3339Nano))
 	// Refuse changed inputs across the GET sequence; this is not an atomic
 	// source/server transaction and must be repeated before any later write.
 	fresh, freshContent, _, err := loadMinutesUploadInput(o)

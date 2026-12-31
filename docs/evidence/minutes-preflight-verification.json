@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-31",
+  "parent_revision": "4b4a010347a3177a35230a8a5d1515af223a2943",
+  "status": "unit-verified checkpoint; actual Datatracker qualification pending",
+  "checks": {
+    "go test -count=1 ./...": "passed",
+    "go test -race -count=1 ./...": "passed",
+    "go vet ./...": "passed",
+    "go build ./cmd/dtmap": "passed"
+  },
+  "source_sha256": {
+    "cmd/dtmap/main.go": "5263a965a1c272f7e2e7f7fc465ded3f786630a60b56de5de657df0e7d1c24e6",
+    "cmd/dtmap/minutes.go": "8f50b317036b85237e9a95a555cfab8699df7fc26191bf8bdc5974f32bb53c1e",
+    "cmd/dtmap/minutes_preflight.go": "b6d0831a8b45b903495d6d6f3f44e404896041e3da3fcc3742fbd80c2311aa79",
+    "cmd/dtmap/minutes_preflight_test.go": "f502d40c195cbda568ddb2d3df68a3268442e81ec0939888d6df29790aa45e63",
+    "internal/upload/minutes.go": "d7867eb455a9453ee99e6d29203c0c35399a5964172c9f5a401ccd8b6c38a76d",
+    "internal/upload/minutes_test.go": "9e6f64fd6ad5243d9d52e3aa9223072816c12db6f274187f752ccba2d420b720",
+    "internal/upload/minutes_preflight.go": "565f0c71dd0b347d50deeb318ac2d719ee991b305d53cc1c38544d9050e770c3",
+    "internal/upload/minutes_preflight_test.go": "972b86ae126316b76414bdb1b7df52c8f1f7402c5e19d2140580e1e0d5435696"
+  },
+  "candidate_binary_sha256": "452a68e28ebc3d6b7225115af7d445d1ec4c7a261380b5339d49c5efbed79dbd",
+  "installed_binary_updated": false,
+  "actual_application_test_run": false,
+  "post_implemented": false,
+  "setup_corrections": [
+    "Reused existing hasClass helper after duplicate declaration",
+    "Used positiveResourceID for Person user URI instead of the meeting/group-specific numericURI regex"
+  ],
+  "next": "Qualify signed-in profile, Person reference and upload-form checks against a disposable actual Datatracker before submission work.",
+  "private_workspace_removed": true
+}

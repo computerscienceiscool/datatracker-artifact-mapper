@@ -1,6 +1,7 @@
 # TODO 016 - Implement a separately reviewed Minutes uploader
 
-**Status:** Open — GET-only upload planning implemented; submission not implemented.
+**Status:** Open — upload planning qualified; authenticated preflight implemented
+and unit-tested, actual-application qualification pending; no submission.
 
 The completed local TODO 015 prepares/imports editor drafts and receives an
 explicit immutable snapshot. It does not upload Minutes to Datatracker.
@@ -17,7 +18,9 @@ publication pipeline when the editor adapter is checked off.
 - [ ] Separate planning from authenticated, explicitly confirmed submission.
   Reuse existing account/access rules and preserve actual-operation attribution.
   - [x] GET-only planning records permissions/actor as unchecked and uses no saved login.
-  - [ ] Add authenticated form/actor checks and separately confirmed submission.
+  - [x] Implement GET-only authenticated form/actor checks with fixture coverage.
+  - [ ] Qualify preflight against the actual disposable Datatracker profile/API/form.
+  - [ ] Add separately confirmed submission and actual-operation attribution.
 - [ ] Preserve the one-material Minutes model, existing URLs and revision history;
   verify behavior with fictional local materials rather than real meetings.
 - [ ] Record before/after evidence, stale-input checks and uncertain POST recovery.
@@ -35,7 +38,11 @@ hashes to observed target/current Minutes/linked sessions using GET only. The
 42 CLI fixture checks and nine actual-Datatracker compatibility checks passed.
 See [command, limits and proof](../docs/minutes-upload-plan.md).
 
-**Next implementation slice:** authenticated form/actor checks, then explicit
+**Stopping checkpoint:** authenticated preflight is implemented and fixture-tested,
+with [restart notes and limits](../docs/minutes-preflight.md). The installed binary
+remains the previously qualified upload-plan build.
+
+**Next:** qualify preflight against an isolated actual Datatracker, then add
 confirmed submission with before/after evidence and reconciliation. The first
 executor should refuse shared/replacement scope and transformed formats until
 separately qualified. Never automatically retry an uncertain Minutes POST: the
