@@ -17,6 +17,18 @@ private JSON/Markdown pair binds the input but verifies no target, account or
 media. No network, saved login or recording creation occurs.
 [Contract, privacy limits and proof](docs/recording-plan.md).
 
+## GET-only recording target checks
+
+```sh
+./bin/dtmap recording target-check --plan /private/offline/recording-plan.json \
+  --output-dir /private/checks/new-recording-target
+```
+
+Observe exact group/meeting/session agreement and existing recording associations
+with anonymous GETs. Save private results; preserve foreign ownership and the
+unchanged offline plan. No media, login, creation or write eligibility is inferred.
+[Contract and proof](docs/recording-target-check.md).
+
 ## Offline MCP inventory
 
 ```sh

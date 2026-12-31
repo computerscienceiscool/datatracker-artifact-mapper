@@ -1,5 +1,13 @@
 # User guide
 
+## Recording target observation
+
+Use `dtmap recording target-check --plan PATH --output-dir NEW-DIRECTORY`
+for anonymous GET verification of an unchanged offline recording plan. It lists
+recording IDs/associations and foreign ownership without requesting media or
+creating anything. The [contract](recording-target-check.md) explains the
+private, non-atomic receipt and the flags that remain unverified.
+
 ## Offline recording references
 
 Use `dtmap recording plan --input PATH --output-dir NEW-DIRECTORY` for a

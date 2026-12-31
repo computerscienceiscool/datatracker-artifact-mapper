@@ -56,3 +56,25 @@ func TestRecordingCommandPlanAndRefusals(t *testing.T) {
 		})
 	}
 }
+
+func TestRecordingTargetCommandRefusals(t *testing.T) {
+	for _, tc := range []struct {
+		args []string
+		want int
+	}{
+		{[]string{"recording", "target-check", "--help"}, 0},
+		{[]string{"recording", "target-check"}, 2},
+		{[]string{"recording", "target-check", "--plan", "missing"}, 2},
+		{[]string{"recording", "target-check", "--plan", "missing", "--output-dir", "unused"}, 2},
+		{[]string{"recording", "target-check", "--plan", "missing", "--output-dir", "unused", "--cookie-jar", "private"}, 2},
+		{[]string{"recording", "target-check", "--plan", "missing", "--output-dir", "unused", "--confirm-upload"}, 2},
+	} {
+		var out, errOut bytes.Buffer
+		if got := run(tc.args, &out, &errOut); got != tc.want {
+			t.Fatalf("got %d want %d: %s", got, tc.want, errOut.String())
+		}
+		if out.Len() != 0 {
+			t.Fatal("refused command emitted target data")
+		}
+	}
+}

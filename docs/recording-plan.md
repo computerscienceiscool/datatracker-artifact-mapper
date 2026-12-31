@@ -77,6 +77,13 @@ than silently treated as approved or supported. Workslides remains the slide /
 artifact producer; any future recording-metadata handoff needs an explicit
 producer/consumer contract.
 
+## Separate online observation
+
+After reviewing this offline output, `dtmap recording target-check --plan PATH
+--output-dir NEW` can produce a separate [GET-only observation](recording-target-check.md).
+It does not modify this plan, verify account/media/publication readiness or
+implement creation. The offline command itself still makes zero requests.
+
 ## Readiness and execution limits
 
 `input_validated` describes these offline checks only. Target existence,

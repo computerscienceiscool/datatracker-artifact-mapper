@@ -1,0 +1,84 @@
+{
+  "scope": "Anonymous GET-only recording target and association observation, not a write gate",
+  "source_parent": "ffc43ceec063c86009b6bde549b12c301124ca11",
+  "source_sha256": {
+    "internal/recording/read.go": "4c9b15692be9c3b6349dbdd5885d10ddc7f22c1a6a60e6491ebaec9dd215b262",
+    "internal/upload/recording_target.go": "101fa271adc02ef5ab9bf9186e9458659868b62eb3e19d855182f537f9ded019",
+    "internal/upload/recording_target_test.go": "b20e78d17f70ba9f1968b7561e174963ed7b7d85351a6bb5ef6d1adec7289d9f",
+    "cmd/dtmap/recording_target.go": "1052185bf89b265d6acd31b91c28555d62e0f84cefc8e3450d08aa37e49316cf",
+    "cmd/dtmap/recording.go": "a507ad24dd1d18fd8078928334d799352ff8d235229a398dce8968f8b212961d",
+    "cmd/dtmap/recording_test.go": "30097af48dcd748ffeca83848381eae316def05c9b81323d12e4e6bf8b75e0b4",
+    "cmd/dtmap/main.go": "2a81d82ed7d1eedad4d3f3477e66f3c95552518ed0364a686661141c2771ac2e",
+    "scripts/probe-recording-target-django.py": "701c6f3937db02e16d62da705207c6d815d3a0c6ff6ca42ec694ab85c8a3732a",
+    "scripts/run-recording-target-django.sh": "03633d338dfa77f097dace93e3ef5c13263d7ab2bc418afc03c81dc645849357",
+    "scripts/fixtures/recording-target-settings.py": "757571f43913ccb1544db46f2c5ef10f1b4a0dd9086d281588d4d35344f425b5"
+  },
+  "binary_sha256": "234e227b9219b841f6492607fc44aa18bdc4d39869f5008696d939ef6f60faf4",
+  "installed_binary_matches_tested": true,
+  "actual_api_binary_matches_final_build": true,
+  "go_checks": [
+    {
+      "check": "go_test",
+      "command": [
+        "test",
+        "-count=1",
+        "./..."
+      ],
+      "exit_code": 0,
+      "duration_seconds": 13.183
+    },
+    {
+      "check": "go_race",
+      "command": [
+        "test",
+        "-race",
+        "-count=1",
+        "./..."
+      ],
+      "exit_code": 0,
+      "duration_seconds": 84.534
+    },
+    {
+      "check": "go_vet",
+      "command": [
+        "vet",
+        "./..."
+      ],
+      "exit_code": 0,
+      "duration_seconds": 10.517
+    },
+    {
+      "check": "go_build",
+      "command": [
+        "build",
+        "-o",
+        "/tmp/jj-dtmap-recording-target-20261231/dtmap",
+        "./cmd/dtmap"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.569
+    }
+  ],
+  "offline_cli_regression_checks": 59,
+  "offline_cli_requests": 0,
+  "actual_api_checks": 22,
+  "actual_api_gets": 33,
+  "actual_api_posts": 0,
+  "actual_media_requests": 0,
+  "datatracker_revision": "dc80ea9dd0847da0eedc375bed22884a6439379f",
+  "app_image": "sha256:4cdb3f3bbb3a3ba0f280b8b8c07783a0a0d7017c864372cd864f522de6d7a07f",
+  "postgres_image": "sha256:526f86d93c6ea08fd3f1fe5605650cacc781b2c6013169a0ad8f42c7d3d84f32",
+  "original_intent_and_plan_unchanged": true,
+  "recording_documents_associations_history_unchanged": true,
+  "database_removed_by_teardown": true,
+  "shared_app_started": false,
+  "creation_implemented": false,
+  "credentials_sent": false,
+  "snapshot_atomic": false,
+  "private_cleanup_pending": false,
+  "private_build_cache_removed": true,
+  "private_api_runtime_removed": true,
+  "private_containers_removed": true,
+  "actual_result_modes_verified": true,
+  "shared_app_still_stopped": true
+}
