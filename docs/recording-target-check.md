@@ -108,3 +108,7 @@ passed with zero requests. [Source/build/isolation evidence](evidence/recording-
 binds the exact binary used for both proofs and the installed ignored binary.
 Private fixtures, database containers and build cache were removed after collection.
 No shared app was started or real recording changed; no JJ review is inferred.
+
+Authenticated account/form observation is a separate
+[`recording preflight` command](recording-preflight.md) using the unchanged
+offline plan. It does not trust this anonymous receipt as authorization.

@@ -1,5 +1,13 @@
 # User guide
 
+## Recording account preflight
+
+Use `dtmap recording preflight --plan PATH --output-dir NEW-DIRECTORY` to
+observe the signed-in Person and native recording add-form access with GETs
+only. The origin-specific saved session is used unless a private `--cookie-jar`
+is supplied. No recording is created. See [the contract](recording-preflight.md)
+for identity, lifecycle, privacy and remaining creation boundaries.
+
 ## Recording target observation
 
 Use `dtmap recording target-check --plan PATH --output-dir NEW-DIRECTORY`

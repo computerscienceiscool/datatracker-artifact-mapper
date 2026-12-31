@@ -10,17 +10,21 @@ import (
 )
 
 func runRecording(args []string, out, errOut io.Writer) int {
+	if len(args) > 0 && args[0] == "preflight" {
+		return runRecordingPreflight(args[1:], out, errOut)
+	}
 	if len(args) > 0 && args[0] == "target-check" {
 		return runRecordingTargetCheck(args[1:], out, errOut)
 	}
 	help := "dtmap recording plan --input RECORDING-JSON --output-dir NEW-DIRECTORY (offline only; no login, media fetch or recording creation)"
 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
 		fmt.Fprintln(errOut, help)
+		fmt.Fprintln(errOut, "dtmap recording preflight --plan PATH --output-dir NEW-DIRECTORY [--cookie-jar PRIVATE] (authenticated GET only)")
 		fmt.Fprintln(errOut, "dtmap recording target-check --plan PATH --output-dir NEW-DIRECTORY (anonymous GET only)")
 		return 0
 	}
 	if len(args) == 0 || args[0] != "plan" {
-		fmt.Fprintln(errOut, "recording supports offline plan and GET-only target-check; use recording --help")
+		fmt.Fprintln(errOut, "recording supports offline plan, GET-only target-check and authenticated GET-only preflight; use recording --help")
 		return 2
 	}
 	flags := flag.NewFlagSet("dtmap recording plan", flag.ContinueOnError)

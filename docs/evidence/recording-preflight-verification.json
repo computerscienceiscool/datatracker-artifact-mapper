@@ -1,0 +1,84 @@
+{
+  "scope": "Mapper local TODO 019; authenticated GET-only recording preflight",
+  "datatracker_revision": "dc80ea9dd0847da0eedc375bed22884a6439379f",
+  "go_version": "go1.26.9",
+  "source_sha256": {
+    "cmd/dtmap/main.go": "478aae257ed0bac9e5a81988584b7a70745e0321bea4142835e7b1b737c99f32",
+    "cmd/dtmap/recording.go": "a05de106b11aad4ff64e09112443c4d7c6a7071346309bfeab3e5ad9a8b252d7",
+    "cmd/dtmap/recording_preflight.go": "392a45a615e7aa025c9a30724b61b3f98868fc5fdbad0390e89bbbd7e3c67887",
+    "cmd/dtmap/recording_preflight_test.go": "b2edc3252b3696d323f87a43c45639bdecb0f117eeb957728c9fe0b9474a0c0a",
+    "internal/upload/recording_target.go": "7878a857110006b6a853f3650bfe37173c6c58c753de8048a65cbbdd05771484",
+    "internal/upload/recording_preflight.go": "dc9b3b4023fca976b93b5c770f524eca6017d735e83f6e1313ffebdd3c539a1b",
+    "internal/upload/recording_preflight_test.go": "e8a64a09f4b7bb2b6d245ec4a00748a63fa43cb83cbf4d914e893e434313f870",
+    "scripts/fixtures/recording-preflight-settings.py": "f0694714b3977335b77ee76a09e6940822c7e6efe2149316330f3657a5fb49ac",
+    "scripts/probe-recording-preflight-django.py": "6342941db6d1435f888bd2ffcd91c6d84f39c143e144b6799862ea7bb4b51e0c",
+    "scripts/run-recording-preflight-django.sh": "e1e860fce48bd1c83fa6148670d7044f1386a337cd4af3640035059bbf6e76ab"
+  },
+  "binary_sha256": "cdb403517e76ac079df628cce059aa4c6d5565963df1baa248120e2cf1b50bfd",
+  "checks": [
+    {
+      "command": "go test -count=1 ./...",
+      "exit_code": 0,
+      "seconds": 6.529
+    },
+    {
+      "command": "go test -race -count=1 ./...",
+      "exit_code": 0,
+      "seconds": 14.271
+    },
+    {
+      "command": "go vet ./...",
+      "exit_code": 0,
+      "seconds": 0.747
+    },
+    {
+      "command": "go build -o /tmp/jj-dtmap-recording-preflight-20261231/dtmap-final ./cmd/dtmap",
+      "exit_code": 0,
+      "seconds": 0.488
+    },
+    {
+      "command": "python3 scripts/check-recording-plan.py --binary /tmp/jj-dtmap-recording-preflight-20261231/dtmap-final --output /tmp/jj-dtmap-recording-preflight-20261231/offline-regression.json",
+      "exit_code": 0,
+      "seconds": 0.59
+    },
+    {
+      "command": "bash -n scripts/run-recording-preflight-django.sh",
+      "exit_code": 0,
+      "seconds": 0.004
+    }
+  ],
+  "actual_form_check_count": 21,
+  "actual_form_get_requests": 90,
+  "post_requests": 0,
+  "media_requests": 0,
+  "earlier_attempts": [
+    {
+      "result": "Native-form check failed before qualification",
+      "cause": "Checker initially rejected the native generated title default",
+      "count": 2
+    },
+    {
+      "result": "Actual-form proof passed after correction",
+      "check_count": 21,
+      "get_requests": 90
+    },
+    {
+      "result": "Final binary and final probe qualification passed",
+      "check_count": 21,
+      "get_requests": 90
+    }
+  ],
+  "recording_creation_implemented": false,
+  "eligible_for_submission": false,
+  "media_verified": false,
+  "team_approval_verified": false,
+  "jj_review_or_reproduction_claimed": false,
+  "images": {
+    "datatracker-app:latest": "sha256:4cdb3f3bbb3a3ba0f280b8b8c07783a0a0d7017c864372cd864f522de6d7a07f",
+    "postgres:17-alpine": "sha256:526f86d93c6ea08fd3f1fe5605650cacc781b2c6013169a0ad8f42c7d3d84f32"
+  },
+  "installed_binary_matches": true,
+  "private_runtimes_and_build_cache_removed": true,
+  "private_containers_removed": true,
+  "shared_app_remains_stopped": true
+}

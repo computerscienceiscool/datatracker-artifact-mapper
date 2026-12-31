@@ -78,7 +78,7 @@ func recordingID(value string) bool { return len(value) <= 20 && positiveID.Matc
 func (s *materialSession) recordingOwner(target planner.MappedTarget) (RecordingOwner, error) {
 	session, err := currentRevisionSession(s, target.Session)
 	if err != nil {
-		return RecordingOwner{}, errors.New("anonymous session observation was refused or incompatible")
+		return RecordingOwner{}, errors.New("session observation was refused or incompatible")
 	}
 	group, groupOK := positiveResourceID(session.Group, "/api/v1/group/group/")
 	meeting, meetingOK := positiveResourceID(session.Meeting, "/api/v1/meeting/meeting/")

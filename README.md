@@ -29,6 +29,18 @@ with anonymous GETs. Save private results; preserve foreign ownership and the
 unchanged offline plan. No media, login, creation or write eligibility is inferred.
 [Contract and proof](docs/recording-target-check.md).
 
+## Recording account preflight
+
+```sh
+./bin/dtmap recording preflight --plan /private/offline/recording-plan.json \
+  --output-dir /private/checks/new-recording-preflight
+```
+
+Use the origin-specific saved login (or an explicit private `--cookie-jar`) to
+observe the actual Person, exact target, current references and native add-form
+access. Authenticated GETs only: no creation, media fetch or inferred approval.
+[Contract and proof](docs/recording-preflight.md).
+
 ## Offline MCP inventory
 
 ```sh

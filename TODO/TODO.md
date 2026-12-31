@@ -1,5 +1,7 @@
 # TODO index
 
+- [x] 019 - Complete authenticated GET-only recording preflight: 21 native-form checks / 90 GETs, full Go/race/vet/build and 59 offline checks passed; no creation or media fetch. See [019-authenticated-recording-preflight.md](019-authenticated-recording-preflight.md).
+
 - [x] 018 - Complete GET-only recording target verification: 22 actual-API checks / 33 anonymous GETs, full Go/race/vet/build and 59 offline regression checks passed. Separate private observation; no media/creation. See [018-get-only-recording-target-verification.md](018-get-only-recording-target-verification.md).
 
 - [x] 017 - Complete offline recording-reference plans: explicit title/URL/target, private output and no network/auth/creation. Full Go/race/vet/build and 59 compiled-CLI checks passed; zero observed requests. See [017-offline-recording-reference-plan.md](017-offline-recording-reference-plan.md).
