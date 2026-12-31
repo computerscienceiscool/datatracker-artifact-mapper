@@ -1,5 +1,7 @@
 # TODO index
 
+- [x] 021 - Complete exact-ID recording corrections: 26 native tests, 46 end-to-end assertions, full Go/race/vet/build and 59 offline checks passed. See [021-exact-id-recording-corrections.md](021-exact-id-recording-corrections.md).
+
 - [x] 020 - Complete confirmed recording-reference creation and GET-only recovery: 61 native assertions, full Go/race/vet/build and 59 offline checks passed. See [020-confirmed-recording-creation-and-recovery.md](020-confirmed-recording-creation-and-recovery.md).
 
 - [x] 019 - Complete authenticated GET-only recording preflight: 21 native-form checks / 90 GETs, full Go/race/vet/build and 59 offline checks passed; no creation or media fetch. See [019-authenticated-recording-preflight.md](019-authenticated-recording-preflight.md).

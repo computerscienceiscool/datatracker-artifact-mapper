@@ -10,6 +10,9 @@ import (
 )
 
 func runRecording(args []string, out, errOut io.Writer) int {
+	if len(args) > 0 && (args[0] == "correction-plan" || args[0] == "correct" || args[0] == "correction-reconcile") {
+		return runRecordingCorrection(args[0], args[1:], out, errOut)
+	}
 	if len(args) > 0 && (args[0] == "create" || args[0] == "reconcile") {
 		return runRecordingSubmit(args[0], args[1:], out, errOut)
 	}
@@ -22,6 +25,9 @@ func runRecording(args []string, out, errOut io.Writer) int {
 	help := "dtmap recording plan --input RECORDING-JSON --output-dir NEW-DIRECTORY (offline only; no login, media fetch or recording creation)"
 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
 		fmt.Fprintln(errOut, help)
+		fmt.Fprintln(errOut, "dtmap recording correction-plan --input PATH --output-dir NEW (authenticated GET only)")
+		fmt.Fprintln(errOut, "dtmap recording correct --plan PATH --confirm-correction")
+		fmt.Fprintln(errOut, "dtmap recording correction-reconcile --plan PATH (GET only)")
 		fmt.Fprintln(errOut, "dtmap recording create --preflight PATH --confirm-create [--cookie-jar PRIVATE]")
 		fmt.Fprintln(errOut, "dtmap recording reconcile --plan PATH [--cookie-jar PRIVATE] (GET only)")
 		fmt.Fprintln(errOut, "dtmap recording preflight --plan PATH --output-dir NEW-DIRECTORY [--cookie-jar PRIVATE] (authenticated GET only)")
@@ -29,7 +35,7 @@ func runRecording(args []string, out, errOut io.Writer) int {
 		return 0
 	}
 	if len(args) == 0 || args[0] != "plan" {
-		fmt.Fprintln(errOut, "recording supports plan, target-check, preflight, confirmed create and GET-only reconcile; use recording --help")
+		fmt.Fprintln(errOut, "recording supports plan, target-check, preflight, confirmed create, GET-only reconcile and exact-ID correction commands; use recording --help")
 		return 2
 	}
 	flags := flag.NewFlagSet("dtmap recording plan", flag.ContinueOnError)

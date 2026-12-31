@@ -1,5 +1,13 @@
 # User guide
 
+## Exact-ID recording corrections
+
+Plan with `recording correction-plan`, review the exact Document ID and old/new
+values, then use `recording correct --plan PATH --confirm-correction`. Recover
+uncertain responses using GET-only `recording correction-reconcile --plan PATH`.
+Original values stay in history; foreign/shared records are unsupported.
+See [the command contract](recording-corrections.md).
+
 ## Confirmed recording references
 
 Review a fresh preflight, then use `dtmap recording create --preflight PATH

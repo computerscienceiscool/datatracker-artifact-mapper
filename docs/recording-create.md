@@ -142,7 +142,8 @@ app or selects its database. See
 and [offline regression](evidence/recording-create-offline-regression.json).
 Assistant qualification is not JJ's review or reproduction.
 
-Exact-ID corrections, recording capture/hosting, media privacy/content review,
+Exact-ID [corrections](recording-corrections.md) are a separate implemented
+workflow. Recording capture/hosting, media privacy/content review,
 consent/retention policy, team publication decisions and a Workslides producer
 contract remain separate work. No deployment is performed by this feature.
 

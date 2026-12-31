@@ -1,0 +1,113 @@
+{
+  "scope": "Mapper local TODO 021; exact-ID native correction and GET-only uncertain-outcome recovery",
+  "native_base_revision": "dc80ea9dd0847da0eedc375bed22884a6439379f",
+  "native_source_sha256": {
+    "ietf/meeting/recording_views.py": "6a0876860d96f090d01f4346be46080acc8b9f9296ccdcb7ca2c9f54c7a1fe20",
+    "ietf/meeting/urls.py": "fb5dc1352bc9e34761f4fe89dcbf4cce4f2ee48b6dd6833a305452d7286af760",
+    "ietf/meeting/tests_recording_corrections.py": "073c13449a07b78dce4de9f3bacd16172fbffda4e06b6c1fd33e46dcce12aca3",
+    "ietf/templates/meeting/edit_recording.html": "dbb629711257b784ba2e97f3b3a23d280704b80fc381afec4813ec72b0b4bdd2",
+    "ietf/templates/meeting/add_session_recordings.html": "10e6b9f9ce637dcf1b1bf94a2d5fd068af843d7242385edd252bb2c67ac6b051"
+  },
+  "qualified_with_explicit_candidate_overlay": true,
+  "binary_sha256": "3d337441da265c4c4433ee2f41af2afa2b9acf351a97f0729302248207c5eca5",
+  "checks": [
+    {
+      "command": "go test -count=1 ./...",
+      "exit_code": 0,
+      "seconds": 19.397
+    },
+    {
+      "command": "go test -race -count=1 ./...",
+      "exit_code": 0,
+      "seconds": 37.536
+    },
+    {
+      "command": "go vet ./...",
+      "exit_code": 0,
+      "seconds": 2.425
+    },
+    {
+      "command": "go build -o /tmp/jj-dtmap-recording-correction-20261231/dtmap-final ./cmd/dtmap",
+      "exit_code": 0,
+      "seconds": 0.546
+    },
+    {
+      "command": "python3 scripts/check-recording-plan.py --binary /tmp/jj-dtmap-recording-correction-20261231/dtmap-final --output /tmp/jj-dtmap-recording-correction-20261231/offline-regression.json",
+      "exit_code": 0,
+      "seconds": 0.583
+    },
+    {
+      "command": "bash -n scripts/run-recording-correction-django.sh",
+      "exit_code": 0,
+      "seconds": 0.002
+    },
+    {
+      "command": "bash -n scripts/run-recording-correction-django.sh",
+      "exit_code": 0,
+      "seconds": 0.001,
+      "phase": "final pinned source archive, after identical-source verification"
+    }
+  ],
+  "native_tests": {
+    "test_count": 26,
+    "failure_count": 0,
+    "successful": true
+  },
+  "cli_assertions": 46,
+  "get_requests": 309,
+  "controlled_post_requests": 3,
+  "media_requests": 0,
+  "post_scope": "Two fictional corrections and one native 409 conflict; no repeated POST during reconciliation",
+  "model_checks_enabled": true,
+  "deployment_environment_checks_excluded": true,
+  "real_recording_changed": false,
+  "team_approval_verified": false,
+  "media_verified": false,
+  "jj_review_or_reproduction_claimed": false,
+  "earlier_attempts": [
+    {
+      "result": "Native runner blocked before functional tests by deployment filesystem/automatic dependency-patch probes"
+    },
+    {
+      "result": "Uninitialized private name fixtures caused setup errors",
+      "native_test_count": 25,
+      "failure_count": 42
+    },
+    {
+      "result": "Initialized first working candidate passed",
+      "native_test_count": 25,
+      "cli_assertions": 46
+    },
+    {
+      "result": "Final exact association-revision guard including null passed",
+      "native_test_count": 26,
+      "cli_assertions": 46
+    }
+  ],
+  "images": {
+    "datatracker-app:latest": "sha256:4cdb3f3bbb3a3ba0f280b8b8c07783a0a0d7017c864372cd864f522de6d7a07f",
+    "postgres:17-alpine": "sha256:526f86d93c6ea08fd3f1fe5605650cacc781b2c6013169a0ad8f42c7d3d84f32"
+  },
+  "installed_binary_matches": true,
+  "private_runtimes_and_build_cache_removed": true,
+  "private_containers_removed": true,
+  "shared_app_remains_stopped": true,
+  "native_commit": "3c2e694501f4e159ea3241ed37180eaedce45747",
+  "pinned_archive_source_equivalence_verified": true,
+  "reproduction_note": "Qualification used the five explicitly listed candidate source files over dc80ea9dd. Final runner pins their committed native revision without a working-tree overlay. Each qualified native source SHA-256 was verified against that commit; executable source is identical.",
+  "source_sha256": {
+    "cmd/dtmap/main.go": "95cb4b9d9bfa1e754d72e4b27751c2ca27bc17ab4ffabee4ca9cf987ac3c1f8a",
+    "cmd/dtmap/recording.go": "7a6c429639671a3a1d852b830d03aad7a50d22868f5c3a68161712506edf6698",
+    "cmd/dtmap/recording_correction.go": "9d819bdf4e88eea2ab0e83aa19f2ff90155c38bb5a4a1bcee3281b7ce69c1123",
+    "cmd/dtmap/recording_correction_test.go": "f521091a41eda0a3b642e0b44f7aa459b04a47ec374b48cea39b59bb92c9907c",
+    "internal/recording/correction.go": "cf70cf194a72b0c66c0eb56396abc2c5019e12f870c4a1ea4bd8dc960c916787",
+    "internal/recording/correction_test.go": "3a319edfd991b5405796636f88df5af854b4461acd7fdb75ad0b3b7f9445bf6f",
+    "internal/upload/recording_correction.go": "2e0fe2a1f979a7f5e34f53e9094a949cf07c1a245c3b5294bb0a95d909f0fbe0",
+    "internal/upload/recording_correction_test.go": "75546c571c23e2bf1da7029eb1f014f8d6d5f5b3163e32682d8c1ba12658178d",
+    "internal/upload/recording_correction_lock_linux.go": "73646b080126fbaa33cf6f3f1e525dc3d6986e99baa57a18de95e9ad374130f6",
+    "internal/upload/recording_correction_lock_other.go": "79354b5aa0eefaed7d6ab54957d9a5abc01577149a19ec88cdc1837ddd50197d",
+    "scripts/fixtures/recording-correction-settings.py": "fea012f348f8b17898b5b20a1a5fbef8f8728f5ae6e7f5a52a6796b007c7d500",
+    "scripts/probe-recording-correction-django.py": "fd059a8e906cdc364ce60a8ee13c2ff3951d1a37781ddaa94c9c674ca82b98f4",
+    "scripts/run-recording-correction-django.sh": "43f23261e7310661e423226ac5b63df0977d11d8a81de916316abab86408dbb9"
+  }
+}

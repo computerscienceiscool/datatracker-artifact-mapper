@@ -56,6 +56,15 @@ One attempt is saved before POST. Reconciliation makes GETs only; it never
 retries an uncertain creation. This stores a link, without uploading media.
 [Commands, receipts and proof](docs/recording-create.md).
 
+## Exact-ID recording corrections
+
+Use `dtmap recording correction-plan --input CORRECTION-JSON --output-dir NEW`
+to review one explicit Document ID, before/after values and the actual account.
+`recording correct --plan PATH --confirm-correction` makes one guarded change;
+`recording correction-reconcile --plan PATH` recovers using GETs only.
+Foreign/shared records are refused; original IDs/revisions/history are retained.
+[Commands, scope and proof](docs/recording-corrections.md).
+
 ## Offline MCP inventory
 
 ```sh

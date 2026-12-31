@@ -74,7 +74,7 @@ A later write must freshly recheck authorization, intent and target state.
 Confirmed creation, durable attempt receipts and GET-only recovery are provided
 by the separate [create/reconcile commands](recording-create.md), which repeat
 the fresh checks. Earlier preflights without `proposed_form` must be regenerated
-and reviewed. Exact-ID corrections remain separate. Never blindly retry an
+and reviewed. Exact-ID [corrections](recording-corrections.md) are a separate workflow. Never blindly retry an
 uncertain create: the native form permits duplicate references.
 
 ## Qualification

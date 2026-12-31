@@ -62,7 +62,7 @@ func run(args []string, out, errOut io.Writer) int {
 	if len(args) > 0 && args[0] == "plan" {
 		args = args[1:]
 	} else if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
-		fmt.Fprintln(errOut, "unsupported command; use recording plan, recording target-check, recording preflight, recording create, recording reconcile, inventory, minutes plan, minutes upload-plan, minutes preflight, minutes upload, minutes reconcile, editor plan, plan, upload, abstract-plan, abstract-update, approval-plan, approve, revision-plan, revise, login, auth-status, attribution-plan, attribution-update, date-check, links-plan, links-update, target-check, or version")
+		fmt.Fprintln(errOut, "unsupported command; use recording plan, recording target-check, recording preflight, recording create, recording reconcile, recording correction-plan, recording correct, recording correction-reconcile, inventory, minutes plan, minutes upload-plan, minutes preflight, minutes upload, minutes reconcile, editor plan, plan, upload, abstract-plan, abstract-update, approval-plan, approve, revision-plan, revise, login, auth-status, attribution-plan, attribution-update, date-check, links-plan, links-update, target-check, or version")
 		return 2
 	}
 	fs := flag.NewFlagSet("dtmap plan", flag.ContinueOnError)

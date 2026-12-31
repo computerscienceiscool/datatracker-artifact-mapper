@@ -99,8 +99,8 @@ read-only CLI, and checks document/association/history counts are unchanged.
 
 Account-based [preflight](recording-preflight.md), explicit confirmed creation,
 durable receipts and GET-only recovery are separate
-[create/reconcile commands](recording-create.md). Exact-ID correction remains
-future work.
+[create/reconcile commands](recording-create.md). Exact-ID correction is a separate
+[reviewed workflow](recording-corrections.md).
 No recording capture, hosting or publication provider is selected here.
 
 Qualified: **22 actual Datatracker checks, 33 anonymous GETs, zero POST/media
