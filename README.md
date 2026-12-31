@@ -46,6 +46,19 @@ plan and perform a separately confirmed import with private association
 receipts, then receive an explicitly selected immutable snapshot.
 See the [maintained handoff](docs/collab-editor-requirements.md).
 
+## Read-only Minutes upload plans
+
+```sh
+./bin/dtmap minutes upload-plan --minutes-plan /work/prepared/minutes-plan.json \
+  --publish-minutes-format markdown --output-dir /work/new-upload-plan
+```
+
+Or supply `--snapshot-receipt /work/received/snapshot-receipt.json` instead of
+`--minutes-plan`. This revalidates exact Markdown/provenance and observes the
+mapped session, current Minutes revision/file hash and shared links with
+anonymous GET requests. No account, permission, approval or upload is inferred.
+[Commands, private output and actual-application proof](docs/minutes-upload-plan.md).
+
 ## Offline Grid Editor import plans
 
 ```sh

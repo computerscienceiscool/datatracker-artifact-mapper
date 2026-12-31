@@ -10,12 +10,16 @@ import (
 )
 
 func runMinutes(args []string, out, errOut io.Writer) int {
+	if len(args) > 0 && args[0] == "upload-plan" {
+		return runMinutesUploadPlan(args[1:], out, errOut)
+	}
 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
 		fmt.Fprintln(errOut, "dtmap minutes plan --mcp-root ROOT --catalog JSONL --mapping JSONL --source-name NAME --output-dir NEW-DIRECTORY [--minutes-format pdf|markdown|html|text ...] [--publish-minutes-format FORMAT] (local preparation only; no upload)")
+		fmt.Fprintln(errOut, "dtmap minutes upload-plan (--minutes-plan PATH | --snapshot-receipt PATH) --publish-minutes-format markdown --output-dir NEW-DIRECTORY (GET only; no upload)")
 		return 0
 	}
 	if len(args) == 0 || args[0] != "plan" {
-		fmt.Fprintln(errOut, "minutes supports plan only; Minutes upload is not implemented")
+		fmt.Fprintln(errOut, "minutes supports plan and upload-plan; Minutes upload is not implemented")
 		return 2
 	}
 	flags := flag.NewFlagSet("dtmap minutes plan", flag.ContinueOnError)

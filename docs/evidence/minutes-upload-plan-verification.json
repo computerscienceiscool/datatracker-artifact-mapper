@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "recorded_at_utc": "2026-12-31T07:41:30.771089+00:00",
+  "mapper_parent_revision": "8221e06b959b6e865ad6220e3d7e06cb490067e4",
+  "datatracker_revision": "c621538b3203774adab8a202930e237c247ad43c",
+  "go_version": "go1.26.9 linux/amd64",
+  "binary_sha256": "8d5a422af01c81a51c104f085ae405087a65698f0d879003c4a8f0e95bf5595b",
+  "installed_binary_matches": true,
+  "source_sha256": {
+    "cmd/dtmap/main.go": "8d4f282119ad35391b961da764b3c67cec460fdb5439ba998594b7a87e8cce4c",
+    "cmd/dtmap/minutes.go": "05b93db57f42c101c22b1a094fbc82a3c30bbf8d259f2ecab7b4705162a0c324",
+    "cmd/dtmap/minutes_upload.go": "a2dd22d276a81f611f905339eb2551491184443c4321d18483dd7d98aa54e1ff",
+    "cmd/dtmap/minutes_upload_test.go": "e52eb102dfdda75c31bdf438a2c8d1d4f81e5c584f56bc86fcaf8a4a6332b0b0",
+    "internal/editor/received.go": "d14418125ea3ca82582a70e4f5dc07b19de8da83ebbf8113f8cbd5a657f59872",
+    "internal/editor/received_test.go": "8628e7092b7638ba24655e14a783f42604c9d6456aca639683740d62a209c749",
+    "internal/upload/minutes.go": "da3e4bae1d9035a1d6b63fc5d0ea58d5bc030623dab2c7470be3c69ddfdf9085",
+    "internal/upload/minutes_test.go": "c37a8e7e1355fe15e9043bb420b7c075300425c88ef65268d0210e1a748ee8c8",
+    "scripts/check-minutes-upload-plan.py": "53178f9c24c4246f32bb19398b1f4a3d85931065870e09b86e237b33ce004f8d",
+    "scripts/probe-minutes-upload-plan.py": "8f7d2a3824cc8189f4c5775779a1f87b908f7db11245ec1001687874df7956fa"
+  },
+  "checks": [
+    {
+      "command": "go test -count=1 ./...",
+      "result": "passed"
+    },
+    {
+      "command": "go test -race -count=1 ./...",
+      "result": "passed"
+    },
+    {
+      "command": "go vet ./...",
+      "result": "passed"
+    },
+    {
+      "command": "go build -o /tmp/dtmap-minutes-upload-plan/dtmap ./cmd/dtmap",
+      "result": "passed"
+    },
+    {
+      "command": "python3 scripts/check-minutes-upload-plan.py --binary <built-binary>",
+      "result": "passed",
+      "checks": 42,
+      "scope": "real CLI with fictional local API/converter fixtures"
+    },
+    {
+      "command": "python3 /proof/run_probe.py (scripts/probe-minutes-upload-plan.py)",
+      "result": "passed",
+      "checks": 9,
+      "GETs": 26,
+      "planner_POSTs": 0,
+      "scope": "exact final binary against actual isolated Datatracker WSGI/DB/storage"
+    },
+    {
+      "command": "python3 scripts/check-editor-plan.py --binary <built-binary>",
+      "result": "passed",
+      "checks": 57
+    },
+    {
+      "command": "python3 scripts/check-minutes-plan.py --binary <built-binary>",
+      "result": "passed",
+      "checks": 35
+    },
+    {
+      "command": "Python AST and local documentation links",
+      "result": "passed"
+    }
+  ],
+  "application_image": "sha256:4cdb3f3bbb3a3ba0f280b8b8c07783a0a0d7017c864372cd864f522de6d7a07f",
+  "scope": {
+    "formats": [
+      "markdown"
+    ],
+    "inputs": [
+      "prepared-derivative",
+      "received-snapshot"
+    ],
+    "server_methods": [
+      "GET"
+    ],
+    "uses_saved_login": false,
+    "confirmed_upload_implemented": false,
+    "approval_or_actor_verified": false,
+    "shared_scope_execution": false
+  },
+  "limits": [
+    "Point-in-time non-atomic observation; revalidation before future writes required",
+    "No authenticated form or actor check",
+    "No submission or uncertain-POST reconciliation implemented",
+    "Prepared converter evidence was fictional in both new proofs; no converter qualification claimed",
+    "Real shared Datatracker and real meetings untouched"
+  ],
+  "cleanup": {
+    "test_containers_absent": true,
+    "private_workspace_removed": true,
+    "proof_fixture_cleanup": true
+  }
+}

@@ -109,8 +109,9 @@ implemented commands or a new team policy.
    Keep team approval, MCP numbering, migration, deployment and role assignment
    outside the uploader.
 
-**Next slice:** implement the read-only upload-plan contract and its fictional
-tests. Authenticated submission remains a later, separately confirmed operation.
+**Planning slice delivered:** [GET-only upload plans](minutes-upload-plan.md)
+now cover prepared Markdown and received immutable snapshots. Authenticated
+submission remains a later, separately confirmed operation.
 
 ## Proof files and reproduction
 

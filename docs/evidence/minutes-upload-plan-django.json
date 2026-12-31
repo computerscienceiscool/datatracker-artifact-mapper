@@ -1,0 +1,19 @@
+{
+  "successful": true,
+  "checks_passed": 9,
+  "checks": [
+    "real_API_absent_minutes_detected",
+    "real_API_minutes_filter_and_identity",
+    "real_revision_and_download_bytes_bound",
+    "real_target_relationships_verified",
+    "real_shared_associations_observed",
+    "real_shared_scope_blocked",
+    "planner_did_not_revise_minutes",
+    "planner_HTTP_only_GET_no_cookie",
+    "no_authority_or_team_approval_claim"
+  ],
+  "datatracker_revision": "c621538b3203774adab8a202930e237c247ad43c",
+  "HTTP_GETs": 26,
+  "HTTP_POSTs_from_planner": 0,
+  "scope": "real CLI against disposable Django WSGI, PostgreSQL and storage; prepared converter evidence fictional"
+}
