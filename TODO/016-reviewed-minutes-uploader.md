@@ -1,13 +1,13 @@
 # TODO 016 - Implement a separately reviewed Minutes uploader
 
-**Status:** Open — known remaining milestone, not implemented or tested.
+**Status:** Open — workflow inspection verified; uploader not implemented.
 
 The completed local TODO 015 prepares/imports editor drafts and receives an
 explicit immutable snapshot. It does not upload Minutes to Datatracker.
 This task keeps that existing gap visible rather than implying a complete
 publication pipeline when the editor adapter is checked off.
 
-- [ ] Inspect the installed Datatracker's actual Minutes upload/revision workflow
+- [x] Inspect the installed Datatracker's actual Minutes upload/revision workflow
   and permissions before choosing an adapter. Record evidence, not assumed routes.
 - [ ] Define a reviewable plan for one existing group/meeting/session and an
   explicitly selected prepared derivative or received-snapshot artifact.
@@ -22,8 +22,15 @@ publication pipeline when the editor adapter is checked off.
   outside this software adapter. It must not silently approve the content.
 
 These are implementation goals, not newly delivered commands or permission to
-publish actual MCP material. Begin with inspection of the existing local code
-and a disposable workflow test. No actual server mutation has occurred here.
+publish actual MCP material. Five disposable workflow tests passed against
+Datatracker `c621538`; only fictional records changed. No shared server or real
+meeting was modified. See [findings and proof](../docs/minutes-upload-workflow.md).
+
+**Next implementation slice:** read-only upload planning. Bind one explicitly
+selected artifact to verified target/current revision and linked sessions. The
+first executor should refuse shared/replacement scope and transformed formats
+until separately qualified. Never automatically retry an uncertain Minutes POST:
+the tested server created another revision for an identical retry.
 
 [Derivative selection contract](../docs/minutes-derivatives.md) ·
 [Received snapshot contract](../docs/editor-snapshot-receive.md).

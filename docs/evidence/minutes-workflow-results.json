@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "datatracker_revision": "c621538b3203774adab8a202930e237c247ad43c",
+  "django": "4.2.30",
+  "network": "none; private Unix-socket PostgreSQL",
+  "tests_run": 5,
+  "successful": true,
+  "observations": {
+    "revisions": {
+      "csrf_missing": 403,
+      "initial_revision": "00",
+      "next_revision": "01",
+      "document_identity_preserved": true,
+      "old_bytes_preserved": true,
+      "actor_is_authenticated_person": true,
+      "identical_retry_with_same_idempotency_key_creates_revision": "02",
+      "wrong_meeting_segment_with_correct_session_accepted": true,
+      "single_session_link": true,
+      "state": "active",
+      "upload_path_template": "/meeting/{meeting}/session/{session_id}/minutes"
+    },
+    "permissions": {
+      "unprivileged_get": 403,
+      "unprivileged_post": 403,
+      "anonymous_get": 403,
+      "canceled_chair_get": 403,
+      "past_cutoff_chair_get": 403,
+      "unauthorized_created_no_minutes": true
+    },
+    "sharing": {
+      "apply_to_sessions_shares_one_document": true,
+      "revision_updates_both_links": "01",
+      "replace_creates_different_document": "00",
+      "replace_preserves_other_session_shared_document": "01"
+    },
+    "interim_replace": {
+      "own_name_reused": true,
+      "own_revision": "01",
+      "other_session_relinked_to_copy": true,
+      "other_session_old_bytes_preserved": true
+    },
+    "text_formats": {
+      "lf": {
+        "input_sha256": "a1c8a5fbe7e9e80ae2b54a20fb729c067776383d673983665041e062f3b148c0",
+        "stored_sha256": "a1c8a5fbe7e9e80ae2b54a20fb729c067776383d673983665041e062f3b148c0",
+        "input_bytes": 32,
+        "stored_bytes": 32,
+        "changed": false
+      },
+      "crlf": {
+        "input_sha256": "7a22324d793b8fee625976aefe7fdca1216066eb85b96f7431009b16f7a5c9a9",
+        "stored_sha256": "7a22324d793b8fee625976aefe7fdca1216066eb85b96f7431009b16f7a5c9a9",
+        "input_bytes": 34,
+        "stored_bytes": 34,
+        "changed": false
+      },
+      "bom": {
+        "input_sha256": "0397a3656766c9e37644bafc12777620be529cd2fe8a44a7d83995055de44047",
+        "stored_sha256": "a1c8a5fbe7e9e80ae2b54a20fb729c067776383d673983665041e062f3b148c0",
+        "input_bytes": 35,
+        "stored_bytes": 32,
+        "changed": true
+      },
+      "html": {
+        "input_sha256": "dd6630e0b81d32e8315b6d74bc6d1b2ddeff0774e5cb455b1772f29012ac8e99",
+        "stored_sha256": "00286e7133ea9b7f90e14f04c007a8f98ac29f034b465269288dab09fca3d39c",
+        "input_bytes": 69,
+        "stored_bytes": 25,
+        "changed": true
+      }
+    }
+  }
+}

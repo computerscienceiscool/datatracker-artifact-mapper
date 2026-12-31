@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "recorded_at_utc": "2026-12-31T07:23:19.775155+00:00",
+  "mapper_parent_revision": "890b7389b57ebade9dcd0e9b237742b82988914c",
+  "datatracker_revision": "c621538b3203774adab8a202930e237c247ad43c",
+  "application_image": "sha256:4cdb3f3bbb3a3ba0f280b8b8c07783a0a0d7017c864372cd864f522de6d7a07f",
+  "postgres_image": "sha256:526f86d93c6ea08fd3f1fe5605650cacc781b2c6013169a0ad8f42c7d3d84f32",
+  "python": "3.12.16",
+  "django": "4.2.30",
+  "test_command": "python3 /proof/run_probe.py",
+  "functional_tests": {
+    "tests_run": 5,
+    "exit_code": 0,
+    "duration_seconds": 10.238,
+    "assertions": "real Django views, CSRF enforcement, private PostgreSQL and actual material storage; no upload-view mocks"
+  },
+  "isolation": {
+    "container_network": "none",
+    "database_transport": "private Unix socket",
+    "published_ports": false,
+    "database_data": "tmpfs",
+    "shared_source": "unchanged",
+    "shared_database": "not accessed",
+    "fictional_content_only": true
+  },
+  "setup_corrections": [
+    "Cached image user-site packages added to private PYTHONPATH",
+    "Disabled recursive coverage hook in archived fixture settings",
+    "Kept standard PostgreSQL initialization socket alongside private socket",
+    "Installed citext/hstore/pg_trgm in private template1",
+    "Redirected AGENDA_PATH into private workspace",
+    "Renamed probe helper that collided with base-test minutes attribute"
+  ],
+  "corrected_assumption": "scope=replace is not guaranteed to create a different document: interim session-name reclaim reuses its own document and copies other sessions",
+  "source_sha256": {
+    "ietf/meeting/urls.py": "13e258ea3cda714277613ca1a86bb463dee89fe04295e2005f37e1eddbc93386",
+    "ietf/meeting/views.py": "abb16a1c81f67bb0a48c3e6bca550c3aeab4b9e7625038d5fa7e76bc87a222a4",
+    "ietf/meeting/forms.py": "32fb82994fa4ef7d1d8d517ad5257bec025e50cbe3bcde9bd28b23612a5156a2",
+    "ietf/meeting/utils.py": "dc78025442f75491e9f7561829489dbba1325170195e1bc23ed573be4fe41127",
+    "ietf/utils/validators.py": "0c69ab630145cc0423ca83e1059a17b6439d5a8f04141f043b2427ccf5c1a3eb",
+    "ietf/meeting/test_collaborative_notes_navigation.py": "c10f2dbfb6690d918f0bfb08dc60f0a869f48611dc3e7eab330e1465ed8ab529",
+    "ietf/meeting/tests_views.py": "4bb0d3c787669dce141d666bfcb6b0c022e2124f5c6501bec27e62a71ec5543d"
+  },
+  "proof_file_sha256": {
+    "scripts/probe-minutes-workflow.py": "63e97e1e8b7927015dcb2c65f5cc9eb0731c614b35e87a4ffada38024fa9f73b",
+    "scripts/fixtures/minutes-workflow-settings.py": "246f6d638c5b13cac7df68f5467e1d9a7f27ef14f561ca7b3846f10afc21652e",
+    "docs/evidence/minutes-workflow-results.json": "5664530cb0c33456a7808ab197eb42689e1ecfa06cec969f3db4196911bc3b05"
+  },
+  "limits": [
+    "Not a mapper CLI upload implementation",
+    "No real meeting or shared service changed",
+    "No PDF upload qualification",
+    "No exhaustive role/encoding matrix",
+    "Old revisions verified through retrieve_bytes, not a separate browser download",
+    "No live race or uncertain-network recovery implementation tested"
+  ],
+  "cleanup": {
+    "pending": false,
+    "application_container_absent": true,
+    "postgres_container_removed": true,
+    "private_directory_removed": true,
+    "shared_source_hashes_unchanged": true
+  },
+  "artifact_checks": {
+    "python_ast": "passed",
+    "local_document_links": "passed",
+    "proof_sha256": "passed",
+    "source_sha256": "passed"
+  }
+}

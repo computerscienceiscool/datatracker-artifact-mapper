@@ -36,7 +36,9 @@ flags to prepare private, hash-bound derivatives with local converters.
 upload. Missing/failed converters remain visible blockers. See
 [the mapping contract](docs/minutes-plan.md) and
 [conversion dependencies, review limits, and proof](docs/minutes-derivatives.md).
-Minutes upload remains unimplemented.
+Minutes upload remains unimplemented. Its [verified form behavior and adapter
+requirements](docs/minutes-upload-workflow.md) are now documented with disposable
+functional proof.
 
 For optional human editing, Grid Editor already has a generic document
 import/snapshot/export interface. The mapper can now prepare its offline import
