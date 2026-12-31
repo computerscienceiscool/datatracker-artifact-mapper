@@ -37,9 +37,20 @@ in does not grant upload/management permissions. See [authentication](authentica
 Give `dtmap` an explicit MCP root. It reads the archive but never changes it.
 Put catalogs, mappings, conversions, plans, and reports in another directory.
 
+## Implemented offline MCP inventory
+
+```sh
+./bin/dtmap inventory --mcp-root /archive/MCP --output-dir /work/new-mcp-catalog
+```
+
+The new private output directory receives `catalog.jsonl` and
+`inventory-report.md`. Missing/ambiguous source metadata is flagged for review;
+participant text is evidence, not verified people or attendance. No source file
+is modified, and no server is contacted. Read the [limits and exit contract](mcp-inventory.md).
+
 ## Planned MCP minutes workflow — not implemented yet
 
-1. Build an inventory catalog from the MCP archive.
+1. Use the implemented inventory above and review its evidence flags.
 2. Review source evidence such as title, session date/time, and participants.
 3. Supply a target mapping from each canonical `source_name` to an existing
    CSWG group, meeting, and session.

@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-30",
+  "go_version": "go1.26.9 linux/amd64",
+  "toolchain_environment": "Matching Go 1.26.9 GOROOT and PATH; GOTOOLCHAIN=local",
+  "parent_revision": "b62185b17e0250fc98dafb9b18e33592c1b8a1bc",
+  "source_sha256": {
+    "cmd/dtmap/main.go": "49391d7625a51a1cfa9f76cb01a8a19f06b331672625ddc25dc885872753c948",
+    "cmd/dtmap/inventory.go": "492595f8ca24af069aee47b9db78faf6c2f86f65dd8fe463d66c147b4b436363",
+    "cmd/dtmap/inventory_test.go": "8de4aeb8df77c56cd313a2fe66e05a266b61985edca2a55caca4fb4354364b1f",
+    "internal/catalog/boundaries_test.go": "279ca6e21da0516cc99940e958883cef8f3ff7ebf9bb67b0e45f8d4d6fc7cd23",
+    "internal/catalog/catalog.go": "44ed722b9234ea4c90a59418e4b83aee3b5339069971726c9f43f928110c4be7",
+    "internal/catalog/catalog_test.go": "2a44bc07814fad55bce63f16b478302b1734ba08fb13712b35e54930bccd175b",
+    "internal/catalog/docx.go": "f452dc601ed896b4888539c19bc58dca01628cbe5bb12476bdfa03a8ff7bf897",
+    "internal/catalog/output.go": "ef0cad52b577c7d7d008c0301a081b9e9f0ebaa86c14fa6a77e1e34251f0c361",
+    "internal/catalog/xml_paths_test.go": "b295fde0215d2be5554c43a2044a3f19756b6d26d7c5fc4c40d02ba23b2d4ab0",
+    "go.mod": "bd0efa376812f68b0c4ab99c503e853adb2c92a93002aeb93fa38ae1ebb31ed3",
+    "go.sum": "3fac21009fd58685e9d6101e919e083d5e42031dcb3700d4af915765bb454fe2"
+  },
+  "checks": {
+    "go_test_all": 0,
+    "go_test_race_all": 0,
+    "go_vet_all": 0,
+    "binary_build": 0,
+    "real_cli_checks": 27
+  },
+  "execution": "Assistant-run fictional/disposable fixtures only; no actual MCP archive or Datatracker instance",
+  "initial_attempt": "Inherited Go 1.24 GOROOT caused compiler-version mismatch; unchanged baseline passed after selecting matching Go 1.26.9 environment"
+}

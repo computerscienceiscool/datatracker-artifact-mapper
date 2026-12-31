@@ -32,9 +32,9 @@ The reviewed `dtmap upload` adapter now submits pending slide proposals through
 the authenticated local form. It checks target identity and CSRF, verifies the
 new pending proposal and file bytes, and records a private receipt. It does not
 approve/publish a deck, update abstracts, or create an active revision.
-MCP inventory and
-Minutes conversion remain separate work; this milestone does not implement
-those commands.
+MCP inventory is implemented as the separate offline `dtmap inventory`
+command; [its contract and limits](mcp-inventory.md) distinguish evidence from
+reviewed target mappings. Minutes conversion/planning remains separate work.
 
 ## Mapper data
 

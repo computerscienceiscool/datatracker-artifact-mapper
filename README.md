@@ -5,6 +5,19 @@ team's presentation format. **This separate project maps those outputs to
 Datatracker, including slides.** It also owns the planned MCP minutes mapping
 workflow. It does not generate slides or modify Workslides.
 
+## Offline MCP inventory
+
+```sh
+./bin/dtmap inventory --mcp-root /archive/MCP --output-dir /work/new-mcp-catalog
+```
+
+Read regular DOCX files only under the explicit root and write a deterministic
+`catalog.jsonl` plus `inventory-report.md` in a new private directory outside
+it. Original files are unchanged. The catalog records source hashes and literal
+name/title/date/participant evidence, flags missing or ambiguous metadata, and
+skips child symlinks. No target lookup, conversion, login, or upload occurs.
+See [the command contract and extraction limits](docs/mcp-inventory.md).
+
 ## Offline submission plans
 
 Requires Go 1.26 or newer; tested with the already-installed Go 1.26.9.
@@ -352,9 +365,8 @@ coordinate edits. See [the revision contract](docs/revision-adapter.md) and
 
 ## Not implemented yet
 
-MCP DOCX
-inventory, conversion, and proposed `dtmap minutes plan/upload` commands remain
-later milestones. No command creates meetings, groups, sessions, or people.
+MCP conversion and the proposed `dtmap minutes plan/upload` commands remain
+later milestones. Read-only DOCX inventory is implemented separately above. No command creates meetings, groups, sessions, or people.
 The default plan command remains offline. Vesta and other non-loopback origins
 are refused by the uploader.
 
