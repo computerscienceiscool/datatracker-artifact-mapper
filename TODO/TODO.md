@@ -1,6 +1,6 @@
 # TODO index
 
-- [ ] 016 - Implement a separate reviewed Minutes uploader using verified local behavior, explicit format selection and preserved revision history. Workflow inspection and GET-only Markdown upload planning delivered for prepared/snapshot inputs; 42 CLI and nine actual-application checks passed. Authenticated preflight is now actual-application qualified (34 checks, 154 GETs, no mapper POST); confirmed submission remains unimplemented. See [016-reviewed-minutes-uploader.md](016-reviewed-minutes-uploader.md).
+- [x] 016 - Complete initial Linux/unshared-Markdown Minutes upload adapter: explicit plan/preflight/confirmation, creation/revision, actual uploader evidence, durable one-attempt guard and GET-only recovery. Actual Datatracker proof passed 52 checks with three fictional POSTs; other upload formats/shared execution remain outside scope. See [016-reviewed-minutes-uploader.md](016-reviewed-minutes-uploader.md).
 
 - [x] 015 - Complete for Markdown/local-editor round trip: offline plan, confirmed retry-safe import/private associations and selected immutable snapshot intake. Full Go/race/vet/build and 51 real-editor round-trip checks passed. See [015-editor-import-and-reviewed-snapshot.md](015-editor-import-and-reviewed-snapshot.md).
 

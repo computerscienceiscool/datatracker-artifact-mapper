@@ -8,8 +8,8 @@ separate application/PostgreSQL containers. Both containers had networking
 disabled; their only database connection was a private filesystem socket.
 The shared Datatracker checkout, database and services were unchanged.
 
-This completes workflow inspection only. There is no mapper Minutes upload
-command yet. Preparing a derivative, freezing an editor snapshot or receiving
+This document records the original workflow-inspection checkpoint. The later
+[confirmed adapter](minutes-upload.md) now implements its initial Markdown scope. Preparing a derivative, freezing an editor snapshot or receiving
 that snapshot does not publish Minutes or establish team approval.
 
 ## Actual form and effect
@@ -111,7 +111,7 @@ implemented commands or a new team policy.
 
 **Planning slice delivered:** [GET-only upload plans](minutes-upload-plan.md)
 now cover prepared Markdown and received immutable snapshots. Authenticated
-submission remains a later, separately confirmed operation.
+submission is now the [separately confirmed adapter](minutes-upload.md).
 
 ## Proof files and reproduction
 

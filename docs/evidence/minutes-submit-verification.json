@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "recorded_at_utc": "2026-12-31T19:34:31.856153+00:00",
+  "mapper_parent_revision": "62ac98efba0c03ef9a03cc9c410f5349aa0894b8",
+  "datatracker_revision": "c621538b3203774adab8a202930e237c247ad43c",
+  "go_version": "go1.26.9 linux/amd64",
+  "candidate_binary_sha256": "f4d4759f0b2eca166221f02d212eee9d1fe490d59a27dd728313bb468bb0e730",
+  "source_sha256": {
+    "cmd/dtmap/main.go": "43c18c8e34c306907cc0cff79d24323fa24bd8114744134051b6a29db24e6964",
+    "cmd/dtmap/minutes.go": "b06f6e40dc4090d8cd0f75bfd79cf1572b52e0385aab952e6877d844ff6141d5",
+    "internal/minutes/conversion.go": "37f1094a9ca3f945084d862202a4960dee73c081a2df028de76d52d00eba3593",
+    "internal/minutes/conversion_test.go": "1400d09e4fd7b9cb77e877f98add8c66e069037efd9ea233821bf3fd25b2aa12",
+    "internal/minutes/plan.go": "0b4dba01eb3df02d1b01f840b4f0e10772d5d41631ec692e85c7009071be8bd8",
+    "internal/minutes/plan_test.go": "a92c037ba67dda86487ca57c79917e2b0b7c8d4118c22485f25a609628db27e4",
+    "internal/minutes/prepared.go": "a136d06535698b47dcd6a0a19c10b7e78b4d5b1ce4ccfbc10da3591c8bc0617d",
+    "internal/upload/minutes_preflight.go": "f15973314624d7c196357e8ab43bdb6cc0aed2c16792633771f235855c85b8ca",
+    "internal/upload/minutes_preflight_test.go": "b6fa6bfee55104179972b4274de78f121edcbf9400acc8cb9e3cd651109d187e",
+    "internal/upload/minutes_test.go": "72672318c1dcef48eefc185000c5b064f328ab767bdde3ff13e1e067bfbd65dc",
+    "scripts/check-editor-plan.py": "f8e5ebb766f0b68c45c5e4d3a06b73fde0aa9d565fed3603ace50e013ef49aa2",
+    "scripts/check-minutes-derivatives.py": "da9c8d490cfc7040391c4b1360d722f9b3dff188d5a5f670f79c4281244aa384",
+    "scripts/check-minutes-plan.py": "c11a96c70e2bd86352d9664bea418215acc354d2556c66ff2b5f755cbbadd3ac",
+    "scripts/check-minutes-upload-plan.py": "11b5392ac4f6738c1d1e95f178a00092bef283f4c03a57f3b9da9395de276706",
+    "scripts/probe-minutes-preflight.py": "dd39379dfe98a1649da80eb2681dc8aeb84ee287f6a5c731f47bd3db832a6ccc",
+    "cmd/dtmap/minutes_submit.go": "e6fb0b510cedc0529baadd6eb4c0db732073bddae353a55a3e52dbf62834df5e",
+    "cmd/dtmap/minutes_submit_test.go": "300fa1d6ed28a71a104e4cb5f8d46badcba8b23eb7db74193c18715b1076a019",
+    "internal/upload/minutes_lock_linux.go": "bc9a76605fd98c40470fc8054cfc830c51a33c26b34b2ec53bdfff351547204e",
+    "internal/upload/minutes_lock_other.go": "ed56681cb848e1b23062b218eb173e26ea199191e5c575a2343085f720824847",
+    "internal/upload/minutes_submit.go": "11302888fe7a9b433e35f6665f3bfd0962e1e503ef441f9af8bb16c315dac247",
+    "internal/upload/minutes_submit_test.go": "a1fed1942432869513ff900b04b3183912bd2608f23d0a284e9565b02d3365c9",
+    "scripts/probe-minutes-submit.py": "38f4262e0c993039b75cead1bbf31f3bf84645806547df4aa6aa252d60e2a15f"
+  },
+  "datatracker_source_sha256": {
+    "ietf/meeting/views.py": "abb16a1c81f67bb0a48c3e6bca550c3aeab4b9e7625038d5fa7e76bc87a222a4",
+    "ietf/meeting/utils.py": "dc78025442f75491e9f7561829489dbba1325170195e1bc23ed573be4fe41127",
+    "ietf/meeting/forms.py": "32fb82994fa4ef7d1d8d517ad5257bec025e50cbe3bcde9bd28b23612a5156a2",
+    "ietf/doc/resources.py": "491f8e4ff1f773dd6315c5d3e63cf80999604358d8f01d4b6acd4117d7eb8926"
+  },
+  "checks": {
+    "go test -count=1 ./...": "passed",
+    "go test -race -count=1 ./...": "passed",
+    "go vet ./...": "passed",
+    "go build ./cmd/dtmap": "passed",
+    "Python AST and local documentation links": "passed"
+  },
+  "actual_application": {
+    "checks": 52,
+    "mapper_GETs": 380,
+    "mapper_POSTs": 3,
+    "result": "passed",
+    "runs": "first candidate and final candidate passed separately",
+    "evidence": "minutes-submit-django.json"
+  },
+  "response_loss": {
+    "actual_application": "WSGI wrapper returns 503 after actual backend commit; recovered using anonymous GET, no repeat POST",
+    "unit_fixture": "TCP response dropped after fixture accepted the request"
+  },
+  "regressions": {
+    "upload_plan_CLI": 42,
+    "preparation_CLI": 35,
+    "editor_plan_CLI": 57,
+    "inventory_CLI": 27
+  },
+  "scope": {
+    "host": "Linux",
+    "artifact": "standalone non-BOM UTF-8 Markdown",
+    "actions": [
+      "create",
+      "unshared revision",
+      "GET-only reconcile"
+    ],
+    "shared_or_replacement_execution": false,
+    "real_archive_imported": false
+  },
+  "limitations": [
+    "Per-plan-directory attempt guard, not global/server idempotency",
+    "Source/preflight/plan chain must remain available unchanged for reconciliation",
+    "Concurrent independent/same-account writers can leave ambiguous evidence",
+    "Additional upload formats and shared/replacement execution unqualified",
+    "No real meeting, shared instance, numbering, team approval or deployment changed",
+    "New proof used fictional converter evidence, not a new converter/live-editor qualification"
+  ],
+  "cleanup": {
+    "containers_removed": true,
+    "private_workspace_removed": true,
+    "shared_source_hashes_unchanged": true
+  },
+  "installed_binary_matches": true
+}

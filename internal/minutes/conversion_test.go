@@ -91,7 +91,7 @@ func TestPrepareRequestedFormatsAndHashEveryFile(t *testing.T) {
 			t.Fatal(err)
 		}
 		p := readPreparedPlan(t, planPath)
-		if !p.ConversionImplemented || p.EligibleForUpload || p.UploadImplemented || p.TargetVerifiedOnline || p.PublishFormat != "markdown" || len(p.Derivatives) != 4 {
+		if !p.ConversionImplemented || p.EligibleForUpload || !p.UploadImplemented || p.TargetVerifiedOnline || p.PublishFormat != "markdown" || len(p.Derivatives) != 4 {
 			t.Fatalf("incorrect flags: %#v", p)
 		}
 		if !reflect.DeepEqual(p.RequestedFormats, []string{"html", "markdown", "pdf", "text"}) {

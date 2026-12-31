@@ -210,7 +210,7 @@ func TestMinutesUploadPlanObservesCreateRevisionAndSharedState(t *testing.T) {
 			if err != nil || json.Unmarshal(raw, &p) != nil {
 				t.Fatal("invalid output plan")
 			}
-			if !p.TargetVerifiedOnline || p.UploadImplemented || p.EligibleForUpload || p.PermissionsChecked || p.ActorVerified || p.Authenticated || p.ServerMutationAttempted || p.TeamApprovalVerified {
+			if !p.TargetVerifiedOnline || !p.UploadImplemented || p.EligibleForUpload || p.PermissionsChecked || p.ActorVerified || p.Authenticated || p.ServerMutationAttempted || p.TeamApprovalVerified {
 				t.Fatal("overstated plan capability")
 			}
 			if p.Input.Artifact.SHA256 != minutesHash([]byte("# Selected corrected notes café\r\n")) {

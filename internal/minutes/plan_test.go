@@ -89,7 +89,7 @@ func TestBuildMappingOnlyPlanAndPrivateEvidence(t *testing.T) {
 	}
 	p := first.Plan
 	if p.Operation != "minutes-plan" || p.MaterialKind != "minutes" || p.EligibleForUpload ||
-		p.UploadImplemented || p.ConversionImplemented || p.TargetVerifiedOnline || len(p.Blockers) != 3 || len(p.Warnings) != 0 {
+		!p.UploadImplemented || p.ConversionImplemented || p.TargetVerifiedOnline || len(p.Blockers) != 3 || len(p.Warnings) != 0 {
 		t.Fatalf("incorrect implementation/eligibility flags: %#v", p)
 	}
 	if p.Source.SHA256 != record.SHA256 || p.Target.Session != "123" || p.Target.Group != "cswg" || p.Target.BaseURL != "http://127.0.0.1:8000" {

@@ -5,7 +5,7 @@ Mapper local TODO 003 · implemented December 30, 2026.
 `dtmap minutes plan` can prepare PDF, GitHub-flavored Markdown, standalone
 HTML with local assets, and UTF-8 plain text from one selected DOCX. It retains
 the [source and target validation](minutes-plan.md) from local TODO 002.
-Minutes upload is not implemented. Conversion does not approve meeting notes,
+Confirmed Markdown upload is a [separate command](minutes-upload.md). Conversion does not approve meeting notes,
 resolve team policy, or establish publication permission.
 
 ## Prepare requested formats

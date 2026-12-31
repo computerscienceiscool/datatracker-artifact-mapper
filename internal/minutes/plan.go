@@ -106,11 +106,11 @@ func Build(options Options) (Bundle, error) {
 	}
 	evidence = append(evidence, '\n')
 	plan := Plan{
-		SchemaVersion: 1, Operation: "minutes-plan", MaterialKind: "minutes", SourceRoot: root,
+		SchemaVersion: 1, Operation: "minutes-plan", MaterialKind: "minutes", SourceRoot: root, UploadImplemented: true,
 		Source:  Source{record.SourceName, record.SourcePath, record.RelativePath, record.SHA256, record.Bytes},
 		Catalog: catalogBinding, Mapping: mappingBinding, Target: mapping.Target,
 		Evidence:         FileBinding{"source-evidence.json", digest(evidence)},
-		Blockers:         []string{"minutes_derivatives_not_prepared", "minutes_upload_not_implemented", "target_not_verified_online"},
+		Blockers:         []string{"minutes_derivatives_not_prepared", "minutes_upload_requires_separate_plan", "target_not_verified_online"},
 		Warnings:         append([]string{}, record.Warnings...),
 		RequestedFormats: formats, PublishFormat: options.PublishFormat,
 	}

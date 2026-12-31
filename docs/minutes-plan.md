@@ -109,25 +109,23 @@ means output could not be created/finalized or the result could not be emitted.
 A stdout error can occur after finalized files exist. Invalid input creates
 no output bundle.
 
-## Explicit incomplete capabilities
+## Preparation and publication boundaries
 
-Every current plan has these flags set to false:
+Preparation always keeps `eligible_for_upload` and `target_verified_online`
+false. Without requested formats, `conversion_implemented` is also false.
+Fresh records now report `upload_implemented: true` for the separate adapter;
+that capability flag never authorizes or performs publication.
 
-- `eligible_for_upload`
-- `upload_implemented`
-- `conversion_implemented`
-- `target_verified_online`
+Without derivatives, blockers name missing derivatives, the required separate
+upload plan, and the unverified target. With derivatives, review and explicit
+format-selection blockers remain as applicable. These are software/content
+boundaries, not new team-policy decisions assigned to JJ.
 
-Its blockers explicitly name missing Minutes derivatives, missing Minutes
-upload implementation, and the unverified online target. These limits do not
-prevent preparing the offline review artifact and do not impose new team-policy
-decisions as completion gates on this task.
-
-`--minutes-format` and `dtmap minutes upload` are not accepted by this milestone.
-Configurable derivatives remain local TODO 003. A future uploader must separately
-verify the target/permissions, select the intended derivative explicitly, and
-revalidate source, catalog, map, and sidecar bindings. No slide upload route or
-generic database-write API is substituted for the Minutes workflow.
+`--minutes-format` is implemented by the separate derivative milestone. The
+[confirmed uploader](minutes-upload.md) verifies target/permissions, requires
+one explicit selected Markdown artifact and preflight, and revalidates source,
+catalog, map and sidecar bindings. It uses the real Minutes form rather than a
+slide-upload route or generic database write.
 
 ## Verification
 
@@ -150,3 +148,11 @@ were removed. [CLI evidence](evidence/minutes-plan-cli.json) and
 No real MCP archive or Datatracker was used. Tests were assistant-run; no JJ
 execution/review, online target verification, conversion, publication, or wider
 migration is inferred.
+
+## Separate upload capability
+
+Fresh preparation records now report `upload_implemented: true` because the
+[separate confirmed adapter](minutes-upload.md) exists. Preparation still makes
+no requests and keeps eligibility/online verification false. Its upload blocker
+is `minutes_upload_requires_separate_plan`. Known historical preparation records
+retain their older capability flags and remain subject to full revalidation.

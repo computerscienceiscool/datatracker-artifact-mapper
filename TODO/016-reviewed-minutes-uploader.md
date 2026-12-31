@@ -1,12 +1,14 @@
 # TODO 016 - Implement a separately reviewed Minutes uploader
 
-**Status:** Open — upload planning and authenticated preflight qualified;
-confirmed submission and uncertain-outcome reconciliation remain unimplemented.
+**Status:** Complete for the initial Linux/unshared-Markdown adapter.
+Creation, revision, actual-actor evidence and GET-only uncertain-outcome recovery
+are implemented and qualified. Shared/replacement execution, other upload
+formats and real archive adoption remain outside this completed scope.
 
 The completed local TODO 015 prepares/imports editor drafts and receives an
 explicit immutable snapshot. It does not upload Minutes to Datatracker.
-This task keeps that existing gap visible rather than implying a complete
-publication pipeline when the editor adapter is checked off.
+That editor round trip remains separate from the confirmed publication adapter
+completed here; editor completion alone never authorizes publication.
 
 - [x] Inspect the installed Datatracker's actual Minutes upload/revision workflow
   and permissions before choosing an adapter. Record evidence, not assumed routes.
@@ -15,21 +17,22 @@ publication pipeline when the editor adapter is checked off.
 - [x] Require exactly one `--publish-minutes-format`; never choose by file order,
   availability or live-editor state. Bind its source/provenance and byte hashes.
   Delivered for the initial Markdown path; other publication formats are refused.
-- [ ] Separate planning from authenticated, explicitly confirmed submission.
+- [x] Separate planning from authenticated, explicitly confirmed submission.
   Reuse existing account/access rules and preserve actual-operation attribution.
   - [x] GET-only planning records permissions/actor as unchecked and uses no saved login.
   - [x] Implement GET-only authenticated form/actor checks with fixture coverage.
   - [x] Qualify preflight against the actual disposable Datatracker profile/API/form.
     Passed 34 checks using 154 GETs and zero mapper POSTs; initial mismatch and fix recorded.
-  - [ ] Add separately confirmed submission and actual-operation attribution.
-- [ ] Preserve the one-material Minutes model, existing URLs and revision history;
+  - [x] Add separately confirmed submission and actual-operation attribution.
+- [x] Preserve the one-material Minutes model, existing URLs and revision history;
   verify behavior with fictional local materials rather than real meetings.
-- [ ] Record before/after evidence, stale-input checks and uncertain POST recovery.
-- [ ] Keep team approval policy, MCP numbering, migration/adoption and deployment
+- [x] Record before/after evidence, stale-input checks and uncertain POST recovery.
+- [x] Keep team approval policy, MCP numbering, migration/adoption and deployment
   outside this software adapter. It must not silently approve the content.
 
-Unchecked items remain implementation goals, not permission to publish actual
-MCP material. Five disposable workflow tests passed against
+Completion describes software behavior, not approval to publish actual MCP
+material or a claim that JJ personally reproduced the tests. Five disposable
+workflow tests passed against
 Datatracker `c621538`; only fictional records changed. No shared server or real
 meeting was modified. See [findings and proof](../docs/minutes-upload-workflow.md).
 
@@ -43,10 +46,17 @@ See [command, limits and proof](../docs/minutes-upload-plan.md).
 The installed binary is the tested candidate. The previous unit-only checkpoint
 is retained as historical evidence.
 
-**Next:** add confirmed submission with before/after evidence and reconciliation. The first
-executor should refuse shared/replacement scope and transformed formats until
-separately qualified. Never automatically retry an uncertain Minutes POST: the
-tested server created another revision for an identical retry.
+**Confirmed upload and recovery delivered:** [commands, boundaries and proof](../docs/minutes-upload.md).
+The actual Datatracker run passed 52 checks with three fictional mapper POSTs:
+creation, revision and recovery after a post-commit response failure. Existing
+URLs/document identity, old file bytes, actual uploader, scope and private
+receipts were checked. Same-intent retries are blocked; reconciliation sends
+GET only. Full Go/race/vet/build and CLI regressions passed. The local binary
+is the tested candidate. No real meeting or shared instance was changed.
+
+Optional future scope remains explicit: additional upload formats and shared/
+replacement execution need separate qualification. No team policy, MCP numbering,
+real archive migration or deployment is added to JJ's personal completion gates.
 
 [Derivative selection contract](../docs/minutes-derivatives.md) ·
 [Received snapshot contract](../docs/editor-snapshot-receive.md).

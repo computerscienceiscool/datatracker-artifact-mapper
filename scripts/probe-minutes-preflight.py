@@ -156,8 +156,8 @@ def main():
                   receipt["actor_verified"] and receipt["permissions_checked"] and
                   str(receipt["actor"]["person_id"]) == str(person.pk) and
                   receipt["actor"]["username"] == person.user.username and receipt["form"]["csrf_present"])
-            check(label + "_no_upload_or_team_approval", not any(receipt[key] for key in
-                  ("upload_implemented", "eligible_for_upload", "server_mutation_attempted", "team_approval_verified")))
+            check(label + "_no_submission_or_team_approval", receipt["upload_implemented"] and not any(receipt[key] for key in
+                  ("eligible_for_upload", "server_mutation_attempted", "team_approval_verified")))
             check(label + "_no_added_sessions", receipt["form"]["proposed_additional_sessions"] == [])
             for key in ("preflight_json", "preflight_markdown"):
                 artifact = Path(paths[key])

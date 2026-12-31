@@ -21,4 +21,5 @@ review by JJ, Datatracker mutation, or wider migration is claimed.
 
 Mapping-only Minutes planning is now separately complete under local TODO 002.
 Configurable derivatives and the collaboration handoff remain TODOs 003–004;
-Minutes upload is not implemented.
+Minutes upload was outside this inventory milestone. The later separate
+[confirmed adapter](../docs/minutes-upload.md) now supports unshared Markdown.

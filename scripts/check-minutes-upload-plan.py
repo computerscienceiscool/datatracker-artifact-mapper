@@ -165,7 +165,7 @@ def main():
                 plan = json.loads(Path(summary["plan_json"]).read_text())
                 check(mode + "_GET_only_no_credentials", all(method == "GET" and not cookie for method, _, cookie in requests[before:]))
                 check(mode + "_target_and_exact_input_bound", plan["target_verified_online"] and plan["input"]["artifact"]["sha256"] == digest(selected) and plan["input"]["binding"]["sha256"] == digest(path.read_bytes()))
-                check(mode + "_no_upload_or_authority_claim", not any(plan[k] for k in ("eligible_for_upload", "upload_implemented", "permissions_checked", "authenticated", "actor_verified", "team_approval_verified", "server_mutation_attempted")))
+                check(mode + "_uploader_requires_separate_confirmation", plan["upload_implemented"] and not any(plan[k] for k in ("eligible_for_upload", "permissions_checked", "authenticated", "actor_verified", "team_approval_verified", "server_mutation_attempted")))
                 directory = Path(summary["plan_json"]).parent
                 check(mode + "_private_output", directory.stat().st_mode & 0o777 == 0o700 and all(p.stat().st_mode & 0o777 == 0o600 for p in directory.iterdir()))
                 if mode == "create":

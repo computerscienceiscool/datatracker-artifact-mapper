@@ -100,10 +100,10 @@ refused. Linux verification checks mode 0700 for the directory and 0600 for:
 | `minutes-upload-plan.json` | Input/provenance binding, selected artifact hash, verified target, current material state, proposed action, time and blockers. |
 | `minutes-upload-plan.md` | Readable proposal with current revision and affected sessions. |
 
-`target_verified_online` is true only after successful target checks. These
-flags remain false: `authenticated`, `permissions_checked`, `actor_verified`,
-`eligible_for_upload`, `upload_implemented`, `server_mutation_attempted`, and
-`team_approval_verified`. No cookies, tokens, passwords or capability values
+`target_verified_online` is true only after successful target checks. The separate command is now available, so fresh records report
+`upload_implemented: true`. These flags remain false: `authenticated`,
+`permissions_checked`, `actor_verified`, `eligible_for_upload`,
+`server_mutation_attempted`, and `team_approval_verified`. No cookies, tokens, passwords or capability values
 are stored. Local paths and meeting context remain private.
 
 The future form submission will immediately change active Minutes. An identical
@@ -145,7 +145,6 @@ containers remain required. Execute `/proof/run_probe.py`; require nine checks
 and preserve `django-plan-results.json` before removing the private runtime.
 The WSGI listener uses an OS-assigned loopback port inside the isolated container.
 
-**Still open:** authenticated form/actor checks, explicit confirmed submission,
-before/after receipts, stale-plan refusal and uncertain-POST reconciliation.
-Other publication formats, shared/replacement execution, team approval policy,
-MCP numbering and real archive migration are outside this delivered slice.
+**Publication is now separate:** [authenticated preflight](minutes-preflight.md)
+and [confirmed upload/GET-only recovery](minutes-upload.md). Shared/replacement
+execution and additional formats remain outside the initial uploader scope.

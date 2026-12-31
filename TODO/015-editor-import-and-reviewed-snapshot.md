@@ -190,8 +190,8 @@ to rerun two-host proofs for this adapter.
 
 ## Explicitly separate work
 
-Minutes upload remains unimplemented and requires a separate reviewed adapter
-with one explicit `--publish-minutes-format`. Remote editor authentication,
+Minutes publication is now the separate [reviewed adapter](../docs/minutes-upload.md)
+with one explicit `--publish-minutes-format` and its own confirmation/recovery. Remote editor authentication,
 embedded asset hosting, Datatracker helper upgrades, team approval policy,
 legacy bulk migration and release/deployment are outside this task.
 

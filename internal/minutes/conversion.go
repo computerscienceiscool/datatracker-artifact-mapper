@@ -332,7 +332,7 @@ func prepareDerivatives(bundle *Bundle, directory string, tools converterTools) 
 	}
 	issue := conversionInputIssue(source)
 	bundle.Plan.ConversionImplemented = true
-	bundle.Plan.Blockers = []string{"minutes_upload_not_implemented", "target_not_verified_online", "derivatives_require_human_review"}
+	bundle.Plan.Blockers = []string{"minutes_upload_requires_separate_plan", "target_not_verified_online", "derivatives_require_human_review"}
 	if bundle.Plan.PublishFormat == "" {
 		bundle.Plan.Blockers = append(bundle.Plan.Blockers, "publish_minutes_format_not_selected")
 	}

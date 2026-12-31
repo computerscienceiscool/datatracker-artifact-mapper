@@ -5,8 +5,9 @@
 - [x] Support repeatable `--minutes-format` values for PDF, Markdown, HTML, and text.
 - [x] Preserve an explicit `--publish-minutes-format` selection and refuse an
   unrequested format; never default it. Preparation may leave it unset with a
-  blocker. Any later uploader must require one reviewed selection; Minutes
-  upload remains unimplemented and is refused.
+  blocker. The uploader requires one reviewed selection. This conversion
+  command does not upload; the later
+  [confirmed adapter](../docs/minutes-upload.md) is separate.
 - [x] Write derivatives outside the MCP root and record their hashes in plans,
   including extracted images, converter identity/version, size and status.
 - [x] Maintain `docs/user-guide.md` and deterministic offline conversion/plan tests.

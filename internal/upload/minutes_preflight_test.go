@@ -17,6 +17,7 @@ import (
 type preflightState struct {
 	mode                  atomic.Value
 	gets, posts, profiles atomic.Int64
+	hook                  atomic.Value
 }
 
 func minutesPreflightFixture(t *testing.T, materialMode string) (MinutesPreflightOptions, *preflightState) {
@@ -28,6 +29,9 @@ func minutesPreflightFixture(t *testing.T, materialMode string) (MinutesPrefligh
 	changed := minutesServer(t, "authenticated:revise", nil)
 	t.Cleanup(changed.Close)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if hook := state.hook.Load(); hook != nil && hook.(func(http.ResponseWriter, *http.Request) bool)(w, r) {
+			return
+		}
 		if r.Method != "GET" {
 			state.posts.Add(1)
 			t.Error("preflight attempted POST")
@@ -143,7 +147,7 @@ func TestMinutesPreflightChecksActorFormAndUnchangedStateWithoutPOST(t *testing.
 			if !r.Authenticated || !r.ActorVerified || !r.PermissionsChecked || r.Actor.PersonID.String() != "7" || r.Actor.Username != "jj-fixture@example.invalid" || r.Actor.Name != "Fictional Alice" {
 				t.Fatal("wrong actor or permission observation")
 			}
-			if r.UploadImplemented || r.EligibleForUpload || r.ServerMutationAttempted || r.TeamApprovalVerified || state.posts.Load() != 0 {
+			if !r.UploadImplemented || r.EligibleForUpload || r.ServerMutationAttempted || r.TeamApprovalVerified || state.posts.Load() != 0 {
 				t.Fatal("preflight mutated or overclaimed authority")
 			}
 			if !r.Form.CSRFPresent || r.Form.FileField != "file" || len(r.Form.ProposedAdditionalSessions) != 0 || len(r.Form.AdditionalSessionOptions) != 1 {

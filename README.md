@@ -2,7 +2,7 @@
 
 `workslides` creates slides, artifacts, and AI-generated metadata from the
 team's presentation format. **This separate project maps those outputs to
-Datatracker, including slides.** It also owns the planned MCP minutes mapping
+Datatracker, including slides.** It also implements the separate MCP Minutes preparation and confirmed-upload
 workflow. It does not generate slides or modify Workslides.
 
 ## Offline MCP inventory
@@ -36,9 +36,9 @@ flags to prepare private, hash-bound derivatives with local converters.
 upload. Missing/failed converters remain visible blockers. See
 [the mapping contract](docs/minutes-plan.md) and
 [conversion dependencies, review limits, and proof](docs/minutes-derivatives.md).
-Minutes upload remains unimplemented. Its [verified form behavior and adapter
-requirements](docs/minutes-upload-workflow.md) are now documented with disposable
-functional proof.
+Confirmed Markdown upload is separate from this preparation step. See the
+[upload/recovery guide](docs/minutes-upload.md) and the
+[verified form behavior](docs/minutes-upload-workflow.md).
 
 For optional human editing, Grid Editor already has a generic document
 import/snapshot/export interface. The mapper can now prepare its offline import
@@ -62,7 +62,16 @@ anonymous GET requests. No account, permission, approval or upload is inferred.
 The separate [authenticated preflight](docs/minutes-preflight.md) now verifies
 the saved account, unambiguous Person, upload form and unchanged Minutes with
 GET only. Actual Datatracker qualification passed, and the local binary is
-updated. Confirmed submission remains unimplemented.
+updated. Confirmed submission is a separate command:
+
+```sh
+./bin/dtmap minutes upload --preflight /work/checked/minutes-preflight.json --confirm-upload
+./bin/dtmap minutes reconcile --plan /work/proposed/minutes-upload-plan.json
+```
+
+Upload immediately changes active Minutes. The initial scope is Linux and
+unshared Markdown. Reconciliation uses GET only; an uncertain POST is never
+repeated automatically. [Scope, evidence and commands](docs/minutes-upload.md).
 
 ## Offline Grid Editor import plans
 
@@ -88,7 +97,7 @@ planning never creates a document.
 This creates one editor draft at the saved loopback origin. It rechecks the
 request, saves its retry checkpoint, and uses the same key after uncertainty.
 A successful association stays private; source files and Datatracker materials
-are unchanged. Linux is the qualified import host. Minutes upload remains pending. [Recovery, receipt paths and real-editor proof](docs/editor-import.md).
+are unchanged. Linux is the qualified import host. Minutes publication uses the separate confirmed adapter. [Recovery, receipt paths and real-editor proof](docs/editor-import.md).
 
 ## Receive a selected snapshot
 

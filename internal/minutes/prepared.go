@@ -36,7 +36,7 @@ func ReadPrepared(path string) (Prepared, error) {
 	if err := planner.DecodeStrictJSON(raw, &p); err != nil {
 		return Prepared{}, errors.New("invalid prepared Minutes plan JSON")
 	}
-	if p.SchemaVersion != 1 || p.Operation != "minutes-plan" || p.MaterialKind != "minutes" || p.EligibleForUpload || p.UploadImplemented || p.TargetVerifiedOnline {
+	if p.SchemaVersion != 1 || p.Operation != "minutes-plan" || p.MaterialKind != "minutes" || p.EligibleForUpload || p.TargetVerifiedOnline {
 		return Prepared{}, errors.New("unsupported or inconsistent prepared Minutes plan")
 	}
 	formats, err := normalizeFormats(p.RequestedFormats, p.PublishFormat)

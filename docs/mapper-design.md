@@ -34,8 +34,9 @@ new pending proposal and file bytes, and records a private receipt. It does not
 approve/publish a deck, update abstracts, or create an active revision.
 MCP inventory is implemented as the separate offline `dtmap inventory`
 command; [its contract and limits](mcp-inventory.md) distinguish evidence from
-reviewed target mappings. Mapping-only Minutes planning is implemented separately; conversion and Minutes
-upload remain pending.
+reviewed target mappings. Minutes preparation/conversion and the separate reviewed planning, preflight,
+confirmed unshared-Markdown upload and GET-only recovery are implemented.
+[Publication boundary and proof](minutes-upload.md).
 
 ## Mapper data
 
@@ -106,10 +107,11 @@ new revision, not another meeting-page link. Any future upload chooses one
 planned format explicitly:
 
 ```sh
-dtmap minutes upload \
-  --plan /work/dtmap-plan/minutes-plan.json \
-  --publish-minutes-format markdown \
-  --confirm-upload
+dtmap minutes upload-plan --minutes-plan /work/dtmap-plan/minutes-plan.json \
+  --publish-minutes-format markdown --output-dir /work/proposed
+dtmap minutes preflight --plan /work/proposed/minutes-upload-plan.json \
+  --output-dir /work/checked
+dtmap minutes upload --preflight /work/checked/minutes-preflight.json --confirm-upload
 ```
 
 The meeting page shows a Minutes link. Opening a published Markdown Minutes
@@ -118,9 +120,9 @@ meeting page. Other derivatives remain in the local output bundle.
 
 Mapping-only planning and local derivative preparation are implemented.
 [The derivative contract](minutes-derivatives.md) records tools, hashes,
-blockers, review limits, and tested versions. The upload command above remains
-an unimplemented future interface: one explicitly chosen planned format,
-never inferred from ordering or availability. Upload is a separate reviewed
+blockers, review limits, and tested versions. The confirmed upload commands
+above require one explicitly chosen planned Markdown artifact, never inferred
+from ordering or availability. Upload is a separate reviewed
 action and never a side effect of inventory, conversion, or planning.
 
 ## Presentation context
@@ -162,8 +164,8 @@ is implemented; it checks source/derivative bindings and writes a generic
 request without contacting either service. [Confirmed loopback import](editor-import.md)
 now adds the retry checkpoint and private association without changing the
 source or Datatracker. [Read-only snapshot intake](editor-snapshot-receive.md)
-verifies the explicitly selected frozen artifact. Minutes upload remains local
-TODO 016. The handoff-maintenance checkpoint itself remains documentation work.
+verifies the explicitly selected frozen artifact. Confirmed Minutes publication
+is now the separate [local TODO 016 adapter](minutes-upload.md). The handoff-maintenance checkpoint itself remains documentation work.
 
 
 ## Explicit existing-slide abstract adapter (TODO 007)

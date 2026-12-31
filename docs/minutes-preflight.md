@@ -7,8 +7,8 @@ Datatracker at `c621538`, not only fixture responses. The run passed 34 checks
 with 154 mapper GETs and zero mapper POSTs, covering the authorized chair,
 saved/explicit sessions, shared scope, private receipts, unprivileged/expired
 accounts, cancellation, cutoff, and stale revisions/links. The installed
-`bin/dtmap` is updated to the tested preflight build. Submission remains
-unimplemented, and mapper local TODO 016 stays open.
+`bin/dtmap` is updated to the tested preflight build. Confirmed submission is now available separately; preflight itself still never
+submits or approves Minutes.
 
 ```sh
 dtmap minutes preflight \
@@ -58,9 +58,9 @@ plan and cookie file remain unchanged. The receipt binds the original plan's
 SHA-256 and records the observed actor, current material and form structure.
 
 `authenticated`, `actor_verified`, and `permissions_checked` become true only
-after these implemented checks succeed. `upload_implemented`,
+after these implemented checks succeed. Fresh records now set `upload_implemented: true` for the separate command;
 `eligible_for_upload`, `server_mutation_attempted`, and `team_approval_verified`
-remain false. No cookie value, cookie-file path, password, CSRF token or raw
+remain false. Historical capability snapshots are retained unchanged. No cookie value, cookie-file path, password, CSRF token or raw
 account page is retained. Actor/account details are private operation evidence.
 
 All observations can expire. A concurrent revision, role change, session
@@ -101,7 +101,6 @@ candidate binary as `/proof/dtmap`. Use the existing disposable settings and set
 setup revisions; only the mapper's observed HTTP traffic is counted, all GET.
 Remove the private runtime after preserving the bounded report.
 
-**Next:** implement separately confirmed submission, rechecking the actor,
-permissions and unchanged plan immediately before POST. Start with unshared
-Markdown only, retain before/after revision and actual-actor evidence, and
-reconcile an uncertain outcome without automatically repeating the upload.
+**Next operation:** [explicitly confirmed upload](minutes-upload.md), which
+rechecks this observation and writes a durable attempt record before POST.
+Shared/replacement scope and unsupported formats remain refused.

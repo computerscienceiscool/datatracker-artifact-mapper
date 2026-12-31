@@ -57,10 +57,11 @@ is modified, and no server is contacted. Read the [limits and exit contract](mcp
 ```
 
 This prepares one private plan/report/evidence bundle and rechecks the selected
-source. It leaves all upload/conversion/online-verification flags false.
+source. It keeps eligibility/conversion/online-verification false; the upload capability
+flag now identifies the separately implemented adapter.
 [Map format, refusals, and evidence boundaries](minutes-plan.md).
 
-## Implemented local MCP derivatives; upload remains pending
+## Implemented local MCP derivatives; publication is separate
 
 1. Use the implemented inventory above and review its evidence flags.
 2. Review source evidence such as title, session date/time, and participants.
@@ -168,3 +169,11 @@ old public bytes. The initial adapter refuses cross-meeting/deleted links,
 extra session choices, incomplete lists, and stale snapshots. Inspect uncertain
 POSTs without retrying automatically. Coordinate edits because the server lacks
 an atomic expected-revision check. See [the full contract](revision-adapter.md).
+
+## Confirmed Minutes publication and recovery
+
+After reviewing an upload plan and authenticated preflight, use
+`dtmap minutes upload --preflight PATH --confirm-upload` for unshared Markdown.
+Use `dtmap minutes reconcile --plan ORIGINAL-UPLOAD-PLAN` after uncertainty;
+it makes GET requests only and cannot repeat a POST. Preserve the private attempt
+journal and original inputs. [Complete scope and receipt guide](minutes-upload.md).

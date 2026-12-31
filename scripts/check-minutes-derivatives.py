@@ -106,7 +106,7 @@ def main():
         plan = json.loads(Path(summary["plan_json"]).read_text())
         check("four_formats_prepared", len(plan["derivatives"]) == 4 and all(d["status"] == "prepared" for d in plan["derivatives"]))
         check("explicit_publication_format_retained", plan["publish_minutes_format"] == "markdown")
-        check("no_upload_or_online_verification", plan["conversion_implemented"] and not any(plan[key] for key in ("eligible_for_upload", "upload_implemented", "target_verified_online")))
+        check("no_upload_or_online_verification", plan["conversion_implemented"] and plan["upload_implemented"] and not any(plan[key] for key in ("eligible_for_upload", "target_verified_online")))
         check("human_review_remains_required", "derivatives_require_human_review" in plan["blockers"])
         check("copied_source_hash_matches", plan["source"]["sha256"] == before)
         for derivative in plan["derivatives"]:
