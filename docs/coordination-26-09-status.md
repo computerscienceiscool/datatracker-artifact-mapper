@@ -191,6 +191,12 @@ pinned native PDF/TXT/impact fixtures are separate evidence.
 `go test ./...`, `go test -race ./...`, `go vet ./...`, and
 `git diff --check` all exited 0.
 
+TODO 027 was published to the JJ-owned `origin/main` at
+`425ed53650b93989bda1da70cdba89d9b721a448`. A fresh `git archive` of that
+commit reran `go test -count=1 -json ./internal/minutesguard` and reported
+58 passing tests and subtests with zero failures. The export was removed
+when the test command exited.
+
 Minimal outstanding approval: authorize the Datatracker owner to implement
 the proposed single-session state/preview and guarded native submit, with
 shared locks for ordinary and guarded clients and no side effects on a
