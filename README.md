@@ -96,7 +96,7 @@ flags to prepare private, hash-bound derivatives with local converters.
 upload. Missing/failed converters remain visible blockers. See
 [the mapping contract](docs/minutes-plan.md) and
 [conversion dependencies, review limits, and proof](docs/minutes-derivatives.md).
-Confirmed Markdown upload is separate from this preparation step. See the
+Confirmed Minutes publication is a separate step. See the
 [upload/recovery guide](docs/minutes-upload.md) and the
 [verified form behavior](docs/minutes-upload-workflow.md).
 
@@ -274,7 +274,7 @@ compatibility before posting.
 | Kind | Accepted artifact extensions | Current behavior |
 |---|---|---|
 | slides | .doc, .docx, .pdf, .ppt, .pptx, .txt | Plan the slide form's title/file/target fields |
-| minutes | .txt, .html, .htm, .md, .pdf | Generic offline plan. The separate Minutes workflow supports single-session Markdown, PDF and TXT creation and same-format revision. |
+| minutes | .txt, .html, .htm, .md, .pdf | Generic offline plan. The separate Minutes workflows support single-session creation and same-format revision, using native guarded upload for HTML/HTM. |
 
 The generic Minutes plan retains its historical `minutes-unsupported`
 operation and explanatory blocker. Use `dtmap minutes upload-plan` for the
@@ -537,8 +537,13 @@ See [the confirmed upload contract](docs/minutes-upload.md).
 TODO 024 qualified initial PDF creation. TODO 025 qualified unshared
 same-format PDF revisions and TXT creation/revision on the pinned fork.
 PDF and TXT must come from standalone prepared derivatives up to 4 MiB.
-TXT must be valid UTF-8 without BOM/NUL. Shared or replacement execution,
-format changes, and HTML/HTM submission remain outside the mapper adapter.
+TXT must be valid UTF-8 without BOM/NUL. TODO 030 qualified standalone HTML
+and HTM creation and same-extension revision against the guarded native v1
+interface. Use an explicit `html` or `htm` upload-plan selection, an
+authenticated preflight, `guarded-preview --confirm-preview` and
+`guarded-upload --confirm-upload`. The guarded recovery command is
+`guarded-reconcile`. Shared or replacement execution and format changes
+remain outside the supported write scope.
 See the [capability matrix](docs/artifact-capabilities.md) and
 [qualification evidence](docs/coordination-26-09-status.md).
 

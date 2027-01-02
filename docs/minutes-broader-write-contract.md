@@ -81,13 +81,11 @@ Proposed contract for Datatracker and the mapper:
    along with the native document, revision, association and actor checks.
    A mismatch remains unresolved and blocks automatic retry.
 
-Dependency: agree with Datatracker on the preview contract and expose a
-supported way to obtain the expected result from the actual target. The
-inspected Minutes upload/download interfaces provide no pre-write normalized
-hash bound to exact input. A post-write hash alone cannot establish what
-the user reviewed. A pinned offline sanitizer could be considered separately
-if its equivalence to the target and trust/upgrade contract can be verified.
-Until then HTML and HTM remain preparation/native evidence only.
+TODO 030 qualified this contract for standalone HTML and HTM on native
+Datatracker `608c56add`. The mapper uses the native preview and conditional
+writer and verifies the result against the reviewed normalized digest. Shared,
+replacement and format-changing operations retain the separate effects and
+authority dependency below. [Guarded workflow](user-guide.md#guarded-minutes-commands).
 
 ## Shared revision, replacement and format changes
 

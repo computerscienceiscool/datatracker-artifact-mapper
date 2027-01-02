@@ -57,9 +57,11 @@ source author, is verified against the server's revision event after upload.
   blockers are refused before POST.
 - Linux process locking for the mutation and reconciliation journal.
 
-HTML/HTM uploads, format transitions and shared/replacement execution
-remain outside this qualification. Existing derivative generation is unchanged.
-Conversion fidelity and privacy still need the team's normal review.
+Use guarded Minutes v1 for standalone HTML/HTM creation and same-extension
+revision. [Guarded command sequence and reviewed preview](user-guide.md#guarded-minutes-commands).
+Format transitions and shared/replacement execution remain outside the
+supported write scopes. Conversion fidelity and privacy still need the team's
+normal review.
 
 ## Fresh checks and the one-POST boundary
 

@@ -17,7 +17,7 @@ TODOs 001–022 retain their recorded scopes.
 | Item | Status | Evidence and next action |
 | --- | --- | --- |
 | MAP-01 | complete | Verified GitHub identity `computerscienceiscool`, push permission and default `main` on the configured JJ-owned mapper repository. The fast-forward push and remote query both exited 0. Remote `main` resolved to TODO 022 at `38d547871b04f8a0892d1fd9f94e6c6658ca648b` immediately afterward. |
-| MAP-02 | complete | [README](../README.md) and [SPECIFICATION](../SPECIFICATION.md) describe the delivered Markdown adapter and scoped initial PDF adapter. Historical native PDF proof remains recorded. |
+| MAP-02 | complete | [README](../README.md) and [SPECIFICATION](../SPECIFICATION.md) describe the delivered Markdown/PDF/TXT adapters and native guarded HTML/HTM scope. Historical native PDF proof remains recorded. |
 | MAP-03 | complete | The [artifact capability matrix](artifact-capabilities.md) separates formats, offline operations, native evidence, authenticated checks, confirmed writes and recovery. |
 | MAP-04 | complete | The offline check passed against Workslides `e3367d9d81985572cde893c67d3bb2ce56016b2f`. Both changed-artifact cases failed with exit 2. Reuse the recipe if the producer contract changes. |
 | MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
@@ -340,6 +340,19 @@ databases and reported `cleanup=yes` for `/tmp/jjparallel-map.oiBz3MRU` and
 with no shared or live writes. Datatracker's separate six-test native suite
 also covered the guarded PDF/TXT/Markdown endpoints, CSRF and storage
 rollback. This mapper acceptance covers the single local-serving profile.
+
+The final help-and-evidence commit `d595dba98926de257bc1511f8a51f05f3466a633`
+(tree `fa581216bb8bde5d826dfcadb148b793fdce7e45`) was retested from a clean
+Git archive. Binary SHA-256
+`9a16fb06d68614fdbe82aa82f126fe98cf2554612a2ca23e47ade444dcd91483` repeated
+67 native assertions, 332 GETs and 17 POSTs against `608c56add`. The HTM
+revision retained the same normalized digest, and the fixture removed the
+database and `/tmp/jjparallel-map.yUsSBe1t`. The first Go rerun passed 949
+tests and subtests but failed the existing `public-directory` auth fixture
+because the native runner's `umask 077` masked the intended public mode.
+A separate clean archive using the normal test umask passed all 951 tests
+and subtests and `go vet ./...`. Both archives and temporary binaries were
+removed. Docker reported no remaining mapper-owned containers.
 
 ### MAP-04 Workslides selected-path proof
 

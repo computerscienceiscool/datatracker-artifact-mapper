@@ -6,8 +6,8 @@ the confirmed Linux, single-session Markdown Minutes adapter, including
 creation and revision of unshared Markdown, authenticated GET-only preflight,
 and GET-only reconciliation. The generic `plan --kind minutes` remains an
 offline description. Use `minutes upload-plan` with one explicit
-`--publish-minutes-format markdown|pdf|text` for the separate reviewed
-submission chain.
+`--publish-minutes-format markdown|pdf|text|html|htm` for the separate
+reviewed submission chains.
 
 PDF, Markdown, HTML and text derivatives can be prepared offline. Initial
 native PDF creation is qualified on two pinned disposable Datatracker
@@ -18,8 +18,12 @@ TODO 025 adds verified unshared same-format PDF revisions and single-session
 TXT creation/revision. Authenticated preflight and submission recheck the
 target, actor, form and existing association state, and use the durable
 attempt guard and GET-only recovery. Snapshot intake remains Markdown-only.
-Shared/replacement execution, format changes and HTML/HTM writes require
-separate contract decisions. See [the proof](docs/coordination-26-09-status.md)
+TODO 030 qualifies guarded HTML/HTM creation and same-extension revision on
+the native Datatracker v1 interface. A separate confirmed preview binds both
+source and normalized bytes before a confirmed conditional POST. The guarded
+attempt uses the same local journal and reconciles through authenticated
+state and exact revision GETs. Shared/replacement execution and format changes
+require separate contract decisions. See [the proof](docs/coordination-26-09-status.md)
 and [proposed broader guards](docs/minutes-broader-write-contract.md).
 
 **Historical implementation context:** The initial offline presentation planner is
