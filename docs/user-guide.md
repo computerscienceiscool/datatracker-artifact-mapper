@@ -300,7 +300,9 @@ URL. The original attempt and source bundles are required for recovery.
 Use a prepared PDF and a compatible native shared-revision v3 server. The
 review covers one active shared PDF at revision `00`–`98`, with its complete
 existing association set within one meeting and owning group. Datatracker
-checks every linked session's material permission and eligibility.
+checks every linked session's material permission and eligibility. The tested
+native commit is `7ef65eb385d896a3f5a39a875a772364bbcf07d5`.
+[Native qualification](coordination-26-09-status.md#todo-033-native-shared-pdf-mapper-proof).
 
 ```sh
 dtmap minutes upload-plan --minutes-plan /work/prepared-pdf/minutes-plan.json \

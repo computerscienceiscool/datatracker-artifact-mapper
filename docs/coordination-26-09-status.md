@@ -6,9 +6,10 @@ Overall mapper work is incomplete. MAP-01–06 and MAP-08 are complete for
 their assigned scopes. TODO 025 qualified single-session PDF revisions and
 TXT creation and revision. TODO 030 qualified the compiled guarded HTML/HTM
 adapter against the native Datatracker v1 interface. MAP-07's read-only impact
-planner is qualified under TODO 026. TODO 031 qualified one explicit guarded
-TXT-to-PDF revision against native v2. Shared revisions and
-replacement have separate authority and effects boundaries. MAP-09 and
+planner is qualified under TODO 026. TODO 031 qualified one guarded
+TXT-to-PDF revision against native v2 and TODO 033 qualified all-existing-link
+same-group PDF revision against native v3. Replacement, other format pairs
+and wider authority scopes remain open. MAP-09 and
 MAP-10 remain deferred pending external owner decisions.
 
 Local TODO 023 tracks MAP-01–05. Local TODO 024 tracks MAP-06. Local
@@ -22,7 +23,7 @@ TODOs 001–022 retain their recorded scopes.
 | MAP-04 | complete | The offline check passed against Workslides `e3367d9d81985572cde893c67d3bb2ce56016b2f`. Both changed-artifact cases failed with exit 2. Reuse the recipe if the producer contract changes. |
 | MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
 | MAP-06 | complete | [Local TODO 024](../TODO/024-initial-pdf-minutes-adapter.md) implements initial PDF creation only. The compiled adapter passed 35 native checks including a confirmed write and GET-only recovery. Use the documented review chain for eligible PDF plans. |
-| MAP-07 | in progress | Same-format single-session PDF revisions and TODO 026 read-only impact planning are qualified. TODO 031 completed guarded TXT-to-PDF on native `2f4d8ad1b`. TODO 032 independently qualified the native lock and schedule correction at `89db75436`. JJ authorized guarded shared PDF revision across the existing links in one meeting and owning group. Mapper and native v3 implementation are underway. Replacement and other transitions remain separately scoped. |
+| MAP-07 | needs decision | Single-session PDF revisions, TODO 026 read-only impact planning, TODO 031 guarded TXT-to-PDF, and TODO 032 lock/schedule correction are qualified. TODO 033 completed exact existing-link same-group/same-meeting shared PDF revisions on native `7ef65eb38`. Next decide whether to assign a bounded one-peer replacement with an absent peer canonical name. Recursive replacement, other transitions and cross-group authority are separate. |
 | MAP-08 | complete | TXT creation/revision qualified under TODO 025. TODO 030 verified native standalone HTML/HTM creation and same-extension revision on `608c56add`, including normalized storage and downloads, known no-write refusals, a concurrent ordinary writer and GET-only recovery after committed-response loss. Shared/replacement and cross-format execution remain MAP-07. |
 | MAP-09 | deferred | Central 155 needs the archive owner to supply and approve source-to-group/meeting/session mappings, privacy and publication decisions for archive content, and authority to adopt the reviewed artifacts. |
 | MAP-10 | deferred | The capture and hosting owners need to identify the provider and destination, and the authority for publishing or accessing restricted media. The mapper's recording-reference workflow is complete for its bounded scope. |
@@ -143,8 +144,39 @@ The database and `/tmp/jjparallel-map.8jeOH0d0` were removed. Go,
 race, vet and script syntax checks passed on the mapper candidate.
 
 The owner's native evidence separately covers authorization, invalid link
-sets, cutoff, locking and partial-storage failure rollback. Exact committed
-mapper rerun and affected v1/v2 compatibility checks follow.
+sets, cutoff, locking and partial-storage failure rollback.
+
+The clean archive of mapper `cae3e99cb906054f5f5aecd17e3dc3d4542b6ece`
+(tree `eeba15d6c957269c40fb7d80778723216ee9c40f`) produced the same mapper
+binary. It independently passed 33 assertions, 195 GETs and nine POSTs on
+native `7ef65eb385d896a3f5a39a875a772364bbcf07d5`. The native contender now
+obtained its own preview through the opposite linked session and received
+409 after the route session's v3 commit. It left the successful revision
+and every association unchanged. The recovered result preserved Document
+`1`, association IDs `1` and `2`, actual Person `32`, and event `2`, with
+the same exact revisioned and unversioned evidence checks. The regenerated
+prior PDF was 19,612 bytes with SHA-256
+`1758a5ba9f49c2f18df26618805d24021b76e7b2dbbeb763464c0c185359d3bf`.
+The regenerated revised and current PDF was 19,625 bytes with SHA-256
+`0daa6d70390377a925eeabf257302f1b0a22801ffbcc8768ec3c6dc9b9631a49`.
+Both storage and downloads matched those run-specific converter artifacts.
+Django and the wrapper removed the database and `/tmp/jjparallel-map.45jI6m9z`.
+
+The same archive and native pin passed affected v1 HTML/HTM (67 assertions,
+332 GETs, 17 POSTs) and v2 TXT-to-PDF (29 assertions, 156 GETs, six POSTs).
+Their databases and isolated runtimes `/tmp/jjparallel-map.sGS3geM7` and
+`/tmp/jjparallel-map.Kv2pyvYW` were removed. All three compiled native runs
+exited 0. The exact archive passed 25 selected Go tests and subtests,
+including compiled fixture recovery. Full Go tests, race tests and vet had
+already passed on the same code. The archive, converter and binaries
+were removed on exit.
+
+The Datatracker owner separately reported 30 passing native tests on the
+same application pin after refetching the Document in the opposite-session
+race assertion. Simultaneous native POSTs from the two linked sessions
+returned one 200 and one 409, with one new revision event and both existing
+links advanced. A subsequent ordinary peer unlink invalidated a new binding.
+That independent native test fixture also reported cleanup.
 
 ### TODO 032 native Minutes removal and schedule freshness
 

@@ -13,7 +13,7 @@ original native effects. TODO 026 provides read-only impact evidence. TODO
 - [x] Qualify the compiled mapper on native v2. Verify old TXT, revisioned PDF
   and current PDF resolution, explicit confirmation, stale refusal, one
   attempt, and GET-only recovery after native commit and lost response.
-- [ ] Assign the [same-group shared PDF increment](../docs/minutes-broader-write-contract.md#decision-request-for-a-shared-pdf-revision).
+- [x] Assign the [same-group shared PDF increment](../docs/minutes-broader-write-contract.md#decision-request-for-a-shared-pdf-revision). TODO 033 qualified it on the native v3 pin.
 - [ ] Decide bounded replacement follow-through and address cross-group
   authority separately before enabling either wider scope.
 
