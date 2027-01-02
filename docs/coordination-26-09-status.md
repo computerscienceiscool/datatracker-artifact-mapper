@@ -144,6 +144,28 @@ and diff checks all exited 0 after those changes. The unit cases also cover
 denied peer-form reads, stale plans, paginated replacement evidence,
 private output and refusal to treat an impact report as write preflight.
 
+The follow-up exported implementation commit
+`0ddea0eefcc67fa51a6678bbabb41ce100f1f3b3` (tree
+`6c61ff6671ec843ecf4a212e358d8ed290d4c774`). Go 1.26.9 with
+`-buildvcs=false -trimpath` produced binary SHA-256
+`c643ddeedced9ab027cfe2352ed494321b979c9a48a0a6e8a43af0d17b5ee787`.
+Both isolated `impact` and the Markdown planning probe exited 0, repeating
+48 native assertions and 42 Markdown CLI checks. The same 154 GETs made up
+the three impact chains, with zero planner POSTs. Cleanup removed the native
+database and containers, `/tmp/jjparallel-map.Oo7vYU6V`, and the archived
+build in `/tmp/jjparallel-map-commit.7W3guKdX`. The fast-forward push and
+remote-head query exited 0 and verified `origin/main` at that exact
+implementation hash before this status-only follow-up.
+
+The Datatracker worker's proposal now covers an authenticated GET state
+representation, an explicit multipart preview POST with no server mutation,
+and an opt-in conditional native submission. Mapper feedback requested
+versioned response and failure semantics, transient guard bindings, exact
+normalized download evidence, explicit collision/absence distinctions,
+and GET-only recovery that remains available after binding expiry.
+The proposal has no implemented native endpoints yet. MAP-07 and MAP-08
+remain in progress at that integration boundary.
+
 ### MAP-04 Workslides selected-path proof
 
 `bash scripts/check-workslides-selected-path.sh` exited 0. The recipe builds
