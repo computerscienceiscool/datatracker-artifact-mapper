@@ -330,12 +330,14 @@ new revisioned PDFs, and current PDF with authenticated GETs.
 
 Use a prepared PDF mapped to the initiating session and a native v4
 replacement server on the supported local material-serving profile.
-The qualified native commit is `32fde1866b0ec6ae904e02267f3fbaddb8c53bd0`.
+The qualified native commit is `d400ab0c18133398da704616c1792933ab2a2e9b`.
 [Exact-source acceptance](coordination-26-09-status.md#todo-034-exact-native-one-peer-replacement-proof).
 The initiating session and the selected peer must be separately scheduled,
 under one meeting and group, with one Minutes link each to the same PDF.
 The actor needs existing permission on both. The peer's canonical copy
-destination must be unused.
+destination must be unused. Supply a PDF with different bytes from the
+current shared PDF. An identical PDF returns `409 unsupported_scope`
+at preview and leaves the shared document intact.
 
 ```sh
 dtmap minutes upload-plan --minutes-plan /work/prepared-pdf/minutes-plan.json \

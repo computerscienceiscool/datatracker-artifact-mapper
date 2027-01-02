@@ -8,7 +8,9 @@ stay in place and advance to the new PDF revision. The second session
 keeps its existing association ID and continues to see the exact prior
 PDF through a newly created session-specific document at revision `00`.
 This operation requires the second session's canonical copy name and
-material namespace to be unused.
+material namespace to be unused. Preview refuses a byte-identical PDF
+with `409 unsupported_scope`. Keep the existing single document and both
+links when the intended content stays shared.
 
 Before replacement, two links point to one Document ID, so an ordinary
 shared revision advances both sessions. After replacement, the links point

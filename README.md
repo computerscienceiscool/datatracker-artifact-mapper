@@ -556,12 +556,14 @@ See the [capability matrix](docs/artifact-capabilities.md) and
 ### Bounded one-peer PDF replacement
 
 The mapper's v4 replacement commands were qualified on Datatracker
-`32fde1866b0ec6ae904e02267f3fbaddb8c53bd0`. The operation starts with
+`d400ab0c18133398da704616c1792933ab2a2e9b`. The operation starts with
 exactly two scheduled sessions sharing one active PDF Minutes document in
 one meeting and owning group. The authenticated actor must have existing
 Minutes authority for both sessions. The initiating session must own the
 session-specific document and the peer's canonical copy name and storage
-destinations must be unused.
+destinations must be unused. The prepared PDF must differ from the current
+shared PDF. Preview refuses identical bytes and leaves both links on the
+existing shared document.
 
 Select the exact peer with `minutes preflight --replace-peer SESSION-ID`,
 run `minutes guarded-preview --confirm-preview`, review both effects, and

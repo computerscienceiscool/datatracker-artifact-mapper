@@ -12,6 +12,9 @@
   and submit, durable attempt protection, and joint GET-only reconciliation.
 - [x] Qualify the compiled CLI against the exact native source, including
   committed-response loss, history, and later edit isolation in both directions.
+- [x] Verify native v4 refuses byte-identical PDF replacement and preserves
+  the shared document, both associations, history and bytes. Record this
+  limitation in the root README.
 
 [Decision and acceptance criteria](../docs/minutes-one-peer-replacement.md).
 [Exact-source acceptance](../docs/coordination-26-09-status.md#todo-034-exact-native-one-peer-replacement-proof).

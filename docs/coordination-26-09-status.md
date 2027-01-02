@@ -24,7 +24,7 @@ TODOs 001–022 retain their recorded scopes.
 | MAP-04 | complete | The offline check passed against Workslides `e3367d9d81985572cde893c67d3bb2ce56016b2f`. Both changed-artifact cases failed with exit 2. Reuse the recipe if the producer contract changes. |
 | MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
 | MAP-06 | complete | [Local TODO 024](../TODO/024-initial-pdf-minutes-adapter.md) implements initial PDF creation only. The compiled adapter passed 35 native checks including a confirmed write and GET-only recovery. Use the documented review chain for eligible PDF plans. |
-| MAP-07 | complete | Single-session PDF revisions, TODO 026 read-only impact planning, TODO 031 guarded TXT-to-PDF, and TODO 032 lock/schedule correction are qualified. TODO 033 completed same-group/same-meeting shared PDF revision on native `7ef65eb38`. TODO 034 qualified the one-peer split on native `32fde1866`. These cover every named approved flow. Additional format pairs, cross-group or cross-meeting authority, recursive replacement and collision repair are unselected future scope. |
+| MAP-07 | complete | Single-session PDF revisions, TODO 026 read-only impact planning, TODO 031 guarded TXT-to-PDF, and TODO 032 lock/schedule correction are qualified. TODO 033 completed same-group/same-meeting shared PDF revision on native `7ef65eb38`. TODO 034 qualified the one-peer split and verified identical-PDF refusal on native `d400ab0c1`. These cover every named approved flow. Additional format pairs, cross-group or cross-meeting authority, recursive replacement and collision repair are unselected future scope. |
 | MAP-08 | complete | TXT creation/revision qualified under TODO 025. TODO 030 verified native standalone HTML/HTM creation and same-extension revision on `608c56add`, including normalized storage and downloads, known no-write refusals, a concurrent ordinary writer and GET-only recovery after committed-response loss. Shared/replacement and cross-format execution remain MAP-07. |
 | MAP-09 | deferred | Central 155 needs an owner-selected archive export and artifact list, an approved MCP source-to-Datatracker group/meeting/session mapping for each selected artifact, a publish/withhold/redact decision for each item with privacy concerns, and the authorized person and target environment for adoption. Offline inventory, preparation and review remain available. |
 | MAP-10 | deferred | The recording-reference workflow is complete for its bounded scope. Actual capture and hosting need the chosen capture provider, approved hosting service and repository or destination, public or restricted access rules for that destination, and an owner authorized to publish and grant access. For reference entry, supply the approved media URL and exact Datatracker session. |
@@ -86,6 +86,26 @@ The disposable archived build, Pandoc and transient logs were removed.
 The native owner separately tested rollback, concurrent duplicate
 submission and authorization refusals. Those assertions are separate
 from the compiled mapper's 79 checks.
+
+#### Identical PDF refusal on the updated v4 pin
+
+The mapper built from `2c45620e05f2b5c4bf3a302da42fc79809b16c07` passed
+94 independent assertions on native `d400ab0c18133398da704616c1792933ab2a2e9b`,
+verified on JJ's Datatracker integration branch. Planning and authenticated
+preflight made only GET requests. Both a direct native preview and the
+compiled CLI preview received `409 unsupported_scope` for a PDF identical
+to the stored shared PDF. The CLI exited 2, wrote no preview receipt or
+attempt journal and sent no submission. The sole Document ID, its two
+session link IDs, history, filesystem, BlobDB and downloaded bytes were
+unchanged.
+
+The same fixture accepted a distinct PDF, verified the two document
+histories and five bound downloads, recovered from a lost submission
+response using authenticated GETs, and verified later independent edits.
+The run exited 0, removed its database and reported `cleanup=yes`. The
+runtime containers, fixture directory, temporary build and private logs
+were confirmed removed. The native owner separately reported ten passing
+v4 tests, including direct submit refusal. The mapper runtime was unchanged.
 
 #### Original decision and acceptance criteria
 

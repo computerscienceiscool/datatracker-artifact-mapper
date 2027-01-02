@@ -32,8 +32,9 @@ through GET-only reconciliation. TODO 034 implements the v4 mapper path for a
 bounded PDF split with one peer in the same group and meeting. It preserves
 the owner document and both association IDs, allocates a separate peer
 document with copy provenance, and verifies both documents and five bound
-PDF URLs with authenticated GETs. TODO 034 independently qualified the
-compiled mapper on native `32fde1866`. Additional peers, cross-group scope
+PDF URLs with authenticated GETs. The replacement PDF must differ in bytes
+from the shared PDF. TODO 034 independently qualified the compiled mapper
+on native `d400ab0c1`. Additional peers, cross-group scope
 and other format changes require separate decisions. See
 [the proof](docs/coordination-26-09-status.md)
 and [proposed broader guards](docs/minutes-broader-write-contract.md).
