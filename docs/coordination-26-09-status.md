@@ -22,7 +22,7 @@ TODOs 001–022 retain their recorded scopes.
 | MAP-04 | complete | The offline check passed against Workslides `e3367d9d81985572cde893c67d3bb2ce56016b2f`. Both changed-artifact cases failed with exit 2. Reuse the recipe if the producer contract changes. |
 | MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
 | MAP-06 | complete | [Local TODO 024](../TODO/024-initial-pdf-minutes-adapter.md) implements initial PDF creation only. The compiled adapter passed 35 native checks including a confirmed write and GET-only recovery. Use the documented review chain for eligible PDF plans. |
-| MAP-07 | needs decision | Same-format single-session PDF revisions and TODO 026 read-only impact planning are qualified. [TODO 031](../TODO/031-guarded-minutes-broader-scope.md) completed the guarded TXT-to-PDF increment on native `2f4d8ad1b`, including lost-response recovery. The next candidate is one same-format shared PDF revision limited to a single meeting and owning group, requiring native checks for every affected session and an immutable complete effects list. Replacement and other transitions remain separately scoped. |
+| MAP-07 | needs decision | Same-format single-session PDF revisions and TODO 026 read-only impact planning are qualified. [TODO 031](../TODO/031-guarded-minutes-broader-scope.md) completed guarded TXT-to-PDF on native `2f4d8ad1b`. [TODO 032](../TODO/032-guarded-minutes-writer-ordering.md) tracks the native lock and schedule correction prerequisite for the proposed same-group shared PDF revision. Replacement and other transitions remain separately scoped. |
 | MAP-08 | complete | TXT creation/revision qualified under TODO 025. TODO 030 verified native standalone HTML/HTM creation and same-extension revision on `608c56add`, including normalized storage and downloads, known no-write refusals, a concurrent ordinary writer and GET-only recovery after committed-response loss. Shared/replacement and cross-format execution remain MAP-07. |
 | MAP-09 | deferred | Central 155 needs the archive owner to supply and approve source-to-group/meeting/session mappings, privacy and publication decisions for archive content, and authority to adopt the reviewed artifacts. |
 | MAP-10 | deferred | The capture and hosting owners need to identify the provider and destination, and the authority for publishing or accessing restricted media. The mapper's recording-reference workflow is complete for its bounded scope. |
@@ -111,6 +111,23 @@ the document's owning group and meeting. Existing native authority must hold
 for every affected session. The proposal retains the complete association set,
 one native meeting lock, versioned review, and independent GET-only recovery.
 Replacement, other transitions and cross-group authority remain separate.
+
+### TODO 032 native Minutes removal and schedule freshness
+
+Read-only inspection at native `2af3623b6` confirmed that
+`remove_sessionpresentation` checks the session's permissions, cutoff and
+activity, then deletes the association and creates a removal event outside
+the guarded upload's meeting lock. The ordinary Minutes upload and guarded
+v1/v2 upload paths participate in that lock. The previous proof covers
+ordinary upload ordering and observed fixture traffic. It did not qualify
+concurrent removal or a move between official slots while still scheduled.
+
+The Datatracker owner is correcting the native behavior. The mapper added
+an independent `guard-locks` fixture, pending execution on the corrected
+native commit. It uses actual authorized browser removal and PostgreSQL wait
+evidence to check lock participation. It tests stale schedule and association
+bindings in both v1 and v2 and compares document, associations, revision
+history and stored material before and after each refusal.
 
 ### MAP-07/08 native format and association evidence
 

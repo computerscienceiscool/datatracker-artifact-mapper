@@ -1,5 +1,7 @@
 # TODO index
 
+- [ ] 032 - Verify guarded v1/v2 Minutes removal ordering and schedule drift on the corrected native pin. See [032-guarded-minutes-writer-ordering.md](032-guarded-minutes-writer-ordering.md).
+
 - [ ] 031 - Decide the next guarded Minutes write scope for MAP-07. Start with a standalone TXT-to-PDF revision proposal. See [031-guarded-minutes-broader-scope.md](031-guarded-minutes-broader-scope.md).
 
 - [x] 030 - Qualify the guarded Minutes CLI on native Datatracker for standalone HTML/HTM. See [030-native-guarded-minutes-acceptance.md](030-native-guarded-minutes-acceptance.md).

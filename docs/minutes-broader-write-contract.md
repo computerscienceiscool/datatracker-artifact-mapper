@@ -201,6 +201,13 @@ use authenticated GETs to verify the same document, exact approved link set,
 new revision event, prior PDF, current revisioned PDF and versionless PDF.
 A mismatched after-state leaves the attempt uncertain.
 
+Before this shared scope, qualify TODO 032 on the corrected native pin.
+The ordinary removal path at `2af3623b6` can delete a Minutes association and
+record a removal event outside the upload meeting lock. The independent
+fixture must observe ordinary removal waiting on the corrected lock and
+verify that stale v1/v2 bindings after removal or changes to the official
+timeslot do not publish a revision or material.
+
 Disposable acceptance should cover two eligible links and a successful
 update reaching both, denial for an affected session, concurrently added
 or changed links, a stale ordinary-form race, storage failure, and committed
