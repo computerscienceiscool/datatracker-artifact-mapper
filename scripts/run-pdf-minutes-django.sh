@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# TODO 022. Use a pinned source archive and private network namespaces.
+set -euo pipefail
+umask 077
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+source_repo=${DTMAP_DATATRACKER_SOURCE:-"$repo/../datatracker"}
+revision=dc80ea9dd0847da0eedc375bed22884a6439379f
+binary=$(realpath -- "${1:?Pass a freshly built dtmap binary}")
+app_image=$(docker image inspect -f '{{.Id}}' datatracker-app:latest)
+pg_image=$(docker image inspect -f '{{.Id}}' postgres:17-alpine)
+runtime=$(mktemp -d /tmp/jjparallel-map.XXXXXXXX)
+pg="jjparallel-map-db-${runtime##*.}"
+app="jjparallel-map-app-${runtime##*.}"
+pg_id=
+
+cleanup() {
+    status=$?
+    trap - EXIT
+    cleanup_ok=yes
+    if [[ -n $pg_id ]]; then
+        docker rm -f "$pg_id" >/dev/null || cleanup_ok=no
+    fi
+    if docker container inspect "$app" >/dev/null 2>&1; then
+        cleanup_ok=no
+    fi
+    if [[ $cleanup_ok == yes ]]; then
+        rm -r -- "$runtime" || cleanup_ok=no
+    fi
+    printf 'runtime=%s cleanup=%s status=%s\n' "$runtime" "$cleanup_ok" "$status" >&2
+    [[ $cleanup_ok == yes ]] || exit 1
+    exit "$status"
+}
+trap cleanup EXIT
+
+mkdir "$runtime/source" "$runtime/proof" "$runtime/proof"/{socket,tmp,materials,home,MCP}
+chmod 777 "$runtime/proof/socket"
+git -C "$source_repo" archive "$revision" | tar -x -C "$runtime/source"
+cp "$repo/scripts/fixtures/pdf-minutes-settings.py" "$runtime/proof/settings_pdf_minutes.py"
+cp "$repo/scripts/probe-pdf-minutes-django.py" "$runtime/proof/probe.py"
+
+printf 'datatracker=%s app_image=%s postgres_image=%s\n' "$revision" "$app_image" "$pg_image" >&2
+export PROOF_ROOT="$runtime/proof"
+export FIXTURE_SCRIPT="$repo/scripts/check-minutes-derivatives.py"
+python3 -c 'import os, runpy; from pathlib import Path; runpy.run_path(os.environ["FIXTURE_SCRIPT"])["docx"](Path(os.environ["PROOF_ROOT"]) / "MCP/mcp-fictional.docx")'
+printf '%s\n' '{"source_name":"mcp-fictional","material_kind":"minutes","target":{"base_url":"http://127.0.0.1:18746","group":"map-pdf","meeting":"interim-2027-map-pdf-01","session":"260922"}}' >"$runtime/proof/map.jsonl"
+"$binary" inventory --mcp-root "$runtime/proof/MCP" --output-dir "$runtime/proof/catalog" >&2
+"$binary" minutes plan --mcp-root "$runtime/proof/MCP" \
+    --catalog "$runtime/proof/catalog/catalog.jsonl" --mapping "$runtime/proof/map.jsonl" \
+    --source-name mcp-fictional --minutes-format pdf --publish-minutes-format pdf \
+    --output-dir "$runtime/proof/prepared" >&2
+
+pg_id=$(docker run -d --name "$pg" --network none \
+    --tmpfs /var/lib/postgresql/data:rw,size=384m \
+    --mount "type=bind,source=$runtime/proof/socket,target=/fixture-socket" \
+    -e POSTGRES_USER=jjparallel_map -e POSTGRES_DB=jjparallel_map \
+    -e POSTGRES_HOST_AUTH_METHOD=trust "$pg_image" -c listen_addresses= \
+    -c unix_socket_directories=/var/run/postgresql,/fixture-socket -c shared_buffers=32MB)
+ready=0
+for ((i=0; i<60; i++)); do
+    if docker exec "$pg_id" sh -c '[ "$(cat /proc/1/comm)" = postgres ] && pg_isready -h /fixture-socket -U jjparallel_map -d jjparallel_map' >/dev/null 2>&1; then
+        ready=1
+        break
+    fi
+    sleep 0.5
+done
+[[ $ready == 1 ]]
+docker exec "$pg_id" psql -U jjparallel_map -d template1 -v ON_ERROR_STOP=1 \
+    -c 'CREATE EXTENSION IF NOT EXISTS citext; CREATE EXTENSION IF NOT EXISTS hstore; CREATE EXTENSION IF NOT EXISTS pg_trgm;' >&2
+
+# Create local Django settings in the disposable source copy only.
+printf '%s\n' "SECRET_KEY = 'fictional-disposable-pdf-proof-only'" "SERVER_MODE = 'test'" 'TEST_CODE_COVERAGE_CHECKER = None' >"$runtime/source/ietf/settings_local.py"
+docker run --rm --name "$app" --network none --user "$(id -u):$(id -g)" \
+    --mount "type=bind,source=$runtime/source,target=/workspace,readonly" \
+    --mount "type=bind,source=$runtime/proof,target=/proof" \
+    --workdir /workspace --entrypoint python \
+    -e DTMAP_PDF_MINUTES_PROOF=1 -e DJANGO_SETTINGS_MODULE=settings_pdf_minutes \
+    -e PYTHONPATH=/proof:/workspace:/workspace/ietf:/home/dev/.local/lib/python3.12/site-packages \
+    -e PYTHONDONTWRITEBYTECODE=1 -e HOME=/proof/home -e TMPDIR=/proof/tmp \
+    "$app_image" /proof/probe.py
