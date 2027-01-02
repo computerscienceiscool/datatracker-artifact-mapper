@@ -95,8 +95,26 @@ def qualify(report, check, traffic, signed_in, fixture_client, chair, owner, pee
           and before_owner["link"] != before_peer["link"] and len(before_owner["links"]) == 2
           and before_owner["revision"] == before_peer["revision"] == "00" and before_owner["current"] == fingerprint(old))
 
-    plan, preflight = prepare("replacement", new_bundle, "--replace-peer", str(peer.pk))
     before = affected_state(root)
+    identical = signed_in.post(route + "/replacement/preview", data=fields, headers=headers,
+                               files={"file": ("minutes.pdf", old, "application/pdf")},
+                               timeout=15, allow_redirects=False)
+    check("native identical PDF preview refuses with unsupported_scope", identical.status_code == 409
+          and identical.json() == {"schema_version": 4, "code": "unsupported_scope"})
+    same_plan, same_preflight = prepare("identical replacement", original_bundle, "--replace-peer", str(peer.pk))
+    same_preview = root / "identical-replacement-preview"
+    since = len(traffic)
+    run("identical PDF replacement preview", 2, "guarded-preview", "--preflight", same_preflight,
+        "--cookie-jar", jar, "--output-dir", same_preview, "--confirm-preview")
+    check("identical PDF preview saves no receipt or attempt and emits no submission",
+          not (same_preview / "minutes-guarded-preview.json").exists()
+          and not (same_plan.parent / "minutes-upload-attempt.json").exists()
+          and [hit for hit in traffic[since:] if hit["method"] == "POST"]
+          == [{"method": "POST", "path": minutes_route(owner) + "/replacement/preview", "status": 409}])
+    check("identical PDF refusal preserves the one shared document, both links, exact bytes and history",
+          affected_state(root) == before and snapshot(owner) == before_owner and snapshot(peer) == before_peer)
+
+    plan, preflight = prepare("replacement", new_bundle, "--replace-peer", str(peer.pk))
     receipt = preview("replacement", preflight)
     review = json.loads(receipt.read_text())
     effects = review["replacement_effects"]
