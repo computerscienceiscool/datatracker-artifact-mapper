@@ -105,7 +105,7 @@ func readMinutesUploadPlan(path string) (MinutesUploadPlan, minutes.FileBinding,
 		expected.Blockers = append(expected.Blockers, "pdf_requires_empty_minutes_session")
 	}
 	// Older observations preserve the capability flags recorded before the uploader existed.
-	if !p.UploadImplemented {
+	if !p.UploadImplemented && expected.UploadImplemented {
 		expected.UploadImplemented = false
 		expected.Blockers = append([]string{"minutes_upload_not_implemented"}, expected.Blockers...)
 	}
@@ -141,8 +141,11 @@ func reserveMinutesOutput(root, directory string, protected []string) (string, e
 func newMinutesUploadPlan(input MinutesUploadInput, current *MinutesCurrent, format, checkedAt string) MinutesUploadPlan {
 	p := MinutesUploadPlan{SchemaVersion: 1, Operation: "minutes-upload-plan", Input: input, PublishFormat: format,
 		ProposedAction: "create", FormRoute: "/meeting/" + input.Target.Meeting + "/session/" + input.Target.Session + "/minutes",
-		Current: current, NextRevision: "00", TargetVerifiedOnline: true, UploadImplemented: true, CheckedAt: checkedAt,
+		Current: current, NextRevision: "00", TargetVerifiedOnline: true, UploadImplemented: !guardedOnlyFormat(format), CheckedAt: checkedAt,
 		Blockers: []string{"authenticated_permissions_and_actor_not_checked", "explicit_submission_confirmation_required"}}
+	if guardedOnlyFormat(format) {
+		p.Blockers = append(p.Blockers, "guarded_minutes_preview_required")
+	}
 	if current != nil {
 		p.ProposedAction = "revise"
 		p.NextRevision, _ = followingRevision(current.Revision)
@@ -415,8 +418,9 @@ func PreflightMinutes(o MinutesPreflightOptions) (receiptPath, reportPath string
 	if err != nil || !reflect.DeepEqual(p, fresh) || freshBinding != binding {
 		return "", "", errors.New("saved Minutes plan or provenance changed during preflight")
 	}
-	r := MinutesPreflight{SchemaVersion: 1, Operation: "minutes-authenticated-preflight", Plan: binding, Input: p.Input, Current: current, Actor: actor, Form: form, Authenticated: true, ActorVerified: true, PermissionsChecked: true, UploadImplemented: true, CheckedAt: time.Now().UTC().Format(time.RFC3339Nano), Blockers: []string{}}
-	r.Blockers = preflightBlockers(p, true)
+	implemented := !guardedOnlyFormat(p.PublishFormat)
+	r := MinutesPreflight{SchemaVersion: 1, Operation: "minutes-authenticated-preflight", Plan: binding, Input: p.Input, Current: current, Actor: actor, Form: form, Authenticated: true, ActorVerified: true, PermissionsChecked: true, UploadImplemented: implemented, CheckedAt: time.Now().UTC().Format(time.RFC3339Nano), Blockers: []string{}}
+	r.Blockers = preflightBlockers(p, implemented)
 	data, err := json.MarshalIndent(r, "", "  ")
 	if err != nil {
 		return "", "", err

@@ -73,8 +73,12 @@ func minutesUploadFixtureFor(t *testing.T, base, format string, content []byte) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	extension, _ := minutesUploadFile(format)
-	relative := filepath.ToSlash(filepath.Join("derivatives", format, "minutes"+extension))
+	preparedFormat := format
+	if format == "htm" {
+		preparedFormat = "html"
+	}
+	extension, _ := minutesUploadFile(preparedFormat)
+	relative := filepath.ToSlash(filepath.Join("derivatives", preparedFormat, "minutes"+extension))
 	file := filepath.Join(root, "prepared", relative)
 	if err = os.MkdirAll(filepath.Dir(file), 0700); err != nil {
 		t.Fatal(err)
@@ -85,9 +89,9 @@ func minutesUploadFixtureFor(t *testing.T, base, format string, content []byte) 
 		converter = "libreoffice"
 	}
 	b.Plan.ConversionImplemented = true
-	b.Plan.RequestedFormats = []string{format}
-	b.Plan.PublishFormat = format
-	b.Plan.Derivatives = []minutes.Derivative{{Format: format, Status: "prepared", Converter: minutes.Converter{Name: converter, Path: "/fictional/" + converter, Version: "fictional fixture"}, Files: []minutes.ConvertedFile{{Path: relative, SHA256: minutesHash(content), Bytes: int64(len(content))}}}}
+	b.Plan.RequestedFormats = []string{preparedFormat}
+	b.Plan.PublishFormat = preparedFormat
+	b.Plan.Derivatives = []minutes.Derivative{{Format: preparedFormat, Status: "prepared", Converter: minutes.Converter{Name: converter, Path: "/fictional/" + converter, Version: "fictional fixture"}, Files: []minutes.ConvertedFile{{Path: relative, SHA256: minutesHash(content), Bytes: int64(len(content))}}}}
 	data, err := json.Marshal(b.Plan)
 	if err != nil {
 		t.Fatal(err)
@@ -179,6 +183,11 @@ func minutesServer(t *testing.T, mode string, onFirst func()) *httptest.Server {
 	t.Helper()
 	authenticated := strings.HasPrefix(mode, "authenticated:")
 	mode = strings.TrimPrefix(mode, "authenticated:")
+	extension := ".md"
+	if mode == "revise-html" || mode == "revise-htm" {
+		extension = "." + strings.TrimPrefix(mode, "revise-")
+		mode = "revise"
+	}
 	first := true
 	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" || (!authenticated && r.Header.Get("Cookie") != "") || r.Header.Get("Authorization") != "" {
@@ -268,8 +277,8 @@ func minutesServer(t *testing.T, mode string, onFirst func()) *httptest.Server {
 			if mode == "stale-link" {
 				rev = "01"
 			}
-			rows = []any{map[string]any{"id": 8, "name": "minutes-fictional-cswg", "title": "Fictional minutes", "rev": rev, "group": "/api/v1/group/group/3/", "type": "/api/v1/name/doctypename/" + typ + "/", "uploaded_filename": "minutes-fictional-cswg-00.md"}}
-		case "/meeting/fictional/materials/minutes-fictional-cswg-00.md":
+			rows = []any{map[string]any{"id": 8, "name": "minutes-fictional-cswg", "title": "Fictional minutes", "rev": rev, "group": "/api/v1/group/group/3/", "type": "/api/v1/name/doctypename/" + typ + "/", "uploaded_filename": "minutes-fictional-cswg-00" + extension}}
+		case "/meeting/fictional/materials/minutes-fictional-cswg-00" + extension:
 			_, _ = w.Write([]byte("# Original fictional minutes\n"))
 			return
 		default:

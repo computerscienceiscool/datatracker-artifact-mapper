@@ -25,6 +25,8 @@ type MinutesSubmitOptions struct {
 	Preflight, CookieJar string
 	Confirm              bool
 }
+
+const minutesAttemptFile = "minutes-upload-attempt.json"
 type MinutesRevisionEvent struct {
 	ID   json.Number `json:"id"`
 	By   string      `json:"by"`
@@ -261,7 +263,7 @@ func saveMinutesState(path string, value any, initial bool) (err error) {
 }
 
 func minutesReceipt(dir string, a MinutesAttempt) (MinutesSubmitResult, error) {
-	r := MinutesSubmitResult{AttemptPath: filepath.Join(dir, "minutes-upload-attempt.json"), ReceiptPath: filepath.Join(dir, "minutes-upload-result.json"), ReportPath: filepath.Join(dir, "minutes-upload-result.md"), State: a.State, Verified: a.State == "verified"}
+	r := MinutesSubmitResult{AttemptPath: filepath.Join(dir, minutesAttemptFile), ReceiptPath: filepath.Join(dir, "minutes-upload-result.json"), ReportPath: filepath.Join(dir, "minutes-upload-result.md"), State: a.State, Verified: a.State == "verified"}
 	if err := saveMinutesState(r.ReceiptPath, a, false); err != nil {
 		return r, err
 	}
@@ -373,13 +375,16 @@ func SubmitMinutes(o MinutesSubmitOptions) (MinutesSubmitResult, error) {
 	if err != nil {
 		return MinutesSubmitResult{}, err
 	}
+	if guardedOnlyFormat(p.PublishFormat) {
+		return MinutesSubmitResult{}, errors.New("this Minutes format requires guarded-preview and guarded-upload")
+	}
 	dir := filepath.Dir(r.Plan.Path)
 	lock, err := lockMinutesIntent(dir)
 	if err != nil {
 		return MinutesSubmitResult{}, err
 	}
 	defer lock.Close()
-	attemptPath := filepath.Join(dir, "minutes-upload-attempt.json")
+	attemptPath := filepath.Join(dir, minutesAttemptFile)
 	if _, err = os.Lstat(attemptPath); !os.IsNotExist(err) {
 		return MinutesSubmitResult{}, errors.New("this upload plan already has an attempt; use minutes reconcile --plan and never repeat the POST")
 	}
@@ -481,7 +486,7 @@ func ReconcileMinutes(planPath string) (MinutesSubmitResult, error) {
 		return MinutesSubmitResult{}, err
 	}
 	defer lock.Close()
-	path := filepath.Join(dir, "minutes-upload-attempt.json")
+	path := filepath.Join(dir, minutesAttemptFile)
 	var a MinutesAttempt
 	if _, err = readPrivateMinutesJSON(path, &a); err != nil {
 		return MinutesSubmitResult{}, err

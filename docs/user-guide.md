@@ -217,3 +217,48 @@ After reviewing an upload plan and authenticated preflight, use
 Use `dtmap minutes reconcile --plan ORIGINAL-UPLOAD-PLAN` after uncertainty;
 it makes GET requests only and cannot repeat a POST. Preserve the private attempt
 journal and original inputs. [Complete scope and receipt guide](minutes-upload.md).
+
+## Provisional guarded Minutes commands
+
+Use these commands on a disposable Linux loopback fixture implementing the
+provisional Datatracker Minutes v1 contract. The HTTP fixture covers one
+empty session or one unshared document at the same format. Native Datatracker
+acceptance is pending.
+
+Prepare the HTML derivative with `minutes plan --minutes-format html`. For
+publication planning, select `html` to submit as `minutes.html` or `htm` to
+submit the same prepared bytes as `minutes.htm`. The selected extension is
+part of the reviewed intent and must also match any existing revision.
+Choose new private directories under the fixture workspace.
+
+```sh
+dtmap minutes upload-plan --minutes-plan /work/prepared/minutes-plan.json \
+  --publish-minutes-format html --output-dir /work/upload-plan
+dtmap minutes preflight --plan /work/upload-plan/minutes-upload-plan.json \
+  --output-dir /work/preflight
+dtmap minutes guarded-preview --preflight /work/preflight/minutes-preflight.json \
+  --output-dir /work/preview --confirm-preview
+```
+
+Preview sends the original file to Datatracker for validation. Review
+`minutes-guarded-preview.json`, including `review.source`, `review.normalized`,
+and the actor, revision and links in `review.state`. The source and normalized
+hashes can differ. To confirm one publication, run
+
+```sh
+dtmap minutes guarded-upload --preview /work/preview/minutes-guarded-preview.json \
+  --confirm-upload
+```
+
+The upload renews preview before attempting publication. If the command
+reports uncertainty, keep the original bundles and run
+
+```sh
+dtmap minutes guarded-reconcile --plan /work/upload-plan/minutes-upload-plan.json
+```
+
+Reconciliation checks the native state and revision downloads using GETs. Each
+authenticated command can use `--cookie-jar PRIVATE-FILE` in place of the saved
+loopback login. The JSON result reports `attempt_json`, `state` and `verified`.
+The attempt journal blocks a second submission from the same upload plan.
+[Draft native integration and verification contract](minutes-guarded-client-draft.md).

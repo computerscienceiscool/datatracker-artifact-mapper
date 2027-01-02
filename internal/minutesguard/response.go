@@ -287,9 +287,14 @@ func ReadState(response *http.Response, target Target, actorID string) (State, e
 // ReadPreview checks the supplied response and intentionally discards its
 // transient binding. The draft validators do not send a guarded request.
 func ReadPreview(response *http.Response, before State, source Source, operation string, now time.Time) (Review, error) {
+	preview, err := readPreview(response, before, source, operation, now)
+	return preview.Review, err
+}
+
+func readPreview(response *http.Response, before State, source Source, operation string, now time.Time) (previewResponse, error) {
 	raw, err := boundedJSON(response)
 	if err != nil {
-		return Review{}, err
+		return previewResponse{}, err
 	}
 	var preview previewResponse
 	if response.StatusCode != http.StatusOK || planner.DecodeStrictJSON(raw, &preview) != nil ||
@@ -297,13 +302,13 @@ func ReadPreview(response *http.Response, before State, source Source, operation
 		preview.Operation != operation || preview.Source != source ||
 		!reflect.DeepEqual(preview.State, before) || !validReview(preview.Review) ||
 		!acceptableText(preview.Binding, 4096) {
-		return Review{}, errors.New("guarded preview does not match the expected standalone operation")
+		return previewResponse{}, errors.New("guarded preview does not match the expected standalone operation")
 	}
 	expiry, err := time.Parse(time.RFC3339Nano, preview.ExpiresAt)
 	if err != nil || !strings.HasSuffix(preview.ExpiresAt, "Z") || !expiry.After(now) {
-		return Review{}, errors.New("guarded preview binding is expired or has an invalid UTC expiry")
+		return previewResponse{}, errors.New("guarded preview binding is expired or has an invalid UTC expiry")
 	}
-	return preview.Review, nil
+	return preview, nil
 }
 
 func validReview(r Review) bool {

@@ -17,6 +17,8 @@ type TargetResult struct {
 	Session       string `json:"session"`
 	CheckedAt     string `json:"checked_at"`
 	Message       string `json:"message"`
+	groupID       string
+	meetingID     string
 }
 
 func (s *materialSession) checkTarget() (TargetResult, error) {
@@ -70,6 +72,7 @@ func (s *materialSession) checkTarget() (TargetResult, error) {
 		return fail()
 	}
 	r.Group = groups[0].Acronym
+	r.groupID, r.meetingID = groupID, meetingID
 	r.Status = "verified"
 	r.Message = "Existing session, meeting, and owning group verified at check time. No writes or publication approval; plan verification flags are unchanged."
 	return r, nil

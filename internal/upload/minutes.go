@@ -81,42 +81,58 @@ func minutesUploadFile(format string) (extension, contentType string) {
 		return ".pdf", "application/pdf"
 	case "text":
 		return ".txt", "text/plain"
+	case "html":
+		return ".html", "text/html"
+	case "htm":
+		return ".htm", "text/html"
 	default:
 		return "", ""
 	}
+}
+
+func guardedOnlyFormat(format string) bool {
+	return format == "html" || format == "htm"
 }
 
 func loadMinutesUploadInput(o MinutesUploadOptions) (MinutesUploadInput, []byte, []string, error) {
 	var input MinutesUploadInput
 	extension, _ := minutesUploadFile(o.PublishFormat)
 	if (o.MinutesPlan == "") == (o.SnapshotReceipt == "") || extension == "" {
-		return input, nil, nil, errors.New("upload-plan requires exactly one input and explicit --publish-minutes-format markdown, pdf, or text")
+		return input, nil, nil, errors.New("upload-plan requires exactly one input and explicit --publish-minutes-format markdown, pdf, text, html or htm")
 	}
 	if o.PublishFormat != "markdown" && o.SnapshotReceipt != "" {
-		return input, nil, nil, errors.New("PDF and text require --minutes-plan; received snapshots support markdown only")
+		return input, nil, nil, errors.New("received snapshots support markdown only; other formats require --minutes-plan")
 	}
 	var content []byte
 	var roots []string
 	if o.MinutesPlan != "" {
+		preparedFormat := o.PublishFormat
+		if guardedOnlyFormat(preparedFormat) {
+			preparedFormat = "html"
+		}
 		readPrepared := minutes.ReadPrepared
-		switch o.PublishFormat {
+		switch preparedFormat {
 		case "pdf":
 			readPrepared = minutes.ReadPreparedPDF
 		case "text":
 			readPrepared = minutes.ReadPreparedText
+		case "html":
+			readPrepared = minutes.ReadPreparedHTML
 		}
 		p, err := readPrepared(o.MinutesPlan)
 		if err != nil {
 			return input, nil, nil, err
 		}
 		artifact, selected := p.Markdown, p.MarkdownBytes
-		switch o.PublishFormat {
+		switch preparedFormat {
 		case "pdf":
 			artifact, selected = p.PDF, p.PDFBytes
 		case "text":
 			artifact, selected = p.Text, p.TextBytes
+		case "html":
+			artifact, selected = p.HTML, p.HTMLBytes
 		}
-		if artifact.Path == "" || (p.Plan.PublishFormat != "" && p.Plan.PublishFormat != o.PublishFormat) {
+		if artifact.Path == "" || (p.Plan.PublishFormat != "" && p.Plan.PublishFormat != preparedFormat) {
 			return input, nil, nil, fmt.Errorf("selected prepared %s is unavailable or disagrees with the recorded publication format", o.PublishFormat)
 		}
 		input = MinutesUploadInput{Kind: "prepared-derivative", Binding: p.Binding, SourceRoot: p.Plan.SourceRoot,
@@ -124,11 +140,11 @@ func loadMinutesUploadInput(o MinutesUploadOptions) (MinutesUploadInput, []byte,
 		input.Artifact.Path = filepath.Join(filepath.Dir(p.Binding.Path), artifact.Path)
 		content, roots = selected, []string{p.Plan.SourceRoot, filepath.Dir(p.Binding.Path)}
 		for _, d := range p.Plan.Derivatives {
-			if d.Format != o.PublishFormat || len(d.Files) <= 1 {
+			if d.Format != preparedFormat || len(d.Files) <= 1 {
 				continue
 			}
 			if o.PublishFormat != "markdown" {
-				return input, nil, nil, errors.New("PDF and text upload require a single standalone prepared file")
+				return input, nil, nil, errors.New("the selected upload requires a single standalone prepared file")
 			}
 			input.Issues = append(input.Issues, editor.Issue{Code: "local_assets_not_uploaded"})
 		}
@@ -213,7 +229,7 @@ func (s *materialSession) observeMinutes(target planner.MappedTarget) (*MinutesC
 		return nil, err
 	}
 	ext := filepath.Ext(d.UploadedFilename)
-	if (ext != ".md" && ext != ".txt" && ext != ".html" && ext != ".pdf") || d.UploadedFilename != d.Name+"-"+d.Rev+ext {
+	if (ext != ".md" && ext != ".txt" && ext != ".html" && ext != ".htm" && ext != ".pdf") || d.UploadedFilename != d.Name+"-"+d.Rev+ext {
 		return nil, errors.New("unsupported current Minutes filename")
 	}
 	all, err := currentList[minutesPresentation](s, "/api/v1/meeting/sessionpresentation/?document__name="+name+"&limit=100")
@@ -250,7 +266,7 @@ func (s *materialSession) observeMinutes(target planner.MappedTarget) (*MinutesC
 	}
 	sort.Slice(current.Links, func(i, j int) bool { return current.Links[i].Session < current.Links[j].Session })
 	raw, err := s.get("/meeting/"+target.Meeting+"/materials/"+d.UploadedFilename, 64<<20)
-	if err != nil || len(raw) == 0 {
+	if err != nil || (len(raw) == 0 && ext != ".html" && ext != ".htm") {
 		return nil, errors.New("current Minutes bytes could not be read")
 	}
 	current.SHA256, current.Bytes = minutesHash(raw), int64(len(raw))

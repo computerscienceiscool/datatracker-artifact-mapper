@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/textproto"
 	"path"
+	"time"
 )
 
 func minutesRoute(target Target) string {
@@ -34,11 +35,37 @@ func StateRequest(ctx context.Context, target Target) (*http.Request, error) {
 // PreviewRequest prepares the separate file transfer to the preview endpoint.
 // The caller must obtain explicit consent before sending the request.
 func PreviewRequest(ctx context.Context, before State, source Source, content []byte, csrf string) (*http.Request, error) {
-	if !validState(before) || !supportedStandalone(before) || !validSource(source) || !acceptableText(csrf, 256) {
-		return nil, errors.New("invalid guarded preview state, source, or CSRF token")
+	if !validState(before) || !supportedStandalone(before) {
+		return nil, errors.New("invalid guarded preview state")
 	}
 	if before.Document != nil && before.Document.Output.Extension != path.Ext(source.Filename) {
 		return nil, errors.New("guarded preview cannot change the stored extension")
+	}
+	return minutesMultipartRequest(ctx, before.Target, source, content, csrf, "/preview")
+}
+
+// SubmissionRequest consumes a fresh preview and transfers its binding only
+// to the exact guarded request. The caller must durably record the attempt
+// before sending it and must never resend it.
+func SubmissionRequest(ctx context.Context, reviewed Review, fresh *http.Response, content []byte, csrf string, now time.Time) (*http.Request, error) {
+	preview, err := readPreview(fresh, reviewed.State, reviewed.Source, reviewed.Operation, now)
+	if err != nil {
+		return nil, err
+	}
+	if err = RequireEquivalentPreview(reviewed, preview.Review); err != nil {
+		return nil, err
+	}
+	request, err := minutesMultipartRequest(ctx, reviewed.State.Target, reviewed.Source, content, csrf, "")
+	if err != nil {
+		return nil, err
+	}
+	request.Header.Set("Datatracker-Minutes-Preview", preview.Binding)
+	return request, nil
+}
+
+func minutesMultipartRequest(ctx context.Context, target Target, source Source, content []byte, csrf, suffix string) (*http.Request, error) {
+	if !validSource(source) || !acceptableText(csrf, 256) {
+		return nil, errors.New("invalid guarded Minutes source or CSRF token")
 	}
 	if int64(len(content)) != source.Bytes {
 		return nil, errors.New("guarded preview input differs from the source fingerprint")
@@ -65,15 +92,15 @@ func PreviewRequest(ctx context.Context, before State, source Source, content []
 	if err = writer.Close(); err != nil {
 		return nil, err
 	}
-	form := before.Target.Origin + minutesRoute(before.Target)
-	request, err := http.NewRequestWithContext(ctx, http.MethodPost, form+"/preview", &body)
+	form := target.Origin + minutesRoute(target)
+	request, err := http.NewRequestWithContext(ctx, http.MethodPost, form+suffix, &body)
 	if err != nil {
 		return nil, err
 	}
 	request.GetBody = nil
 	request.Header.Set("Accept", "application/json")
 	request.Header.Set("Content-Type", writer.FormDataContentType())
-	request.Header.Set("Origin", before.Target.Origin)
+	request.Header.Set("Origin", target.Origin)
 	request.Header.Set("Referer", form)
 	return request, nil
 }

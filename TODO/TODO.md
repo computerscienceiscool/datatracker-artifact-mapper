@@ -1,5 +1,7 @@
 # TODO index
 
+- [x] 029 - Integrate and test standalone guarded Minutes CLI against provisional v1 HTTP fixtures. Native acceptance remains MAP-08. See [029-guarded-minutes-cli-fixture.md](029-guarded-minutes-cli-fixture.md).
+
 - [x] 028 - Prepare and test guarded Minutes state, preview and exact revision requests. See [028-guarded-minutes-requests.md](028-guarded-minutes-requests.md).
 
 - [x] 027 - Test the draft guarded Minutes response contract without live requests. Native integration remains gated. See [027-guarded-minutes-client.md](027-guarded-minutes-client.md).

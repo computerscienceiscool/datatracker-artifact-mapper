@@ -3,12 +3,13 @@
 TODO 027 prepares mapper-side validation for the provisional Datatracker
 proposal at `88631afdb`. The Datatracker worker confirmed the field grouping,
 canonical decimal strings and provisional `Datatracker-Minutes-Preview`
-header for mock fixtures. The draft awaits JJ's scope and implementation
-approval and a native conformance run.
+header for fixtures. Mapper CLI wiring is exercised against a local HTTP
+server under TODO 029. Native conformance requires an implemented pin.
 
 `internal/minutesguard` prepares requests and consumes supplied HTTP responses.
-It executes no HTTP requests. The existing CLI and native upload adapter do
-not call it. The fixtures construct responses and inspect requests in memory.
+The guarded CLI calls it through the existing authenticated loopback client.
+The established uploader uses its existing separate form path. Both writers
+use the same lock and attempt file for one retained upload plan.
 
 TODO 028 adds requests for the local state GET, explicit multipart preview
 and exact revision downloads. Preview verifies the source size and digest
@@ -17,6 +18,14 @@ The caller must use the existing authenticated loopback client and explicitly
 authorize preview transfer. The request is sent to `/minutes/preview` and
 has no replay body or binding header. Recovery GETs require the canonical
 revision and extension with explicit media type and identity encoding.
+
+The guarded commands revalidate the upload plan and preflight, including
+actor, target, native form and standalone scope. Upload obtains a fresh
+preview and compares the complete non-secret review. It places the fresh
+binding on the one guarded request, saves durable uncertainty before sending,
+and reconciles through authenticated state and exact material GETs. A
+structured pre-mutation refusal survives in the journal and does not open a
+retry. See the [command examples](user-guide.md#provisional-guarded-minutes-commands).
 
 ## Candidate response fields exercised by fixtures
 
@@ -66,16 +75,21 @@ The stored extension distinguishes `.html` and `.htm`.
 
 ## Native integration dependency
 
-The Datatracker owner needs approval to implement authenticated state and
-non-mutating preview and the opt-in guarded POST. The proposal requires the
+The Datatracker owner needs to deliver authenticated state, non-mutating
+preview and the opt-in guarded POST. The proposal requires the
 native form and guarded path to participate in the same lock and reject
 stale coordinates and sanitizer identity before any side effect. The mapper
 then needs the implemented wire contract, disposable verification of the
 preview-to-material bytes (including charset, extension and content
 negotiation), and native stale-state, concurrent ordinary-form, and
-storage/response failure tests. The guarded binding can then pass transiently
-from renewed preview to the one confirmed request. It stays out of plans
-and receipts.
+storage/response failure tests. Use the exact implemented fork pin and
+separate disposable mapper state. Build `dtmap` from its published commit and
+run both HTML and HTM through initial and same-format revision command
+sequences in the guide. Assert canonical identity, actual actor, the sole
+link, old and normalized new bytes, rejected-state invariants, the one-attempt
+marker, and GET-only recovery after losing a committed response. Include the
+pinned native Markdown/PDF/TXT regression checks. Record pins, request counts,
+and cleanup without retaining bindings or credentials.
 
 No mock test proves a deployed endpoint, sanitizer equivalence, or atomic
 server behavior. The first proposal is standalone only. Authorization and

@@ -6,8 +6,9 @@ Overall mapper work is incomplete. MAP-01–06 are complete. The single-session
 PDF revision and TXT phases of MAP-07/08 are implemented and qualified under
 TODO 025. Read-only broader impact planning is implemented under TODO 026.
 TODOs 027 and 028 check draft responses and prepare state, preview and exact
-revision requests offline. Remaining MAP-07/08 native integration and
-broader write acceptance are blocked on the Datatracker decisions below.
+revision requests offline. TODO 029 runs the guarded CLI through the
+provisional v1 HTTP fixture. Remaining MAP-07/08 native integration and
+broader write acceptance depend on the Datatracker interfaces below.
 MAP-09 and MAP-10 remain deferred pending external owner decisions.
 
 Local TODO 023 tracks MAP-01–05. Local TODO 024 tracks MAP-06. Local
@@ -22,7 +23,7 @@ TODOs 001–022 retain their recorded scopes.
 | MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
 | MAP-06 | complete | [Local TODO 024](../TODO/024-initial-pdf-minutes-adapter.md) implements initial PDF creation only. The compiled adapter passed 35 native checks including a confirmed write and GET-only recovery. Use the documented review chain for eligible PDF plans. |
 | MAP-07 | in progress | Same-format single-session PDF revisions and TODO 026 read-only impact planning are qualified. TODO 027 mock checks passed for event, actor, association, revision and old/new bytes. Remaining execution is blocked pending the allowed shared, replacement and format-transition scopes and a native contract that can bind all effects and authority. |
-| MAP-08 | in progress | TXT creation/revision are qualified. TODO 027 mock validation passed for separate source/normalized representations, expiry, exact media and recovery. TODO 028 exercises fingerprint-bound multipart preview and exact revision requests offline. HTML/HTM delivery is blocked pending approval, implementation and native proof of the Datatracker state, preview and conditional write interface proposed at `88631afdb`. |
+| MAP-08 | in progress | TXT creation/revision are native-qualified. TODOs 027–029 exercise the guarded HTML/HTM path through provisional HTTP fixtures and the compiled CLI. Native delivery needs an implemented Datatracker state, preview and conditional write interface at a known pin, followed by joint disposable qualification. |
 | MAP-09 | deferred | Central 155 needs owner-reviewed mappings, privacy decisions and adoption authority for real archive material. |
 | MAP-10 | deferred | Media capture, hosting, restricted-material access and destination decisions belong to their owners. The existing reference workflow retains its current scope. |
 
@@ -223,6 +224,40 @@ was removed at command exit. The Datatracker owner confirmed the native
 proposal still awaits JJ's approval and that `5894a6f4c` has no implementation
 or wire changes. Once the owner can supply an implemented pin, check the
 request/response round trip in independent native disposable acceptance.
+
+### TODO 029 guarded Minutes CLI and provisional HTTP proof
+
+The opt-in `guarded-preview`, `guarded-upload` and `guarded-reconcile`
+commands reuse authenticated preflight, exact target and actor checks, and
+the original plan's lock and one-attempt journal. An `.html` or `.htm`
+selection binds a standalone prepared HTML file. Legacy upload refuses those
+formats. The renewed preview must match the reviewed state, source and
+normalized representation before the guarded POST. The binding is sent only
+in the one request header. Recovery uses authenticated state and exact
+revision GETs and retains earlier verified evidence if a later read diverges.
+
+Local HTTP fixtures passed creation and same-format revision for both
+extensions. They also passed occupied state, changed normalization, stale
+source, structured refusal, concurrent repeat, wrong downloaded bytes and
+lost response. The compiled CLI separately exercised an HTM revision, two
+previews, one committed fixture write with its response dropped, and GET-only
+recovery of both revision downloads. The fixture checks the CSRF field,
+auth cookie, transient binding, actual actor, revision and sole association.
+No native Datatracker, archive write, deployment or shared environment was
+used in this proof.
+
+The first full Go run failed on the existing help test's `GET-only` wording.
+The restored wording passed in the subsequent run. `go test ./...`,
+`go test -race ./...`, `go vet ./...` and `go build ./...` then exited 0.
+The compiled CLI proof ran under `DTMAP_GUARDED_FIXTURE_BINARY` against the
+temporary `go build -trimpath` output. Fixture servers and temporary files
+were closed or removed. [Commands and recovery](user-guide.md#provisional-guarded-minutes-commands).
+
+The Datatracker owner confirmed the provisional multipart fields and header,
+with no native implementation pin yet. Qualify the implemented state,
+preview and conditional write in an isolated mapper environment, including
+competing ordinary UI writes and native storage failures. Shared/replacement
+and cross-format writes require a separate effects and authority contract.
 
 ### MAP-04 Workslides selected-path proof
 
