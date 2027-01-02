@@ -5,15 +5,20 @@ delivered commands and their qualification limits. Local TODO 016 delivered
 the confirmed Linux, single-session Markdown Minutes adapter, including
 creation and revision of unshared Markdown, authenticated GET-only preflight,
 and GET-only reconciliation. The generic `plan --kind minutes` remains an
-offline description. Use `minutes upload-plan --publish-minutes-format markdown`
-for the separate reviewed submission chain.
+offline description. Use `minutes upload-plan` with one explicit
+`--publish-minutes-format markdown` or `--publish-minutes-format pdf` for
+the separate reviewed submission chain.
 
 PDF, Markdown, HTML and text derivatives can be prepared offline. Initial
 native PDF creation is qualified on two pinned disposable Datatracker
 revisions, with revision `00`, one session association, actor evidence and
-byte-identical download. The confirmed mapper adapter accepts Markdown.
+byte-identical download. Local TODO 024 qualified the Go adapter for one
+existing empty session and a hash-bound prepared PDF on Linux and loopback.
+The authenticated preflight and confirmed write recheck the target, actor,
+form, and continued absence of Minutes, and use the existing durable attempt
+guard and GET-only recovery. Snapshot intake remains Markdown-only.
 PDF revisions, shared or replacement execution, and alternate-format
-submission remain outside its scope. See [the native proof](docs/coordination-26-09-status.md).
+submission remain outside its scope. See [the proof](docs/coordination-26-09-status.md).
 
 **Historical implementation context:** The initial offline presentation planner is
 implemented, and the reviewed explicit local slide-proposal uploader is now

@@ -15,19 +15,30 @@ import (
 )
 
 // Prepared is a checked view of a saved Minutes bundle, not publication approval.
-// Bytes are retained for the selected Markdown so callers need not reopen it.
+// The requested main artifact is retained so callers need not reopen it.
 type Prepared struct {
 	Plan            Plan
 	Binding         FileBinding
 	EvidenceBinding FileBinding
 	Markdown        ConvertedFile
 	MarkdownBytes   []byte
+	PDF             ConvertedFile
+	PDFBytes        []byte
 }
 
 // ReadPrepared reuses Build's source/catalog/map validation without converting
 // or contacting a service. Hashes bind evidence; they do not authenticate a
 // human reviewer or prove that conversion preserved all source content.
 func ReadPrepared(path string) (Prepared, error) {
+	return readPrepared(path, "markdown")
+}
+
+// ReadPreparedPDF validates the same bundle and retains the selected PDF.
+func ReadPreparedPDF(path string) (Prepared, error) {
+	return readPrepared(path, "pdf")
+}
+
+func readPrepared(path, selectedFormat string) (Prepared, error) {
 	raw, binding, err := readInput(path, 4<<20)
 	if err != nil {
 		return Prepared{}, err
@@ -98,9 +109,13 @@ func ReadPrepared(path string) (Prepared, error) {
 			if err != nil || int64(len(data)) != file.Bytes || digest(data) != file.SHA256 {
 				return Prepared{}, errors.New("prepared derivative file is missing or changed")
 			}
-			if file.Path == mainPath && d.Format == "markdown" {
-				result.Markdown = file
-				result.MarkdownBytes = data
+			if file.Path == mainPath && d.Format == selectedFormat {
+				switch d.Format {
+				case "markdown":
+					result.Markdown, result.MarkdownBytes = file, data
+				case "pdf":
+					result.PDF, result.PDFBytes = file, data
+				}
 			}
 		}
 		if !seen[mainPath] {

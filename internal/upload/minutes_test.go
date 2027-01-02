@@ -21,6 +21,11 @@ import (
 // installation. These tests exercise revalidation/planning, not conversion.
 func minutesUploadFixture(t *testing.T, base string, content []byte) MinutesUploadOptions {
 	t.Helper()
+	return minutesUploadFixtureFor(t, base, "markdown", content)
+}
+
+func minutesUploadFixtureFor(t *testing.T, base, format string, content []byte) MinutesUploadOptions {
+	t.Helper()
 	root := t.TempDir()
 	archive := filepath.Join(root, "MCP")
 	if err := os.Mkdir(archive, 0700); err != nil {
@@ -68,21 +73,49 @@ func minutesUploadFixture(t *testing.T, base string, content []byte) MinutesUplo
 	if err != nil {
 		t.Fatal(err)
 	}
-	md := filepath.Join(root, "prepared", "derivatives", "markdown", "minutes.md")
-	if err = os.MkdirAll(filepath.Dir(md), 0700); err != nil {
+	extension, _ := minutesUploadFile(format)
+	relative := filepath.ToSlash(filepath.Join("derivatives", format, "minutes"+extension))
+	file := filepath.Join(root, "prepared", relative)
+	if err = os.MkdirAll(filepath.Dir(file), 0700); err != nil {
 		t.Fatal(err)
 	}
-	write(md, content)
+	write(file, content)
+	converter := "pandoc"
+	if format == "pdf" {
+		converter = "libreoffice"
+	}
 	b.Plan.ConversionImplemented = true
-	b.Plan.RequestedFormats = []string{"markdown"}
-	b.Plan.PublishFormat = "markdown"
-	b.Plan.Derivatives = []minutes.Derivative{{Format: "markdown", Status: "prepared", Converter: minutes.Converter{Name: "pandoc", Path: "/fictional/pandoc", Version: "fictional fixture"}, Files: []minutes.ConvertedFile{{Path: "derivatives/markdown/minutes.md", SHA256: minutesHash(content), Bytes: int64(len(content))}}}}
+	b.Plan.RequestedFormats = []string{format}
+	b.Plan.PublishFormat = format
+	b.Plan.Derivatives = []minutes.Derivative{{Format: format, Status: "prepared", Converter: minutes.Converter{Name: converter, Path: "/fictional/" + converter, Version: "fictional fixture"}, Files: []minutes.ConvertedFile{{Path: relative, SHA256: minutesHash(content), Bytes: int64(len(content))}}}}
 	data, err := json.Marshal(b.Plan)
 	if err != nil {
 		t.Fatal(err)
 	}
 	write(path, data)
-	return MinutesUploadOptions{MinutesPlan: path, PublishFormat: "markdown", OutputDir: filepath.Join(root, "upload-plan")}
+	return MinutesUploadOptions{MinutesPlan: path, PublishFormat: format, OutputDir: filepath.Join(root, "upload-plan")}
+}
+
+func TestPDFUploadInputRequiresPreparedBinaryAndMatchingSelection(t *testing.T) {
+	const origin = "http://127.0.0.1:18746"
+	const payload = "%PDF-1.4\n\x00\xff\n"
+	opts := minutesUploadFixtureFor(t, origin, "pdf", []byte(payload))
+	input, content, _, err := loadMinutesUploadInput(opts)
+	if err != nil || string(content) != payload || input.Artifact.SHA256 != minutesHash(content) || len(input.Issues) != 0 {
+		t.Fatalf("binary PDF was not bound unchanged: %v", err)
+	}
+	opts.PublishFormat = "markdown"
+	if _, _, _, err = loadMinutesUploadInput(opts); err == nil {
+		t.Fatal("Markdown accepted a prepared PDF selection")
+	}
+	opts = MinutesUploadOptions{SnapshotReceipt: opts.MinutesPlan, PublishFormat: "pdf"}
+	if _, _, _, err = loadMinutesUploadInput(opts); err == nil || !strings.Contains(err.Error(), "snapshots support markdown only") {
+		t.Fatalf("PDF accepted a snapshot input: %v", err)
+	}
+	opts = minutesUploadFixtureFor(t, origin, "pdf", []byte("wrong signature"))
+	if _, _, _, err = loadMinutesUploadInput(opts); err == nil || !strings.Contains(err.Error(), "%PDF-") {
+		t.Fatalf("invalid PDF signature accepted: %v", err)
+	}
 }
 
 func minutesServer(t *testing.T, mode string, onFirst func()) *httptest.Server {

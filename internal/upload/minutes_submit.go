@@ -146,6 +146,9 @@ func openMinutesSession(p MinutesUploadPlan, cookies string) (*materialSession, 
 }
 
 func checkedSubmit(s *materialSession, r MinutesPreflight, p MinutesUploadPlan, binding minutes.FileBinding) ([]byte, string, error) {
+	if p.PublishFormat == "pdf" && (p.Current != nil || p.NextRevision != "00" || p.ProposedAction != "create") {
+		return nil, "", errors.New("initial PDF upload requires a session without Minutes; existing material cannot be revised or replaced")
+	}
 	if len(p.Input.Issues) > 0 || (p.Current != nil && (len(p.Current.Links) != 1 || filepath.Ext(p.Current.UploadedFilename) != ".md")) {
 		return nil, "", errors.New("submission supports unshared standalone Markdown only; content, shared scope and format changes require separate review")
 	}
@@ -186,9 +189,12 @@ func checkedSubmit(s *materialSession, r MinutesPreflight, p MinutesUploadPlan, 
 	if err != nil || freshBinding != binding || !reflect.DeepEqual(fresh, p) {
 		return nil, "", errors.New("Minutes plan or source changed before submission")
 	}
-	_, content, _, err := loadMinutesUploadInput(opts)
+	input, content, _, err := loadMinutesUploadInput(opts)
 	if err != nil {
 		return nil, "", err
+	}
+	if !reflect.DeepEqual(input, p.Input) {
+		return nil, "", errors.New("selected Minutes input changed before submission")
 	}
 	// Reuse the validated form bytes, keeping the CSRF token transient. Other
 	// forms on the page (including logout) must not supply this token.
@@ -309,7 +315,8 @@ func (s *materialSession) minutesOutcome(a MinutesAttempt) MinutesOutcome {
 		return o
 	}
 	o.Classification = "needs-review"
-	if current == nil || current.Revision != p.NextRevision || current.SHA256 != p.Input.Artifact.SHA256 || current.Bytes != p.Input.Artifact.Bytes || filepath.Ext(current.UploadedFilename) != ".md" || len(current.Links) != 1 || current.Links[0].Session != p.Input.Target.Session {
+	extension, _ := minutesUploadFile(p.PublishFormat)
+	if current == nil || current.Revision != p.NextRevision || current.SHA256 != p.Input.Artifact.SHA256 || current.Bytes != p.Input.Artifact.Bytes || filepath.Ext(current.UploadedFilename) != extension || len(current.Links) != 1 || current.Links[0].Session != p.Input.Target.Session {
 		o.Message = "Observed revision, bytes or links do not match the one intended change."
 		return o
 	}
@@ -394,8 +401,9 @@ func SubmitMinutes(o MinutesSubmitOptions) (MinutesSubmitResult, error) {
 		return MinutesSubmitResult{}, err
 	}
 	partHeader := make(textproto.MIMEHeader)
-	partHeader.Set("Content-Disposition", `form-data; name="file"; filename="minutes.md"`)
-	partHeader.Set("Content-Type", "text/plain")
+	extension, contentType := minutesUploadFile(p.PublishFormat)
+	partHeader.Set("Content-Disposition", `form-data; name="file"; filename="minutes`+extension+`"`)
+	partHeader.Set("Content-Type", contentType)
 	part, err := writer.CreatePart(partHeader)
 	if err != nil {
 		return MinutesSubmitResult{}, err
@@ -423,6 +431,13 @@ func SubmitMinutes(o MinutesSubmitOptions) (MinutesSubmitResult, error) {
 	response, postErr := s.client.Do(request)
 	if postErr == nil {
 		a.HTTPStatus = response.StatusCode
+		if p.PublishFormat == "pdf" && (a.HTTPStatus == 302 || a.HTTPStatus == 303) {
+			redirect, locationErr := response.Location()
+			expected := p.Input.Target.BaseURL + "/meeting/" + p.Input.Target.Meeting + "/session/" + p.Input.Target.Group
+			if locationErr != nil || redirect.String() != expected {
+				postErr = errors.New("PDF submission did not redirect to the intended session")
+			}
+		}
 		_, readErr := io.Copy(io.Discard, io.LimitReader(response.Body, 64<<10))
 		closeErr := response.Body.Close()
 		if readErr != nil || closeErr != nil {

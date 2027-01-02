@@ -1,5 +1,7 @@
 # TODO index
 
+- [x] 024 - Implement and qualify initial PDF Minutes creation (MAP-06). The isolated native proof passed 35 checks and confirmed GET-only recovery. See [024-initial-pdf-minutes-adapter.md](024-initial-pdf-minutes-adapter.md).
+
 - [x] 023 - Reconcile capability contracts and qualify Workslides/current-fork interoperability. See [023-coordination-follow-through.md](023-coordination-follow-through.md).
 
 - [x] 022 - Qualify native PDF Minutes creation in an isolated Datatracker. One native POST and 24 checks confirmed revision 00, attribution and exact PDF bytes. See [022-native-pdf-minutes-qualification.md](022-native-pdf-minutes-qualification.md).

@@ -8,6 +8,8 @@ revision=${DTMAP_DATATRACKER_REVISION:-dc80ea9dd0847da0eedc375bed22884a6439379f}
 [[ $revision =~ ^[0-9a-f]{40}$ ]]
 [[ $(git -C "$source_repo" rev-parse --verify "$revision^{commit}") == "$revision" ]]
 binary=$(realpath -- "${1:?Pass a freshly built dtmap binary}")
+mode=${2:-native}
+[[ $mode == native || $mode == adapter ]]
 app_image=$(docker image inspect -f '{{.Id}}' "${DTMAP_APP_IMAGE:-datatracker-app:latest}")
 pg_image=$(docker image inspect -f '{{.Id}}' "${DTMAP_POSTGRES_IMAGE:-postgres:17-alpine}")
 runtime=$(mktemp -d /tmp/jjparallel-map.XXXXXXXX)
@@ -39,6 +41,10 @@ chmod 777 "$runtime/proof/socket"
 git -C "$source_repo" archive "$revision" | tar -x -C "$runtime/source"
 cp "$repo/scripts/fixtures/pdf-minutes-settings.py" "$runtime/proof/settings_pdf_minutes.py"
 cp "$repo/scripts/probe-pdf-minutes-django.py" "$runtime/proof/probe.py"
+if [[ $mode == adapter ]]; then
+    cp "$repo/scripts/probe-pdf-minutes-adapter.py" "$runtime/proof/pdf_adapter_probe.py"
+    cp "$binary" "$runtime/proof/dtmap"
+fi
 
 printf 'datatracker=%s app_image=%s postgres_image=%s\n' "$revision" "$app_image" "$pg_image" >&2
 export PROOF_ROOT="$runtime/proof"
@@ -50,6 +56,13 @@ printf '%s\n' '{"source_name":"mcp-fictional","material_kind":"minutes","target"
     --catalog "$runtime/proof/catalog/catalog.jsonl" --mapping "$runtime/proof/map.jsonl" \
     --source-name mcp-fictional --minutes-format pdf --publish-minutes-format pdf \
     --output-dir "$runtime/proof/prepared" >&2
+if [[ $mode == adapter ]]; then
+    printf '%s\n' '{"source_name":"mcp-fictional","material_kind":"minutes","target":{"base_url":"http://127.0.0.1:18746","group":"map-pdf","meeting":"interim-2027-map-pdf-02","session":"260923"}}' >"$runtime/proof/map-lost.jsonl"
+    "$binary" minutes plan --mcp-root "$runtime/proof/MCP" \
+        --catalog "$runtime/proof/catalog/catalog.jsonl" --mapping "$runtime/proof/map-lost.jsonl" \
+        --source-name mcp-fictional --minutes-format pdf --publish-minutes-format pdf \
+        --output-dir "$runtime/proof/prepared-lost" >&2
+fi
 
 pg_id=$(docker run -d --name "$pg" --network none \
     --tmpfs /var/lib/postgresql/data:rw,size=384m \
@@ -74,8 +87,10 @@ printf '%s\n' "SECRET_KEY = 'fictional-disposable-pdf-proof-only'" "SERVER_MODE 
 docker run --rm --name "$app" --network none --user "$(id -u):$(id -g)" \
     --mount "type=bind,source=$runtime/source,target=/workspace,readonly" \
     --mount "type=bind,source=$runtime/proof,target=/proof" \
+    --mount "type=bind,source=$runtime/proof,target=$runtime/proof" \
     --workdir /workspace --entrypoint python \
     -e DTMAP_PDF_MINUTES_PROOF=1 -e DJANGO_SETTINGS_MODULE=settings_pdf_minutes \
+    -e DTMAP_PDF_MODE="$mode" -e DTMAP_BUNDLE_ROOT="$runtime/proof" \
     -e PYTHONPATH=/proof:/workspace:/workspace/ietf:/home/dev/.local/lib/python3.12/site-packages \
     -e PYTHONDONTWRITEBYTECODE=1 -e HOME=/proof/home -e TMPDIR=/proof/tmp \
     "$app_image" /proof/probe.py

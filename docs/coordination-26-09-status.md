@@ -2,17 +2,17 @@
 
 ## Coordination worklist
 
-Local TODO 023 tracks MAP-01–05. Local TODOs 001–022 retain their
-recorded scopes. Conditional items require their own assignments.
+Local TODO 023 tracks MAP-01–05. Local TODO 024 tracks MAP-06. Local
+TODOs 001–022 retain their recorded scopes.
 
 | Item | Status | Evidence and next action |
 | --- | --- | --- |
 | MAP-01 | complete | Verified GitHub identity `computerscienceiscool`, push permission and default `main` on the configured JJ-owned mapper repository. The fast-forward push and remote query both exited 0. Remote `main` resolved to TODO 022 at `38d547871b04f8a0892d1fd9f94e6c6658ca648b` immediately afterward. |
-| MAP-02 | complete | [README](../README.md) and [SPECIFICATION](../SPECIFICATION.md) describe the delivered Markdown adapter and separate native PDF proof. |
+| MAP-02 | complete | [README](../README.md) and [SPECIFICATION](../SPECIFICATION.md) describe the delivered Markdown adapter and scoped initial PDF adapter. Historical native PDF proof remains recorded. |
 | MAP-03 | complete | The [artifact capability matrix](artifact-capabilities.md) separates formats, offline operations, native evidence, authenticated checks, confirmed writes and recovery. |
 | MAP-04 | complete | The offline check passed against Workslides `e3367d9d81985572cde893c67d3bb2ce56016b2f`. Both changed-artifact cases failed with exit 2. Reuse the recipe if the producer contract changes. |
 | MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
-| MAP-06 | needs decision | Assign or defer a Linux, loopback, initial PDF Minutes adapter for one existing empty session. See the exact proposal below. |
+| MAP-06 | complete | [Local TODO 024](../TODO/024-initial-pdf-minutes-adapter.md) implements initial PDF creation only. The compiled adapter passed 35 native checks including a confirmed write and GET-only recovery. Use the documented review chain for eligible PDF plans. |
 | MAP-07 | deferred | PDF revisions, shared/replacement and format changes require an explicit scope and separate native evidence for document identities and affected links. |
 | MAP-08 | deferred | Select a concrete additional format first. HTML needs a normalization/verification contract. TXT needs actual native form and download evidence. |
 | MAP-09 | deferred | Central 155 needs owner-reviewed mappings, privacy decisions and adoption authority for real archive material. |
@@ -69,20 +69,58 @@ and filesystem searches found no owned containers or directories.
 This evidence covers the pinned sources and fixture. Deployment compatibility
 requires its own verification.
 
-### MAP-06 decision
+### MAP-06 implemented and qualified
 
-Approve or defer an adapter for **initial PDF creation in one existing empty
-session**. If assigned, allow exactly one explicit
-`--publish-minutes-format pdf` for a hash-bound prepared PDF and keep snapshot
-intake Markdown-only. Bind the target and absence of Minutes in the reviewed
-plan. Recheck the actual actor, form and empty target at authenticated
-preflight and immediately before confirmed submission. Send `minutes.pdf`
-as `application/pdf` after arming the durable one-attempt guard. Verify
-canonical identity, active revision `00`, sole link, actor and download bytes.
-Qualify stale inputs, occupied sessions, concurrent repeat and response loss
-with fictional trials and GET-only reconciliation. Preserve Markdown behavior
-and reviewed historical inputs. PDF revisions, shared/replacement, format
-changes and deployment remain separate.
+JJ assigned [TODO 024](../TODO/024-initial-pdf-minutes-adapter.md). The
+[upload contract](minutes-upload.md) covers explicit `pdf` selection from one
+hash-bound prepared PDF up to 4 MiB, Linux and loopback, and initial creation
+at `00` in one existing empty session. Snapshot intake remains Markdown.
+The anonymous plan binds the explicit format, artifact and exact target.
+Authenticated preflight and final submission recheck provenance, the actual
+Person, native form, and that the target still has no Minutes.
+Confirmation arms the durable per-plan attempt before sending `minutes.pdf`
+as `application/pdf`. Canonical identity, active revision `00`, sole
+association, revision actor and exact downloaded bytes are verified through
+the existing observation chain. A PDF plan for an occupied target is blocked
+without a proposed revision. The native form has no atomic expected-state
+condition across clients. MAP-07–10 retain their deferred boundaries.
+
+#### MAP-06 compiled adapter evidence
+
+Mapper base `396f41bfc92282c9cb950a62a836a37ffcac97fd` plus the TODO 024
+changes. `go build -o "$proof_build/dtmap" ./cmd/dtmap` exited 0 with Go
+1.26.9 on Linux/amd64. Final binary SHA-256
+`6f264c2d3e17f98539944725f856ad47b71e17087eee86f2525349690727106a`.
+
+`bash scripts/run-pdf-minutes-django.sh "$proof_build/dtmap" adapter`
+exited 0 on Datatracker `7b52f70b85dc63c152f861873ed7317323885f90` with the
+same full image IDs listed below and LibreOffice 24.2.7.2. The run passed
+35 assertions, 125 GETs, and exactly two fictional native POSTs. Offline
+inventory and both PDF preparations exited 0. Upload planning used anonymous
+GETs. Preflight used authenticated GETs and bound the original plan hash.
+
+| Case | Result |
+| --- | --- |
+| Initial creation | CLI exit 0, native 302. Document ID `1`, `minutes-interim-2027-map-pdf-01-202701011100`, active revision `00`, sole association ID `1` to session `260922`, event ID `1` by Person `32`. Anonymous HTTP 200 downloaded the exact 19,612 bytes, SHA-256 `74af3badb3b649837bf6d2069ce3e22540dc2bc080a1db09bcbf86743c078d0f`. |
+| Missing confirmation and stale prepared PDF | Each exited 2 before any POST or attempt marker. |
+| Occupied session | Upload-plan exited 0 with a visible blocker and no revision proposed. Preflight exited 2. Original association and POST count were unchanged. |
+| Concurrent repeat | While the native response was held after commit, the same plan's second process exited 2. It made no POST. |
+| Post-commit failure | The fixture replaced native 302 with HTTP 503 on the wire. CLI exited 4 and preserved the armed attempt. A repeat and a separate now-stale empty-session plan each exited 2 without a new POST. |
+| Reconciliation | CLI exit 0 using GETs only. Document ID `2`, `minutes-interim-2027-map-pdf-02-202701011100`, active revision `00`, sole association ID `2` to session `260923`, event ID `2` by Person `32`. Anonymous HTTP 200 downloaded the exact 19,612 bytes, SHA-256 `c74a7a0cc8259b43523e92baf5b38f7e40e675027221ba2ed65d33221548f189`. |
+
+The original upload plan stayed byte-identical. No fixture cookie appeared in
+the reports or receipts. The disposable database was torn down and
+`/tmp/jjparallel-map.RuA7k3ev` reported `cleanup=yes`. The earlier successful
+candidate run, before separating PDF retention from Markdown reads, also
+reported `cleanup=yes` for `/tmp/jjparallel-map.eu7YRZ07`.
+
+`go test ./...`, `go test -race ./...`, `go vet ./...`, and
+`git diff --check` exited 0. Go fixtures exercised binary PDF selection,
+an unexpected redirect, a dropped TCP response, and the existing Markdown
+creation, revision and recovery paths. The earlier help-text assertion
+failed before the GET-only wording was restored. The final compiled
+`scripts/check-minutes-upload-plan.py --binary "$proof_build/dtmap"`
+regression exited 0 with 42 checks of the Markdown planning interface.
 
 ### Worklist checks and delivery
 
@@ -219,4 +257,4 @@ changes, and real archive adoption outside this qualification.
 
 Next: JJ should bring the absolute path
 `/home/jj/lab/cswg/datatracker-artifact-mapper/docs/coordination-26-09-status.md`
-back to the coordinator for central tracking and the MAP-06 assignment decision.
+back to the coordinator for central tracking. MAP-07–10 stay deferred.

@@ -28,7 +28,14 @@ type submitFixture struct {
 
 func newSubmitFixture(t *testing.T, kind string) *submitFixture {
 	t.Helper()
-	o, state := minutesPreflightFixture(t, kind)
+	format, mode := "markdown", kind
+	content := []byte("# Selected fictional minutes\n")
+	if kind == "pdf" {
+		format, mode = "pdf", "create"
+		content = []byte("%PDF-1.4\n\x00\xff\n")
+	}
+	extension, mediaType := minutesUploadFile(format)
+	o, state := minutesPreflightFixtureFor(t, mode, format, content)
 	preflight, _, err := PreflightMinutes(o)
 	if err != nil {
 		t.Fatal(err)
@@ -63,7 +70,7 @@ func newSubmitFixture(t *testing.T, kind string) *submitFixture {
 			}
 			data, _ := io.ReadAll(file)
 			file.Close()
-			if header.Filename != "minutes.md" || !bytes.Equal(data, []byte("# Selected fictional minutes\n")) {
+			if header.Filename != "minutes"+extension || header.Header.Get("Content-Type") != mediaType || !bytes.Equal(data, content) {
 				t.Error("submitted bytes changed")
 			}
 			if r.Header.Get("Origin") == "" || r.Header.Get("Referer") == "" {
@@ -89,7 +96,11 @@ func newSubmitFixture(t *testing.T, kind string) *submitFixture {
 				http.Error(w, "private server body", 500)
 				return true
 			}
-			w.Header().Set("Location", "/meeting/fictional/session/cswg")
+			location := "/meeting/fictional/session/cswg"
+			if behavior == "wrong-redirect" {
+				location = "/accounts/login/"
+			}
+			w.Header().Set("Location", location)
 			w.WriteHeader(302)
 			return true
 		}
@@ -101,7 +112,7 @@ func newSubmitFixture(t *testing.T, kind string) *submitFixture {
 			return true
 		}
 		rev := "01"
-		if kind == "create" {
+		if mode == "create" {
 			rev = "00"
 		}
 		if behavior == "unexpected-revision" {
@@ -114,7 +125,7 @@ func newSubmitFixture(t *testing.T, kind string) *submitFixture {
 			_ = json.NewEncoder(w).Encode(map[string]any{"meta": map[string]any{"total_count": 1, "next": nil}, "objects": []any{map[string]any{"id": 9, "document": doc, "session": "/api/v1/meeting/session/41/", "rev": rev}}})
 			return true
 		case "/api/v1/doc/document/":
-			_ = json.NewEncoder(w).Encode(map[string]any{"meta": map[string]any{"total_count": 1, "next": nil}, "objects": []any{map[string]any{"id": 8, "name": name, "title": "Fictional minutes", "rev": rev, "group": "/api/v1/group/group/3/", "type": "/api/v1/name/doctypename/minutes/", "uploaded_filename": name + "-" + rev + ".md"}}})
+			_ = json.NewEncoder(w).Encode(map[string]any{"meta": map[string]any{"total_count": 1, "next": nil}, "objects": []any{map[string]any{"id": 8, "name": name, "title": "Fictional minutes", "rev": rev, "group": "/api/v1/group/group/3/", "type": "/api/v1/name/doctypename/minutes/", "uploaded_filename": name + "-" + rev + extension}}})
 			return true
 		case "/doc/" + name + "/doc.json":
 			_ = json.NewEncoder(w).Encode(map[string]any{"name": name, "rev": rev, "state": "Active"})
@@ -126,8 +137,8 @@ func newSubmitFixture(t *testing.T, kind string) *submitFixture {
 			}
 			_ = json.NewEncoder(w).Encode(map[string]any{"meta": map[string]any{"total_count": 1, "next": nil}, "objects": []any{map[string]any{"id": 101, "doc": doc, "by": "/api/v1/person/person/" + person + "/", "rev": rev, "type": "new_revision", "time": "2026-12-31T12:00:00Z"}}})
 			return true
-		case "/meeting/fictional/materials/" + name + "-" + rev + ".md":
-			fmt.Fprint(w, "# Selected fictional minutes\n")
+		case "/meeting/fictional/materials/" + name + "-" + rev + extension:
+			_, _ = w.Write(content)
 			return true
 		case "/meeting/fictional/materials/" + name + "-00.md":
 			if behavior == "old-changed" {
@@ -141,7 +152,7 @@ func newSubmitFixture(t *testing.T, kind string) *submitFixture {
 }
 
 func TestConfirmedMinutesUploadCreatesOrRevisesOnce(t *testing.T) {
-	for _, kind := range []string{"create", "revise"} {
+	for _, kind := range []string{"create", "revise", "pdf"} {
 		t.Run(kind, func(t *testing.T) {
 			f := newSubmitFixture(t, kind)
 			result, err := SubmitMinutes(f.opts)
@@ -180,19 +191,36 @@ func TestConfirmedMinutesUploadCreatesOrRevisesOnce(t *testing.T) {
 }
 
 func TestMinutesLostResponseReconcilesWithoutAnotherPOST(t *testing.T) {
-	f := newSubmitFixture(t, "revise")
-	f.behavior.Store("lost-response")
-	r, err := SubmitMinutes(f.opts)
-	if err == nil || r.Verified || r.State != "uncertain" || f.state.posts.Load() != 1 {
-		t.Fatal("lost response was not preserved as uncertainty")
+	for _, kind := range []string{"revise", "pdf"} {
+		t.Run(kind, func(t *testing.T) {
+			f := newSubmitFixture(t, kind)
+			f.behavior.Store("lost-response")
+			r, err := SubmitMinutes(f.opts)
+			if err == nil || r.Verified || r.State != "uncertain" || f.state.posts.Load() != 1 {
+				t.Fatal("lost response was not preserved as uncertainty")
+			}
+			if _, err = SubmitMinutes(f.opts); err == nil || f.state.posts.Load() != 1 {
+				t.Fatal("uncertain POST repeated")
+			}
+			f.behavior.Store("")
+			r, err = ReconcileMinutes(f.plan)
+			if err != nil || !r.Verified || f.state.posts.Load() != 1 {
+				t.Fatal("accepted revision not recovered without POST", err)
+			}
+		})
 	}
-	if _, err = SubmitMinutes(f.opts); err == nil || f.state.posts.Load() != 1 {
-		t.Fatal("uncertain POST repeated")
+}
+
+func TestPDFUnexpectedRedirectRequiresReconciliation(t *testing.T) {
+	f := newSubmitFixture(t, "pdf")
+	f.behavior.Store("wrong-redirect")
+	result, err := SubmitMinutes(f.opts)
+	if err == nil || result.State != "uncertain" || f.state.posts.Load() != 1 {
+		t.Fatalf("unexpected redirect verified: %v, %v", result, err)
 	}
-	f.behavior.Store("")
-	r, err = ReconcileMinutes(f.plan)
-	if err != nil || !r.Verified || f.state.posts.Load() != 1 {
-		t.Fatal("accepted revision not recovered without POST", err)
+	result, err = ReconcileMinutes(f.plan)
+	if err != nil || !result.Verified || f.state.posts.Load() != 1 {
+		t.Fatalf("GET-only reconciliation failed: %v, %v", result, err)
 	}
 }
 

@@ -72,29 +72,57 @@ type MinutesUploadPlan struct {
 }
 
 func minutesHash(raw []byte) string { h := sha256.Sum256(raw); return hex.EncodeToString(h[:]) }
+
+func minutesUploadFile(format string) (extension, contentType string) {
+	switch format {
+	case "markdown":
+		return ".md", "text/plain"
+	case "pdf":
+		return ".pdf", "application/pdf"
+	default:
+		return "", ""
+	}
+}
+
 func loadMinutesUploadInput(o MinutesUploadOptions) (MinutesUploadInput, []byte, []string, error) {
 	var input MinutesUploadInput
-	if (o.MinutesPlan == "") == (o.SnapshotReceipt == "") || o.PublishFormat != "markdown" {
-		return input, nil, nil, errors.New("upload-plan requires exactly one of --minutes-plan or --snapshot-receipt and explicit --publish-minutes-format markdown")
+	extension, _ := minutesUploadFile(o.PublishFormat)
+	if (o.MinutesPlan == "") == (o.SnapshotReceipt == "") || extension == "" {
+		return input, nil, nil, errors.New("upload-plan requires exactly one input and explicit --publish-minutes-format markdown or pdf")
+	}
+	if o.PublishFormat == "pdf" && o.SnapshotReceipt != "" {
+		return input, nil, nil, errors.New("PDF requires --minutes-plan; received snapshots support markdown only")
 	}
 	var content []byte
 	var roots []string
 	if o.MinutesPlan != "" {
-		p, err := minutes.ReadPrepared(o.MinutesPlan)
+		readPrepared := minutes.ReadPrepared
+		if o.PublishFormat == "pdf" {
+			readPrepared = minutes.ReadPreparedPDF
+		}
+		p, err := readPrepared(o.MinutesPlan)
 		if err != nil {
 			return input, nil, nil, err
 		}
-		if p.Markdown.Path == "" || (p.Plan.PublishFormat != "" && p.Plan.PublishFormat != o.PublishFormat) {
-			return input, nil, nil, errors.New("selected prepared Markdown is unavailable or disagrees with the recorded publication format")
+		artifact, selected := p.Markdown, p.MarkdownBytes
+		if o.PublishFormat == "pdf" {
+			artifact, selected = p.PDF, p.PDFBytes
+		}
+		if artifact.Path == "" || (p.Plan.PublishFormat != "" && p.Plan.PublishFormat != o.PublishFormat) {
+			return input, nil, nil, fmt.Errorf("selected prepared %s is unavailable or disagrees with the recorded publication format", o.PublishFormat)
 		}
 		input = MinutesUploadInput{Kind: "prepared-derivative", Binding: p.Binding, SourceRoot: p.Plan.SourceRoot,
-			Source: p.Plan.Source, Artifact: p.Markdown, Target: p.Plan.Target, Warnings: p.Plan.Warnings}
-		input.Artifact.Path = filepath.Join(filepath.Dir(p.Binding.Path), p.Markdown.Path)
-		content, roots = p.MarkdownBytes, []string{p.Plan.SourceRoot, filepath.Dir(p.Binding.Path)}
+			Source: p.Plan.Source, Artifact: artifact, Target: p.Plan.Target, Warnings: p.Plan.Warnings}
+		input.Artifact.Path = filepath.Join(filepath.Dir(p.Binding.Path), artifact.Path)
+		content, roots = selected, []string{p.Plan.SourceRoot, filepath.Dir(p.Binding.Path)}
 		for _, d := range p.Plan.Derivatives {
-			if d.Format == "markdown" && len(d.Files) > 1 {
-				input.Issues = append(input.Issues, editor.Issue{Code: "local_assets_not_uploaded"})
+			if d.Format != o.PublishFormat || len(d.Files) <= 1 {
+				continue
 			}
+			if o.PublishFormat == "pdf" {
+				return input, nil, nil, errors.New("PDF upload requires a single standalone prepared file")
+			}
+			input.Issues = append(input.Issues, editor.Issue{Code: "local_assets_not_uploaded"})
 		}
 	} else {
 		r, err := editor.ReadReceived(o.SnapshotReceipt)
@@ -110,10 +138,15 @@ func loadMinutesUploadInput(o MinutesUploadOptions) (MinutesUploadInput, []byte,
 		input.Artifact.Path = filepath.Join(filepath.Dir(r.Binding.Path), r.Receipt.Markdown.Path)
 		content, roots = r.MarkdownBytes, r.ProtectedRoots
 	}
-	if len(content) == 0 || len(content) > editor.MaxSnapshotBytes || !utf8.Valid(content) || bytes.ContainsRune(content, 0) || bytes.HasPrefix(content, []byte{0xef, 0xbb, 0xbf}) {
+	if o.PublishFormat == "pdf" {
+		if len(content) > editor.MaxSnapshotBytes || !bytes.HasPrefix(content, []byte("%PDF-")) {
+			return input, nil, nil, errors.New("selected prepared PDF must start with %PDF- and be at most 4 MiB")
+		}
+	} else if len(content) == 0 || len(content) > editor.MaxSnapshotBytes || !utf8.Valid(content) || bytes.ContainsRune(content, 0) || bytes.HasPrefix(content, []byte{0xef, 0xbb, 0xbf}) {
 		return input, nil, nil, errors.New("selected Markdown must be nonempty UTF-8 without NUL or BOM, at most 4 MiB; no normalization or fallback occurs")
+	} else {
+		input.Issues = append(input.Issues, editor.MarkdownIssues(content)...)
 	}
-	input.Issues = append(input.Issues, editor.MarkdownIssues(content)...)
 	if input.Issues == nil {
 		input.Issues = []editor.Issue{}
 	}

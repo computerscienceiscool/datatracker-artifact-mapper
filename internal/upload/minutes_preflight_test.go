@@ -22,6 +22,11 @@ type preflightState struct {
 
 func minutesPreflightFixture(t *testing.T, materialMode string) (MinutesPreflightOptions, *preflightState) {
 	t.Helper()
+	return minutesPreflightFixtureFor(t, materialMode, "markdown", []byte("# Selected fictional minutes\n"))
+}
+
+func minutesPreflightFixtureFor(t *testing.T, materialMode, format string, content []byte) (MinutesPreflightOptions, *preflightState) {
+	t.Helper()
 	state := &preflightState{}
 	state.mode.Store("")
 	backend := minutesServer(t, "authenticated:"+materialMode, nil)
@@ -110,7 +115,7 @@ func minutesPreflightFixture(t *testing.T, materialMode string) (MinutesPrefligh
 		backend.Config.Handler.ServeHTTP(w, r)
 	}))
 	t.Cleanup(server.Close)
-	o := minutesUploadFixture(t, server.URL, []byte("# Selected fictional minutes\n"))
+	o := minutesUploadFixtureFor(t, server.URL, format, content)
 	plan, _, err := PlanMinutesUpload(o)
 	if err != nil {
 		t.Fatal(err)

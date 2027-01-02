@@ -11,7 +11,7 @@ import (
 
 func runMinutesUploadPlan(args []string, out, errOut io.Writer) int {
 	help := func() int {
-		fmt.Fprintln(errOut, "dtmap minutes upload-plan (--minutes-plan PATH | --snapshot-receipt PATH) --publish-minutes-format markdown --output-dir NEW-DIRECTORY (anonymous GET-only observation; no upload)")
+		fmt.Fprintln(errOut, "dtmap minutes upload-plan (--minutes-plan PATH | --snapshot-receipt PATH) --publish-minutes-format markdown|pdf --output-dir NEW-DIRECTORY (anonymous GET-only; PDF requires a prepared plan and an empty session for upload)")
 		return 0
 	}
 	flags := flag.NewFlagSet("dtmap minutes upload-plan", flag.ContinueOnError)
@@ -21,7 +21,7 @@ func runMinutesUploadPlan(args []string, out, errOut io.Writer) int {
 	flags.StringVar(&o.SnapshotReceipt, "snapshot-receipt", "", "Received immutable snapshot receipt to revalidate")
 	flags.StringVar(&o.OutputDir, "output-dir", "", "New private directory outside input bundles")
 	formatCount := 0
-	flags.Func("publish-minutes-format", "Explicit selected format; this slice supports markdown", func(v string) error { formatCount++; o.PublishFormat = v; return nil })
+	flags.Func("publish-minutes-format", "Select markdown or pdf explicitly", func(v string) error { formatCount++; o.PublishFormat = v; return nil })
 	if err := flags.Parse(args); err != nil {
 		if err == flag.ErrHelp {
 			return help()
@@ -29,8 +29,8 @@ func runMinutesUploadPlan(args []string, out, errOut io.Writer) int {
 		fmt.Fprintln(errOut, "invalid Minutes upload-plan options; use minutes upload-plan --help")
 		return 2
 	}
-	if formatCount != 1 || o.PublishFormat != "markdown" || (o.MinutesPlan == "") == (o.SnapshotReceipt == "") || o.OutputDir == "" || flags.NArg() != 0 {
-		fmt.Fprintln(errOut, "upload-plan requires one input, exactly one --publish-minutes-format markdown and --output-dir; no upload is implemented")
+	if formatCount != 1 || (o.PublishFormat != "markdown" && o.PublishFormat != "pdf") || (o.MinutesPlan == "") == (o.SnapshotReceipt == "") || o.OutputDir == "" || flags.NArg() != 0 {
+		fmt.Fprintln(errOut, "upload-plan requires one input, exactly one --publish-minutes-format markdown or pdf, and --output-dir")
 		return 2
 	}
 	plan, report, err := upload.PlanMinutesUpload(o)

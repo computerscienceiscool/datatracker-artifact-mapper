@@ -134,7 +134,11 @@ func newMinutesUploadPlan(input MinutesUploadInput, current *MinutesCurrent, for
 		ProposedAction: "create", FormRoute: "/meeting/" + input.Target.Meeting + "/session/" + input.Target.Session + "/minutes",
 		Current: current, NextRevision: "00", TargetVerifiedOnline: true, UploadImplemented: true, CheckedAt: checkedAt,
 		Blockers: []string{"authenticated_permissions_and_actor_not_checked", "explicit_submission_confirmation_required"}}
-	if current != nil {
+	if format == "pdf" && current != nil {
+		p.ProposedAction = "blocked"
+		p.NextRevision = ""
+		p.Blockers = append(p.Blockers, "pdf_requires_empty_minutes_session")
+	} else if current != nil {
 		p.ProposedAction = "revise"
 		p.NextRevision, _ = followingRevision(current.Revision)
 		if len(current.Links) > 1 {
@@ -321,6 +325,9 @@ func PreflightMinutes(o MinutesPreflightOptions) (receiptPath, reportPath string
 	if err != nil {
 		return "", "", err
 	}
+	if p.PublishFormat == "pdf" && p.Current != nil {
+		return "", "", errors.New("initial PDF upload requires a session without Minutes; existing material cannot be revised or replaced")
+	}
 	abs, err := reserveMinutesOutput(p.Input.SourceRoot, o.OutputDir, roots)
 	if err != nil {
 		return "", "", err
@@ -393,6 +400,7 @@ func PreflightMinutes(o MinutesPreflightOptions) (receiptPath, reportPath string
 		return "", "", err
 	}
 	report := fmt.Sprintf("# Authenticated Minutes preflight\n\nOnly GET requests were made. No upload or content approval occurred.\n\nActing account: %s\n\nPerson: %s (ID %s), resolved uniquely from the signed-in profile.\n\nTarget: group %s · meeting %s · session %s\n\nThe current Minutes matched the saved plan before and after the form check. The existing upload form was accessible and had the supported file/CSRF controls. No token, cookie or raw profile was saved. Additional sessions are not proposed.\n\n", snapshotSafe(actor.Username), snapshotSafe(actor.Name), actor.PersonID, snapshotSafe(p.Input.Target.Group), snapshotSafe(p.Input.Target.Meeting), p.Input.Target.Session)
+	report += fmt.Sprintf("Selected format: %s\n\nSelected SHA-256: `%s` (%d bytes)\n\nProposed action: %s · revision %s\n\n", p.PublishFormat, p.Input.Artifact.SHA256, p.Input.Artifact.Bytes, p.ProposedAction, p.NextRevision)
 	report += "## Remaining blockers\n\n"
 	for _, b := range r.Blockers {
 		report += "- " + b + "\n"

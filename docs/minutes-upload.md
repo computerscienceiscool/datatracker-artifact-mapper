@@ -1,6 +1,7 @@
 # Confirmed Minutes upload and reconciliation
 
-Mapper local TODO 016 · initial Linux/unshared-Markdown scope.
+Mapper local TODO 016 covers unshared Markdown. TODO 024 adds initial PDF
+creation in an empty session.
 
 `dtmap minutes upload` submits one explicitly confirmed Minutes creation or
 revision through Datatracker's existing authenticated form. It immediately
@@ -37,20 +38,24 @@ plan, or add `--cookie-jar PRIVATE-FILE` to preflight/upload. No credentials
 appear in flags, receipts or logs. The actual signed-in account, not a guessed
 source author, is verified against the server's revision event after upload.
 
-## Initial supported scope
+## Supported scope
 
 - One existing mapped group, meeting and session at an explicit loopback origin.
 - One explicitly selected standalone UTF-8 Markdown artifact, without a BOM or
   NUL, up to 4 MiB. Original LF/CRLF bytes are retained.
 - Creation at `00`, or a new revision of the session's existing unshared `.md`
   Minutes. Revision preserves document ID/name, canonical URL and previous file.
+- For initial PDF creation, use the prepared derivative bundle and select
+  `--publish-minutes-format pdf` on `minutes upload-plan`. The standalone
+  PDF must begin with `%PDF-` and be at most 4 MiB. The mapped session must
+  have no Minutes at planning, preflight and the final recheck.
 - One session only. Additional form checkboxes are never submitted, even when
   checked by default. Shared/replacement scope, format changes and content/asset
   blockers are refused before POST.
 - Linux process locking for the mutation and reconciliation journal.
 
-PDF/HTML/text upload and shared/replacement execution remain outside this
-qualification. Existing derivative generation for those formats is unchanged.
+PDF revision, HTML/text upload and shared/replacement execution remain outside
+this qualification. Existing derivative generation is unchanged.
 Conversion fidelity and privacy still need the team's normal review.
 
 ## Fresh checks and the one-POST boundary
@@ -71,7 +76,9 @@ including through a different preflight receipt. The empty `.minutes-upload.lock
 file remains after process exit; the kernel releases its lock automatically.
 
 Only the `file` and transient `csrfmiddlewaretoken` multipart fields are sent.
-The Markdown filename is `minutes.md`, with `text/plain` content type. The
+The Markdown part is `minutes.md` with `text/plain`. The PDF part is
+`minutes.pdf` with `application/pdf`, and immediate PDF verification requires
+the redirect to the intended session. The
 bounded loopback client disables proxies and redirects. The request has no
 replay body and no idempotency header: the server does not deduplicate this
 form. No automatic application retry exists.
@@ -152,6 +159,12 @@ process intent, unavailable/unchanged/divergent state, wrong actor, modified old
 file, a blocked journal write, historical plans and retained first verification.
 Full commands, source/binary hashes and cleanup are in the
 [verification record](evidence/minutes-submit-verification.json).
+
+TODO 024 exercised the compiled PDF adapter on the pinned current
+Datatracker fork. The fixture verified initial creation and the
+GET-only recovery of a committed creation whose success response was
+replaced by HTTP 503. The Go fixtures also exercised a dropped TCP response.
+See [the current qualification evidence](coordination-26-09-status.md).
 
 The new proof used fictional prepared Markdown, not a real MCP archive or new
 converter/live-editor qualification. Previous editor import/snapshot proofs

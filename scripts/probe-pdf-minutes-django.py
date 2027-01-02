@@ -237,9 +237,20 @@ def main():
         group = GroupFactory(type_id="wg", state_id="active", acronym=target["group"])
         chair = PersonFactory(name="Fictional PDF Minutes chair")
         RoleFactory(name_id="chair", group=group, person=chair)
-        session = SessionFactory(id=int(target["session"]), group=group, meeting__type_id="interim",
-                                 meeting__number=target["meeting"], meeting__time_zone="UTC",
-                                 meeting__date=date_today(datetime.UTC) - datetime.timedelta(days=1))
+        def make_session(target):
+            return SessionFactory(id=int(target["session"]), group=group, meeting__type_id="interim",
+                                  meeting__number=target["meeting"], meeting__time_zone="UTC",
+                                  meeting__date=date_today(datetime.UTC) - datetime.timedelta(days=1))
+
+        session = make_session(target)
+        adapter = os.environ.get("DTMAP_PDF_MODE") == "adapter"
+        application = get_wsgi_application()
+        if adapter:
+            import pdf_adapter_probe
+            second_target = json.loads((ROOT / "map-lost.jsonl").read_text())["target"]
+            second_session = make_session(second_target)
+            loss = pdf_adapter_probe.LostResponse(application, second_session, TRAFFIC)
+            application = loss
         report["actor"] = {"person_id": chair.pk, "name": chair.name, "fixture_role": "chair"}
         fixture_client = Client()
         fixture_client.force_login(chair.user)
@@ -248,12 +259,17 @@ def main():
             signed_in.cookies.set(settings.SESSION_COOKIE_NAME,
                                   fixture_client.cookies[settings.SESSION_COOKIE_NAME].value,
                                   domain="127.0.0.1", path="/")
-            with make_server("127.0.0.1", 18746, observe(get_wsgi_application()),
+            with make_server("127.0.0.1", 18746, observe(application),
                              handler_class=QuietHandler) as server:
                 worker = threading.Thread(target=server.serve_forever)
                 worker.start()
                 try:
-                    probe(report, public, signed_in, session, chair, target, payload)
+                    if adapter:
+                        pdf_adapter_probe.qualify(
+                            report, check, TRAFFIC, public, fixture_client, chair, session, second_session, loss
+                        )
+                    else:
+                        probe(report, public, signed_in, session, chair, target, payload)
                 finally:
                     server.shutdown()
                     worker.join()

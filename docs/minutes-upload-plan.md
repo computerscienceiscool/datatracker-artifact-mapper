@@ -1,10 +1,11 @@
 # Read-only Minutes upload plans
 
-Mapper local TODO 016 · implemented December 30, 2026.
+Mapper local TODO 016 established the Markdown path. TODO 024 added initial
+PDF creation.
 
 This command prepares a private proposal for **one** existing Datatracker
 group/meeting/session. It observes public target state with anonymous GET
-requests and binds the explicitly selected Markdown and its provenance.
+requests and binds the explicitly selected artifact and its provenance.
 It does not submit a material or change the editor.
 
 ## Commands
@@ -27,9 +28,10 @@ Or choose one previously received immutable editor snapshot:
   --output-dir /work/new-snapshot-upload-plan
 ```
 
-Exactly one input and exactly one publication-format flag are required. This
-slice supports **Markdown only**. It does not choose the first available file,
-run a converter, use live editor text, or reinterpret an HTML/PDF/text selection.
+Exactly one input and exactly one publication-format flag are required.
+Select `pdf` with `--minutes-plan` to plan an initial PDF creation. The
+snapshot intake path accepts Markdown. The command uses the selected prepared
+or received artifact without conversion.
 An existing, nonempty prepared publication selection must agree with the flag.
 The original preparation and snapshot receipts remain unchanged.
 
@@ -51,6 +53,10 @@ slice promises no silent normalization. LF and CRLF bytes are preserved.
 Images, unresolved links, raw HTML and extra derivative assets appear as
 content blockers. The plan does not host or copy assets. Source review flags
 remain visible and are not automatically considered resolved.
+
+A PDF must be the single standalone main file in its prepared derivative
+bundle, with its recorded hash and size, a `%PDF-` header, and at most 4 MiB.
+Datatracker performs native file validation during submission.
 
 Inputs are revalidated after the GET sequence as well as before it. A change
 during observation prevents a successful plan. These checks do not authenticate
@@ -82,6 +88,8 @@ read for evidence; it is never replaced or copied into the input artifact.
 Shared Minutes receive a visible scope blocker. A current file with a format
 other than `.md` receives a format-change blocker. These plans are useful for
 discussion but do not authorize those operations. Replacement is not proposed.
+For PDF, any current Minutes produces a blocked plan with no next revision.
+That plan cannot proceed to preflight.
 
 This is a point-in-time observation, not an atomic snapshot or a reservation
 of the next revision. The server can change between GETs or afterward. Every
