@@ -544,8 +544,12 @@ authenticated preflight, `guarded-preview --confirm-preview` and
 `guarded-upload --confirm-upload`. The guarded recovery command is
 `guarded-reconcile`. TODO 031 adds one explicit guarded TXT-to-PDF revision
 using native v2, preserving the canonical document, session link and old TXT.
-Shared or replacement execution and other format changes remain outside the
-supported write scope. [TXT-to-PDF command sequence](docs/user-guide.md#guarded-txt-to-pdf-revision).
+Native v3 adds guarded shared PDF revision across all existing links in one
+owning group and meeting. Use `preflight --shared-revision` and then
+`guarded-upload --confirm-upload --confirm-shared-revision` after the explicit
+guarded preview. Cross-group sharing, replacement and other format changes
+remain outside the supported write scope.
+[Shared PDF command sequence](docs/user-guide.md#guarded-shared-pdf-revision).
 See the [capability matrix](docs/artifact-capabilities.md) and
 [qualification evidence](docs/coordination-26-09-status.md).
 

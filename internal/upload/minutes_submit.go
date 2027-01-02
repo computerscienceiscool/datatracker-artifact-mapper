@@ -106,6 +106,9 @@ func minutesPreflightBlockers(p MinutesUploadPlan, preflight MinutesPreflight) [
 	if preflight.FormatTransition != "" {
 		blockers = append(blockers, "native_v2_transition_preview_and_confirmation_required")
 	}
+	if preflight.SharedRevision {
+		blockers = append(blockers, "native_shared_revision_preview_and_confirmation_required")
+	}
 	return blockers
 }
 
@@ -122,12 +125,12 @@ func readSubmitPreflight(path string) (MinutesPreflight, minutes.FileBinding, Mi
 	if _, err = time.Parse(time.RFC3339Nano, r.CheckedAt); err != nil {
 		return r, binding, p, errors.New("invalid preflight timestamp")
 	}
-	if r.FormatTransition != "" {
-		if err = minutesTransitionScope(p, r.FormatTransition); err != nil || r.UploadImplemented {
-			return r, binding, p, errors.New("preflight does not carry a supported guarded format transition")
+	if r.FormatTransition != "" || r.SharedRevision {
+		if err = minutesPreflightWriteScope(p, MinutesPreflightOptions{FormatTransition: r.FormatTransition, SharedRevision: r.SharedRevision}); err != nil || r.UploadImplemented {
+			return r, binding, p, errors.New("preflight does not carry a supported guarded Minutes operation")
 		}
 	}
-	expected := MinutesPreflight{SchemaVersion: 1, Operation: "minutes-authenticated-preflight", FormatTransition: r.FormatTransition, Plan: planBinding, Input: p.Input, Current: p.Current,
+	expected := MinutesPreflight{SchemaVersion: 1, Operation: "minutes-authenticated-preflight", FormatTransition: r.FormatTransition, SharedRevision: r.SharedRevision, Plan: planBinding, Input: p.Input, Current: p.Current,
 		Actor: r.Actor, Form: r.Form, Authenticated: true, ActorVerified: true, PermissionsChecked: true, UploadImplemented: r.UploadImplemented,
 		CheckedAt: r.CheckedAt, Blockers: minutesPreflightBlockers(p, r)}
 	if !reflect.DeepEqual(r, expected) || !positiveID.MatchString(r.Actor.PersonID.String()) || !validActorText(r.Actor.Name) || !validActorText(r.Actor.Username) || r.Form.Route != p.FormRoute || r.Form.FileField != "file" || !r.Form.CSRFPresent || len(r.Form.ProposedAdditionalSessions) != 0 || r.Form.SharedScopeAvailable != (p.Current != nil && len(p.Current.Links) > 1) {
@@ -162,12 +165,12 @@ func openMinutesSession(p MinutesUploadPlan, cookies string) (*materialSession, 
 }
 
 func checkedSubmit(s *materialSession, r MinutesPreflight, p MinutesUploadPlan, binding minutes.FileBinding) ([]byte, string, error) {
-	if r.FormatTransition != "" {
-		if err := minutesTransitionScope(p, r.FormatTransition); err != nil {
-			return nil, "", err
-		}
-	} else if err := minutesWriteScope(p); err != nil {
-		return nil, "", err
+	scopeErr := minutesWriteScope(p)
+	if r.FormatTransition != "" || r.SharedRevision {
+		scopeErr = minutesPreflightWriteScope(p, MinutesPreflightOptions{FormatTransition: r.FormatTransition, SharedRevision: r.SharedRevision})
+	}
+	if scopeErr != nil {
+		return nil, "", scopeErr
 	}
 	actor, err := s.minutesActor()
 	if err != nil {
@@ -188,7 +191,7 @@ func checkedSubmit(s *materialSession, r MinutesPreflight, p MinutesUploadPlan, 
 		return nil, "", err
 	}
 	form, err := minutesUploadForm(raw, p.FormRoute)
-	if err != nil || !reflect.DeepEqual(form, r.Form) || form.SharedScopeAvailable {
+	if err != nil || !reflect.DeepEqual(form, r.Form) || form.SharedScopeAvailable != r.SharedRevision {
 		return nil, "", errors.New("Minutes upload form or scope changed after preflight")
 	}
 	actorAfter, err := s.minutesActor()
@@ -393,7 +396,7 @@ func SubmitMinutes(o MinutesSubmitOptions) (MinutesSubmitResult, error) {
 	if err != nil {
 		return MinutesSubmitResult{}, err
 	}
-	if guardedOnlyFormat(p.PublishFormat) || r.FormatTransition != "" {
+	if guardedOnlyFormat(p.PublishFormat) || r.FormatTransition != "" || r.SharedRevision {
 		return MinutesSubmitResult{}, errors.New("this Minutes format requires guarded-preview and guarded-upload")
 	}
 	dir := filepath.Dir(r.Plan.Path)

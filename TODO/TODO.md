@@ -1,5 +1,7 @@
 # TODO index
 
+- [ ] 033 - Qualify the guarded same-group shared PDF revision on native v3. See [033-guarded-shared-pdf-revisions.md](033-guarded-shared-pdf-revisions.md).
+
 - [x] 032 - Verify guarded v1/v2 Minutes removal ordering and schedule drift on native `89db75436`. See [032-guarded-minutes-writer-ordering.md](032-guarded-minutes-writer-ordering.md).
 
 - [ ] 031 - Decide the next guarded Minutes write scope for MAP-07. Start with a standalone TXT-to-PDF revision proposal. See [031-guarded-minutes-broader-scope.md](031-guarded-minutes-broader-scope.md).

@@ -25,8 +25,11 @@ attempt uses the same local journal and reconciles through authenticated
 state and exact revision GETs. TODO 031 adds the explicit native v2 TXT-to-PDF
 revision path for one existing unshared scheduled session. It verifies the
 previous TXT and both revisioned and unversioned PDF routes using GETs.
-Shared/replacement execution and other format changes require separate
-contract decisions. See [the proof](docs/coordination-26-09-status.md)
+Native v3 adds a same-group, same-meeting shared PDF revision covering the
+exact existing link set. It binds complete effects and schedule evidence,
+requires dedicated confirmation, and verifies all links and material routes
+through GET-only reconciliation. Replacement, cross-group scope and other
+format changes require separate decisions. See [the proof](docs/coordination-26-09-status.md)
 and [proposed broader guards](docs/minutes-broader-write-contract.md).
 
 **Historical implementation context:** The initial offline presentation planner is

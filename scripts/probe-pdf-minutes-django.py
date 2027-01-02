@@ -277,6 +277,12 @@ def main():
         elif mode == "guard-locks":
             import guard_locks_probe
             second_session = make_session({"session": "260923", "meeting": "interim-2027-map-lock-v2"})
+        elif mode == "shared-pdf":
+            import guarded_probe
+            import shared_pdf_probe
+            second_session = SessionFactory(id=260923, group=group, meeting=session.meeting)
+            loss = guarded_probe.GuardedLoss(application, session, submit_suffix="/shared-revision")
+            application = loss
         report["actor"] = {"person_id": chair.pk, "name": chair.name, "fixture_role": "chair"}
         fixture_client = Client()
         fixture_client.force_login(chair.user)
@@ -285,7 +291,7 @@ def main():
             signed_in.cookies.set(settings.SESSION_COOKIE_NAME,
                                   fixture_client.cookies[settings.SESSION_COOKIE_NAME].value,
                                   domain="127.0.0.1", path="/")
-            server_class = ConcurrentFixtureServer if mode in ("guarded", "transition", "guard-locks") else WSGIServer
+            server_class = ConcurrentFixtureServer if mode in ("guarded", "transition", "guard-locks", "shared-pdf") else WSGIServer
             with make_server("127.0.0.1", 18746, observe(application), server_class=server_class,
                              handler_class=QuietHandler) as server:
                 worker = threading.Thread(target=server.serve_forever)
@@ -312,6 +318,10 @@ def main():
                         )
                     elif mode == "guard-locks":
                         guard_locks_probe.qualify(report, check, signed_in, chair, session, second_session)
+                    elif mode == "shared-pdf":
+                        shared_pdf_probe.qualify(
+                            report, check, TRAFFIC, signed_in, fixture_client, chair, session, second_session, loss,
+                        )
                     else:
                         probe(report, public, signed_in, session, chair, target, payload)
                 finally:

@@ -99,7 +99,7 @@ func minutesPreflightFixtureFor(t *testing.T, materialMode, format string, conte
 			if mode == "duplicate-csrf" {
 				extra = `<input type="hidden" name="csrfmiddlewaretoken" value="duplicate-token">`
 			}
-			if materialMode == "shared" || mode == "scope-mismatch" {
+			if strings.HasPrefix(materialMode, "shared") || mode == "scope-mismatch" {
 				extra += `<input type="radio" name="scope" value="revise" checked><input type="radio" name="scope" value="replace">`
 			}
 			if mode == "disabled-file" {

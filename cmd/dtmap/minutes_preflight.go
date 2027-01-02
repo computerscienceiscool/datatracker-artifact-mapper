@@ -15,11 +15,12 @@ func runMinutesPreflight(args []string, out, errOut io.Writer) int {
 	var o upload.MinutesPreflightOptions
 	flags.StringVar(&o.Plan, "plan", "", "Saved read-only Minutes upload plan")
 	flags.StringVar(&o.FormatTransition, "format-transition", "", "Select txt-to-pdf for the guarded native transition")
+	flags.BoolVar(&o.SharedRevision, "shared-revision", false, "Review a same-group PDF revision for every existing linked session")
 	flags.StringVar(&o.CookieJar, "cookie-jar", "", "Optional private cookie file; defaults to saved login for the plan origin")
 	flags.StringVar(&o.OutputDir, "output-dir", "", "New private output directory")
 	if err := flags.Parse(args); err != nil {
 		if err == flag.ErrHelp {
-			fmt.Fprintln(errOut, "dtmap minutes preflight --plan PATH --output-dir NEW-DIRECTORY [--cookie-jar PRIVATE-FILE] [--format-transition txt-to-pdf] (authenticated GET checks only; no submission)")
+			fmt.Fprintln(errOut, "dtmap minutes preflight --plan PATH --output-dir NEW-DIRECTORY [--cookie-jar PRIVATE-FILE] [--format-transition txt-to-pdf | --shared-revision] (authenticated GET checks only; no submission)")
 			return 0
 		}
 		fmt.Fprintln(errOut, "invalid Minutes preflight options; use minutes preflight --help")

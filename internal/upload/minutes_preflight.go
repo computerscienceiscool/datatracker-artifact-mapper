@@ -22,7 +22,10 @@ import (
 	"golang.org/x/net/html"
 )
 
-type MinutesPreflightOptions struct{ Plan, CookieJar, OutputDir, FormatTransition string }
+type MinutesPreflightOptions struct {
+	Plan, CookieJar, OutputDir, FormatTransition string
+	SharedRevision                               bool
+}
 
 const txtToPDFOption = "txt-to-pdf"
 
@@ -43,6 +46,7 @@ type MinutesPreflight struct {
 	SchemaVersion           int                    `json:"schema_version"`
 	Operation               string                 `json:"operation"`
 	FormatTransition        string                 `json:"format_transition,omitempty"`
+	SharedRevision          bool                   `json:"shared_revision,omitempty"`
 	Plan                    minutes.FileBinding    `json:"plan"`
 	Input                   MinutesUploadInput     `json:"input"`
 	Current                 *MinutesCurrent        `json:"current_minutes"`
@@ -194,6 +198,41 @@ func minutesTransitionScope(p MinutesUploadPlan, transition string) error {
 		return errors.New("format transition requires the exact current association for the mapped session and group")
 	}
 	return nil
+}
+
+func minutesSharedPDFScope(p MinutesUploadPlan) error {
+	if p.PublishFormat != "pdf" || p.Input.Kind != "prepared-derivative" || p.ProposedAction != "revise" ||
+		!p.UploadImplemented || len(p.Input.Issues) != 0 || p.Current == nil ||
+		len(p.Current.Links) < 2 || len(p.Current.Links) > 100 || filepath.Ext(p.Current.UploadedFilename) != ".pdf" ||
+		len(p.Current.Revision) != 2 || p.Current.Revision == "99" || p.NextRevision == "" {
+		return errors.New("shared revision requires an existing shared PDF at revision 00–98 and a prepared standalone PDF")
+	}
+	found := false
+	for _, link := range p.Current.Links {
+		if link.Group != p.Input.Target.Group || link.Meeting != p.Input.Target.Meeting || link.Revision != p.Current.Revision {
+			return errors.New("every shared Minutes association must match the reviewed group, meeting and revision")
+		}
+		found = found || link.Session == p.Input.Target.Session
+	}
+	if !found {
+		return errors.New("the route session is absent from the reviewed shared Minutes links")
+	}
+	return nil
+}
+
+func minutesPreflightWriteScope(p MinutesUploadPlan, o MinutesPreflightOptions) error {
+	switch {
+	case o.FormatTransition != "" && o.SharedRevision:
+		return errors.New("select one guarded Minutes operation")
+	case o.FormatTransition != "":
+		return minutesTransitionScope(p, o.FormatTransition)
+	case o.SharedRevision:
+		return minutesSharedPDFScope(p)
+	case p.PublishFormat != "markdown":
+		return minutesWriteScope(p)
+	default:
+		return nil
+	}
 }
 
 func nodeText(n *html.Node) string {
@@ -367,14 +406,8 @@ func PreflightMinutes(o MinutesPreflightOptions) (receiptPath, reportPath string
 	if err != nil {
 		return "", "", err
 	}
-	if o.FormatTransition != "" {
-		if err = minutesTransitionScope(p, o.FormatTransition); err != nil {
-			return "", "", err
-		}
-	} else if p.PublishFormat != "markdown" {
-		if err = minutesWriteScope(p); err != nil {
-			return "", "", err
-		}
+	if err = minutesPreflightWriteScope(p, o); err != nil {
+		return "", "", err
 	}
 	abs, err := reserveMinutesOutput(p.Input.SourceRoot, o.OutputDir, roots)
 	if err != nil {
@@ -441,8 +474,8 @@ func PreflightMinutes(o MinutesPreflightOptions) (receiptPath, reportPath string
 	if err != nil || !reflect.DeepEqual(p, fresh) || freshBinding != binding {
 		return "", "", errors.New("saved Minutes plan or provenance changed during preflight")
 	}
-	implemented := !guardedOnlyFormat(p.PublishFormat) && o.FormatTransition == ""
-	r := MinutesPreflight{SchemaVersion: 1, Operation: "minutes-authenticated-preflight", FormatTransition: o.FormatTransition, Plan: binding, Input: p.Input, Current: current, Actor: actor, Form: form, Authenticated: true, ActorVerified: true, PermissionsChecked: true, UploadImplemented: implemented, CheckedAt: time.Now().UTC().Format(time.RFC3339Nano), Blockers: []string{}}
+	implemented := !guardedOnlyFormat(p.PublishFormat) && o.FormatTransition == "" && !o.SharedRevision
+	r := MinutesPreflight{SchemaVersion: 1, Operation: "minutes-authenticated-preflight", FormatTransition: o.FormatTransition, SharedRevision: o.SharedRevision, Plan: binding, Input: p.Input, Current: current, Actor: actor, Form: form, Authenticated: true, ActorVerified: true, PermissionsChecked: true, UploadImplemented: implemented, CheckedAt: time.Now().UTC().Format(time.RFC3339Nano), Blockers: []string{}}
 	r.Blockers = minutesPreflightBlockers(p, r)
 	data, err := json.MarshalIndent(r, "", "  ")
 	if err != nil {
@@ -452,6 +485,9 @@ func PreflightMinutes(o MinutesPreflightOptions) (receiptPath, reportPath string
 	report += fmt.Sprintf("Selected format: %s\n\nSelected SHA-256: `%s` (%d bytes)\n\nProposed action: %s · revision %s\n\n", p.PublishFormat, p.Input.Artifact.SHA256, p.Input.Artifact.Bytes, p.ProposedAction, p.NextRevision)
 	if r.FormatTransition != "" {
 		report += "Requested transition: TXT to PDF. Native v2 preview and explicit transition confirmation are required.\n\n"
+	}
+	if r.SharedRevision {
+		report += "Requested shared PDF revision. Native shared preview must check every existing linked session before explicit confirmation.\n\n"
 	}
 	report += "## Remaining blockers\n\n"
 	for _, b := range r.Blockers {

@@ -15,8 +15,8 @@ import (
 )
 
 type GuardedMinutesOptions struct {
-	Preflight, Preview, Plan, CookieJar, OutputDir string
-	Confirm, ConfirmTransition                     bool
+	Preflight, Preview, Plan, CookieJar, OutputDir    string
+	Confirm, ConfirmTransition, ConfirmSharedRevision bool
 }
 
 type guardedMinutesPreview struct {
@@ -26,11 +26,16 @@ type guardedMinutesPreview struct {
 	Preflight     minutes.FileBinding             `json:"preflight"`
 	Review        minutesguard.Review             `json:"review"`
 	Effects       *minutesguard.TransitionEffects `json:"effects,omitempty"`
+	SharedEffects *minutesguard.SharedEffects     `json:"shared_effects,omitempty"`
 	TeamApproved  bool                            `json:"team_approval_verified"`
 }
 
 func (p guardedMinutesPreview) transitionReview() minutesguard.TransitionReview {
 	return minutesguard.TransitionReview{Review: p.Review, Effects: *p.Effects}
+}
+
+func (p guardedMinutesPreview) sharedReview() minutesguard.SharedReview {
+	return minutesguard.SharedReview{Review: p.Review, Effects: *p.SharedEffects}
 }
 
 type guardedMinutesAttempt struct {
@@ -70,11 +75,24 @@ func guardedStateMatchesPlan(state minutesguard.State, p MinutesUploadPlan, acto
 	}
 	current := p.Current
 	doc := state.Document
-	return state.Kind == "current" && doc != nil && len(state.Links) == 1 && len(current.Links) == 1 &&
-		doc.ID == current.ID.String() && doc.Name == current.Name && doc.Revision == current.Revision &&
-		doc.Output.Extension == filepath.Ext(current.UploadedFilename) && doc.Output.SHA256 == current.SHA256 &&
-		doc.Output.Bytes == current.Bytes && state.Links[0].ID == current.Links[0].ID.String() &&
-		state.Links[0].SessionID == current.Links[0].Session && state.Links[0].Revision == current.Links[0].Revision
+	if state.Kind != "current" || doc == nil || len(state.Links) == 0 || len(state.Links) != len(current.Links) ||
+		doc.ID != current.ID.String() || doc.Name != current.Name || doc.Revision != current.Revision || doc.OwnerGroupID != state.Target.GroupID ||
+		doc.Output.Extension != filepath.Ext(current.UploadedFilename) || doc.Output.SHA256 != current.SHA256 || doc.Output.Bytes != current.Bytes {
+		return false
+	}
+	planned := make(map[string]MinutesLink, len(current.Links))
+	for _, link := range current.Links {
+		planned[link.ID.String()] = link
+	}
+	for _, link := range state.Links {
+		expected, ok := planned[link.ID]
+		if !ok || link.SessionID != expected.Session || link.Revision != expected.Revision ||
+			link.OwnerGroupID != state.Target.GroupID || expected.Group != t.Group || expected.Meeting != t.Meeting {
+			return false
+		}
+		delete(planned, link.ID)
+	}
+	return len(planned) == 0
 }
 
 func (s *materialSession) guardedState(p MinutesUploadPlan, actor MinutesActor) (minutesguard.State, error) {
@@ -95,10 +113,13 @@ func (s *materialSession) guardedState(p MinutesUploadPlan, actor MinutesActor) 
 	return minutesguard.ReadState(response, target, actor.PersonID.String())
 }
 
-func (s *materialSession) guardedPreview(state minutesguard.State, source minutesguard.Source, content []byte, csrf string, transition bool) (*http.Response, error) {
+func (s *materialSession) guardedPreview(state minutesguard.State, source minutesguard.Source, content []byte, csrf, operation string) (*http.Response, error) {
 	build := minutesguard.PreviewRequest
-	if transition {
+	switch operation {
+	case minutesguard.TXTToPDF:
 		build = minutesguard.TransitionPreviewRequest
+	case minutesguard.SharedPDFRevision:
+		build = minutesguard.SharedPreviewRequest
 	}
 	request, err := build(context.Background(), state, source, content, csrf)
 	if err != nil {
@@ -151,19 +172,31 @@ func PreviewGuardedMinutes(o GuardedMinutesOptions) (path string, err error) {
 		return "", errors.New("guarded Minutes state differs from the reviewed upload plan")
 	}
 	source := guardedMinutesSource(p)
-	transition := r.FormatTransition != ""
-	response, err := s.guardedPreview(state, source, content, csrf, transition)
+	operation := p.ProposedAction
+	if r.FormatTransition != "" {
+		operation = minutesguard.TXTToPDF
+	} else if r.SharedRevision {
+		operation = minutesguard.SharedPDFRevision
+	}
+	response, err := s.guardedPreview(state, source, content, csrf, operation)
 	if err != nil {
 		return "", err
 	}
 	preview := guardedMinutesPreview{SchemaVersion: 1, Operation: "minutes-guarded-preview", Plan: r.Plan, Preflight: binding}
-	if transition {
+	switch operation {
+	case minutesguard.TXTToPDF:
 		review, err := minutesguard.ReadTransitionPreview(response, state, source, time.Now().UTC())
 		if err != nil {
 			return "", err
 		}
 		preview.Review, preview.Effects = review.Review, &review.Effects
-	} else {
+	case minutesguard.SharedPDFRevision:
+		review, err := minutesguard.ReadSharedPreview(response, state, source, time.Now().UTC())
+		if err != nil {
+			return "", err
+		}
+		preview.Review, preview.SharedEffects = review.Review, &review.Effects
+	default:
 		preview.Review, err = minutesguard.ReadPreview(response, state, source, p.ProposedAction, time.Now().UTC())
 		if err != nil {
 			return "", err
@@ -191,10 +224,14 @@ func readGuardedMinutesPreview(path string) (guardedMinutesPreview, minutes.File
 		return preview, binding, r, p, errors.New("guarded preview does not match its retained preflight and upload plan")
 	}
 	if r.FormatTransition != "" {
-		if preview.Effects == nil || minutesguard.ValidateTransitionReview(preview.transitionReview()) != nil {
+		if preview.Effects == nil || preview.SharedEffects != nil || minutesguard.ValidateTransitionReview(preview.transitionReview()) != nil {
 			return preview, binding, r, p, errors.New("guarded preview lacks the reviewed TXT-to-PDF transition effects")
 		}
-	} else if preview.Effects != nil || preview.Review.Operation != p.ProposedAction ||
+	} else if r.SharedRevision {
+		if preview.SharedEffects == nil || preview.Effects != nil || minutesguard.ValidateSharedReview(preview.sharedReview()) != nil {
+			return preview, binding, r, p, errors.New("guarded preview lacks the complete reviewed shared PDF revision effects")
+		}
+	} else if preview.Effects != nil || preview.SharedEffects != nil || preview.Review.Operation != p.ProposedAction ||
 		minutesguard.RequireEquivalentPreview(preview.Review, preview.Review) != nil {
 		return preview, binding, r, p, errors.New("invalid standalone guarded preview")
 	}
@@ -214,6 +251,10 @@ func SubmitGuardedMinutes(o GuardedMinutesOptions) (GuardedMinutesResult, error)
 	transition := preview.Effects != nil
 	if transition != o.ConfirmTransition {
 		return GuardedMinutesResult{}, errors.New("--confirm-format-transition is required for a TXT-to-PDF preview and applies only to that operation")
+	}
+	shared := preview.SharedEffects != nil
+	if shared != o.ConfirmSharedRevision {
+		return GuardedMinutesResult{}, errors.New("--confirm-shared-revision is required for a shared PDF preview and applies only to that operation")
 	}
 	dir := filepath.Dir(preview.Plan.Path)
 	lock, err := lockMinutesIntent(dir)
@@ -241,14 +282,17 @@ func SubmitGuardedMinutes(o GuardedMinutesOptions) (GuardedMinutesResult, error)
 	if !reflect.DeepEqual(state, preview.Review.State) {
 		return GuardedMinutesResult{}, errors.New("native state changed after preview; review a new plan")
 	}
-	response, err := s.guardedPreview(state, preview.Review.Source, content, csrf, transition)
+	response, err := s.guardedPreview(state, preview.Review.Source, content, csrf, preview.Review.Operation)
 	if err != nil {
 		return GuardedMinutesResult{}, err
 	}
 	var request *http.Request
-	if transition {
+	switch {
+	case transition:
 		request, err = minutesguard.TransitionSubmissionRequest(context.Background(), preview.transitionReview(), response, content, csrf, time.Now().UTC())
-	} else {
+	case shared:
+		request, err = minutesguard.SharedSubmissionRequest(context.Background(), preview.sharedReview(), response, content, csrf, time.Now().UTC())
+	default:
 		request, err = minutesguard.SubmissionRequest(context.Background(), preview.Review, response, content, csrf, time.Now().UTC())
 	}
 	if err != nil {
@@ -267,9 +311,12 @@ func SubmitGuardedMinutes(o GuardedMinutesOptions) (GuardedMinutesResult, error)
 	response, err = s.client.Do(request)
 	if err == nil {
 		var observed minutesguard.SubmissionObservation
-		if transition {
+		switch {
+		case transition:
 			observed = minutesguard.ClassifyTransitionSubmission(response, preview.transitionReview())
-		} else {
+		case shared:
+			observed = minutesguard.ClassifySharedSubmission(response, preview.sharedReview())
+		default:
 			observed = minutesguard.ClassifySubmission(response, preview.Review)
 		}
 		attempt.HTTPStatus, attempt.Code, attempt.Reported = observed.HTTPStatus, observed.Code, observed.Reported
@@ -353,17 +400,33 @@ func (s *materialSession) verifyGuardedMinutes(p MinutesUploadPlan, actor Minute
 	if reported != nil && !reflect.DeepEqual(state, *reported) {
 		return state, errors.New("observed state disagrees with the native commit receipt")
 	}
-	current, err := s.guardedDownload(state)
+	shared := preview.SharedEffects != nil
+	current, err := s.guardedDownload(state, shared)
 	if err != nil {
 		return state, err
 	}
 	var previous *http.Response
 	if preview.Review.State.Document != nil {
-		previous, err = s.guardedDownload(preview.Review.State)
+		previous, err = s.guardedDownload(preview.Review.State, shared)
 		if err != nil {
 			current.Body.Close()
 			return state, err
 		}
+	}
+	if shared {
+		review := preview.sharedReview()
+		if err = minutesguard.VerifySharedReconciliation(review, state, current, previous); err != nil {
+			return state, err
+		}
+		request, err := minutesguard.SharedCurrentMaterialRequest(context.Background(), review, state)
+		if err != nil {
+			return state, err
+		}
+		response, err := s.client.Do(request)
+		if err != nil {
+			return state, errors.New("current Minutes download failed after the shared revision")
+		}
+		return state, minutesguard.VerifySharedCurrentMaterial(response, review, state)
 	}
 	if preview.Effects == nil {
 		return state, minutesguard.VerifyReconciliation(preview.Review, state, current, previous)
@@ -382,8 +445,12 @@ func (s *materialSession) verifyGuardedMinutes(p MinutesUploadPlan, actor Minute
 	return state, minutesguard.VerifyCurrentMaterial(response, state)
 }
 
-func (s *materialSession) guardedDownload(state minutesguard.State) (*http.Response, error) {
-	request, err := minutesguard.MaterialRequest(context.Background(), state)
+func (s *materialSession) guardedDownload(state minutesguard.State, shared bool) (*http.Response, error) {
+	build := minutesguard.MaterialRequest
+	if shared {
+		build = minutesguard.SharedRevisionMaterialRequest
+	}
+	request, err := build(context.Background(), state)
 	if err != nil {
 		return nil, err
 	}

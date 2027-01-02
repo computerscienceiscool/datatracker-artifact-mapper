@@ -59,9 +59,11 @@ source author, is verified against the server's revision event after upload.
 
 Use guarded Minutes v1 for standalone HTML/HTM creation and same-extension
 revision. [Guarded command sequence and reviewed preview](user-guide.md#guarded-minutes-commands).
-Format transitions and shared/replacement execution remain outside the
-supported write scopes. Conversion fidelity and privacy still need the team's
-normal review.
+Standalone TXT-to-PDF and same-group shared PDF use separate guarded
+operations. [TXT-to-PDF](user-guide.md#guarded-txt-to-pdf-revision) and
+[shared PDF](user-guide.md#guarded-shared-pdf-revision) describe their
+confirmation and recovery steps. Conversion fidelity and privacy still need
+the team's normal review.
 
 ## Fresh checks and the one-POST boundary
 

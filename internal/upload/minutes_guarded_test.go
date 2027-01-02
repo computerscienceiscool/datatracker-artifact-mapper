@@ -50,6 +50,7 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 	extension, oldExtension := "."+format, "."+format
 	operation, submitRoute, version := action, route, 1
 	transition := action == "transition"
+	shared := action == "shared"
 	if action == "revise" {
 		materialMode += "-" + format
 	}
@@ -61,10 +62,19 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 		media, oldMedia = "application/pdf", "text/plain; charset=utf-8"
 		accept, oldAccept = "application/pdf", "text/plain"
 	}
+	if shared {
+		materialMode, operation, submitRoute, version = "shared-pdf", minutesguard.SharedPDFRevision, route+"/shared-revision", 3
+		content = []byte("%PDF-1.4\nFictional shared PDF")
+		old = []byte("%PDF-1.4\nOriginal fictional PDF\n")
+		normalized = content
+		media, oldMedia = "application/pdf", "application/pdf"
+		accept, oldAccept = "application/pdf", "application/pdf"
+	}
 	o, server := minutesPreflightFixtureFor(t, materialMode, format, content)
 	if transition {
 		o.FormatTransition = txtToPDFOption
 	}
+	o.SharedRevision = shared
 	preflight, _, err := PreflightMinutes(o)
 	if err != nil {
 		t.Fatal(err)
@@ -74,7 +84,7 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 		t.Fatal(err)
 	}
 	f := &guardedHTTPFixture{
-		options: GuardedMinutesOptions{Plan: o.Plan, CookieJar: o.CookieJar, Confirm: true, ConfirmTransition: transition},
+		options: GuardedMinutesOptions{Plan: o.Plan, CookieJar: o.CookieJar, Confirm: true, ConfirmTransition: transition, ConfirmSharedRevision: shared},
 		preview: GuardedMinutesOptions{Preflight: preflight, CookieJar: o.CookieJar, Confirm: true,
 			OutputDir: filepath.Join(filepath.Dir(o.OutputDir), "preview")},
 		legacy:   MinutesSubmitOptions{Preflight: preflight, CookieJar: o.CookieJar, Confirm: true},
@@ -93,6 +103,9 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 		state.Document = &minutesguard.Document{ID: "8", Name: name, OwnerGroupID: "3", Revision: rev, RevisionActorID: actor,
 			RevisionEventID: event, DownloadRoute: prefix + rev + output.Extension, Output: output}
 		state.Links = []minutesguard.Link{{ID: "9", SessionID: "41", OwnerGroupID: "3", Revision: rev}}
+		if shared {
+			state.Links = append(state.Links, minutesguard.Link{ID: "10", SessionID: "42", OwnerGroupID: "3", Revision: rev})
+		}
 		return state
 	}
 	if action != "create" {
@@ -108,6 +121,14 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 			NextRevision: p.NextRevision, RevisionEventType: "new_revision", ActorID: "7",
 			PreviousDownloadRoute: before.Document.DownloadRoute, NewDownloadRoute: after.Document.DownloadRoute,
 			CurrentDownloadRoute: currentRoute, StorageProfile: "local-filesystem+blobdb", DestinationAbsent: true, SessionStatus: "sched"}
+	}
+	var sharedEffects minutesguard.SharedEffects
+	if shared {
+		sharedEffects = minutesguard.SharedEffects{DocumentID: before.Document.ID, NextRevision: p.NextRevision,
+			RevisionEventType: "new_revision", ActorID: "7", PreviousDownloadRoute: before.Document.DownloadRoute,
+			NewDownloadRoute: after.Document.DownloadRoute, CurrentDownloadRoute: currentRoute,
+			StorageProfile: "local-filesystem+blobdb", ScheduleFingerprint: strings.Repeat("a", 64), DestinationAbsent: true,
+			PreviousLinks: before.Links, NextLinks: after.Links}
 	}
 	source := guardedMinutesSource(p)
 	journal := filepath.Join(filepath.Dir(o.Plan), minutesAttemptFile)
@@ -135,6 +156,9 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 			state := before
 			if mode == "occupied" {
 				state = after
+			}
+			if shared && mode == "added-link" {
+				state.Links = append(append([]minutesguard.Link(nil), before.Links...), minutesguard.Link{ID: "11", SessionID: "43", OwnerGroupID: "3", Revision: "00"})
 			}
 			if f.committed.Load() {
 				if mode == "lost" {
@@ -194,6 +218,17 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 					}
 					preview["effects"] = changed
 				}
+				if shared {
+					if mode == "missing-v3" {
+						http.NotFound(w, r)
+						return true
+					}
+					changed := sharedEffects
+					if mode == "moved-slot" {
+						changed.ScheduleFingerprint = strings.Repeat("b", 64)
+					}
+					preview["effects"] = changed
+				}
 				writeJSON(200, preview)
 				return true
 			}
@@ -207,6 +242,10 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 			}
 			if mode == "refused" {
 				writeJSON(409, map[string]any{"schema_version": version, "code": "state_changed"})
+				return true
+			}
+			if mode == "forbidden-peer" {
+				writeJSON(403, map[string]any{"schema_version": version, "code": "forbidden"})
 				return true
 			}
 			if mode == "hold" {
@@ -230,6 +269,9 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 			receipt := map[string]any{"schema_version": version, "code": code, "state": after}
 			if transition {
 				receipt["operation"], receipt["effects"] = operation, effects
+			}
+			if shared {
+				receipt["operation"], receipt["effects"] = operation, sharedEffects
 			}
 			writeJSON(status, receipt)
 			return true
@@ -432,6 +474,59 @@ func TestGuardedTXTToPDFTransitionHTTP(t *testing.T) {
 			}
 			if _, err = SubmitGuardedMinutes(f.options); err == nil || f.posts.Load() != 1 || f.previews.Load() != 2 {
 				t.Fatal("repeated transition made another preview or submit request")
+			}
+		})
+	}
+}
+
+func TestGuardedSharedPDFRevisionHTTP(t *testing.T) {
+	for _, mode := range []string{"success", "missing-v3", "moved-slot", "added-link", "lost", "forbidden-peer"} {
+		t.Run(mode, func(t *testing.T) {
+			f := newGuardedHTTPFixture(t, "pdf", "shared")
+			if _, err := SubmitMinutes(f.legacy); err == nil {
+				t.Fatal("legacy upload accepted explicitly shared revision")
+			}
+			if mode == "missing-v3" {
+				f.mode.Store(mode)
+				if path, err := PreviewGuardedMinutes(f.preview); err == nil || path != "" || f.previews.Load() != 1 || f.posts.Load() != 0 {
+					t.Fatal("server without v3 preview accepted a shared attempt")
+				}
+				return
+			}
+			f.review(t)
+			unconfirmed := f.options
+			unconfirmed.ConfirmSharedRevision = false
+			if _, err := SubmitGuardedMinutes(unconfirmed); err == nil || f.previews.Load() != 1 || f.posts.Load() != 0 {
+				t.Fatal("missing explicit shared confirmation reached the server")
+			}
+			f.mode.Store(mode)
+			result, err := SubmitGuardedMinutes(f.options)
+			switch mode {
+			case "success":
+				if err != nil || !result.Verified || f.oldReads.Load() != 1 || f.currentReads.Load() != 1 {
+					t.Fatalf("shared result did not verify all downloads: %+v %v", result, err)
+				}
+			case "moved-slot", "added-link":
+				if err == nil || result.AttemptPath != "" || f.posts.Load() != 0 {
+					t.Fatalf("changed shared effects reached a submission attempt: %+v %v", result, err)
+				}
+				return
+			case "forbidden-peer":
+				if err == nil || result.State != "pre_mutation_refusal" || f.committed.Load() {
+					t.Fatalf("v3 peer denial did not preserve the refusal: %+v %v", result, err)
+				}
+			case "lost":
+				if err == nil || result.State != "uncertain" || !f.committed.Load() {
+					t.Fatalf("committed response loss did not retain uncertainty: %+v %v", result, err)
+				}
+				f.mode.Store("")
+				recovered, err := ReconcileGuardedMinutes(f.options)
+				if err != nil || !recovered.Verified || recovered.AttemptPath != result.AttemptPath || f.currentReads.Load() != 1 {
+					t.Fatalf("shared revision did not reconcile through the complete current state: %+v %v", recovered, err)
+				}
+			}
+			if _, err = SubmitGuardedMinutes(f.options); err == nil || f.posts.Load() != 1 || f.previews.Load() != 2 {
+				t.Fatal("repeated shared revision made another preview or submit request")
 			}
 		})
 	}

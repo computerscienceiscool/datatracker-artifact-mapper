@@ -188,6 +188,9 @@ func minutesServer(t *testing.T, mode string, onFirst func()) *httptest.Server {
 		extension = "." + strings.TrimPrefix(mode, "revise-")
 		mode = "revise"
 	}
+	if mode == "shared-pdf" {
+		extension, mode = ".pdf", "shared"
+	}
 	first := true
 	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" || (!authenticated && r.Header.Get("Cookie") != "") || r.Header.Get("Authorization") != "" {
@@ -279,7 +282,11 @@ func minutesServer(t *testing.T, mode string, onFirst func()) *httptest.Server {
 			}
 			rows = []any{map[string]any{"id": 8, "name": "minutes-fictional-cswg", "title": "Fictional minutes", "rev": rev, "group": "/api/v1/group/group/3/", "type": "/api/v1/name/doctypename/" + typ + "/", "uploaded_filename": "minutes-fictional-cswg-00" + extension}}
 		case "/meeting/fictional/materials/minutes-fictional-cswg-00" + extension:
-			_, _ = w.Write([]byte("# Original fictional minutes\n"))
+			payload := "# Original fictional minutes\n"
+			if extension == ".pdf" {
+				payload = "%PDF-1.4\nOriginal fictional PDF\n"
+			}
+			_, _ = w.Write([]byte(payload))
 			return
 		default:
 			t.Error("unexpected GET", r.URL.String())

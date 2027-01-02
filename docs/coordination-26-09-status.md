@@ -112,6 +112,40 @@ for every affected session. The proposal retains the complete association set,
 one native meeting lock, versioned review, and independent GET-only recovery.
 Replacement, other transitions and cross-group authority remain separate.
 
+JJ authorized this all-existing-links operation under TODO 033. Go preflight
+and confirmation bind explicit shared PDF intent. The v3 preview and receipt
+bind every prior and next link, storage profile, schedule fingerprint, actor,
+revision event type and three material routes. Local HTTP fixtures exercised
+unsupported v3, peer refusal, a moved peer slot, added link, exact after-state,
+lost-response recovery and one-attempt refusal. The independent compiled CLI
+native runner uses `shared-pdf` mode.
+
+### TODO 033 native shared PDF mapper proof
+
+The compiled mapper candidate, SHA-256
+`1ecf158cb547b979744bce054de7e0e17071e24932ebea052653346ee5ece2b5`,
+passed on native `7ef65eb385d896a3f5a39a875a772364bbcf07d5` with 32
+assertions, 194 GETs and nine POSTs. The disposable seed was one ordinary
+native PDF creation with two existing links. Native v3 preview rejected a
+canceled peer at 403. An independently reviewed v3 contender was refused
+at 409 without partial effects. The mapper rejected a changed peer schedule
+before arming an attempt and blocked a concurrent repeat of the same plan.
+
+A single guarded commit kept Document `1`, links `1` and `2`, actor Person
+`32` and new event `2`. The fixture replaced the native successful response
+with 503. The mapper retained the uncertain journal and verified the entire
+association set and all three PDF URLs through authenticated GET-only recovery.
+The prior 19,612-byte PDF matched stored and downloaded SHA-256
+`3283a5b1fa14c6ecb4e1e47700e87a4d0c955bbd554e9df97bd624748003ea68`.
+The 19,625-byte revised and current PDF matched SHA-256
+`0c50963f65540298ec2a3c4cec3234c659f69cf5dfe9b7658e4ccbd63f18e6d9`.
+The database and `/tmp/jjparallel-map.8jeOH0d0` were removed. Go,
+race, vet and script syntax checks passed on the mapper candidate.
+
+The owner's native evidence separately covers authorization, invalid link
+sets, cutoff, locking and partial-storage failure rollback. Exact committed
+mapper rerun and affected v1/v2 compatibility checks follow.
+
 ### TODO 032 native Minutes removal and schedule freshness
 
 Read-only inspection at native `2af3623b6` confirmed that

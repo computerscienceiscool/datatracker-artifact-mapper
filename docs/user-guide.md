@@ -294,3 +294,32 @@ dtmap minutes guarded-reconcile --plan /work/transition-plan/minutes-upload-plan
 Use `guarded-reconcile` after uncertainty. It reads authenticated native
 state and verifies both explicit revision downloads and the unversioned PDF
 URL. The original attempt and source bundles are required for recovery.
+
+## Guarded shared PDF revision
+
+Use a prepared PDF and a compatible native shared-revision v3 server. The
+review covers one active shared PDF at revision `00`–`98`, with its complete
+existing association set within one meeting and owning group. Datatracker
+checks every linked session's material permission and eligibility.
+
+```sh
+dtmap minutes upload-plan --minutes-plan /work/prepared-pdf/minutes-plan.json \
+  --publish-minutes-format pdf --output-dir /work/shared-plan
+dtmap minutes preflight --plan /work/shared-plan/minutes-upload-plan.json \
+  --shared-revision --output-dir /work/shared-preflight
+dtmap minutes guarded-preview --preflight /work/shared-preflight/minutes-preflight.json \
+  --output-dir /work/shared-preview --confirm-preview
+```
+
+Review `shared_effects` in the preview receipt, including all prior and next
+links, the schedule fingerprint, revision and exact material routes.
+
+```sh
+dtmap minutes guarded-upload --preview /work/shared-preview/minutes-guarded-preview.json \
+  --confirm-upload --confirm-shared-revision
+```
+
+After an uncertain response, use `guarded-reconcile --plan
+/work/shared-plan/minutes-upload-plan.json` with the retained plan and preview.
+Recovery checks the full association set, actual revision actor, prior and
+new revisioned PDFs, and current PDF with authenticated GETs.

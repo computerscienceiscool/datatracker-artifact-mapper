@@ -169,7 +169,7 @@ Cross-meeting effects would require a wider lock and authority design.
 
 ## Decision request for a shared PDF revision
 
-Authorize one explicitly guarded PDF-to-PDF revision of an existing shared
+JJ authorized one explicitly guarded PDF-to-PDF revision of an existing shared
 Minutes document. Limit the first increment to two or more existing links
 within one meeting and one owning group, with the route session in that set.
 Require each linked session to be scheduled and eligible for Minutes changes.
@@ -227,6 +227,15 @@ routes. A v2 receipt must match the reviewed effects. The mapper requires
 `--confirm-format-transition` with `--confirm-upload`, and verifies the
 current unversioned PDF as well as both explicit revisioned downloads.
 [Command sequence](user-guide.md#guarded-txt-to-pdf-revision).
+
+The mapper uses the dedicated native v3 `/minutes/shared-revision/preview`
+and `/minutes/shared-revision` POST routes. Read-only `/minutes/state` retains
+its v1 representation. V3 reviewed effects carry the complete prior and
+next association arrays in numeric association order and a digest of the
+scheduled coordinates of every affected session. The mapper compares both
+arrays and the digest when renewing the preview. The server rechecks the
+opaque binding and full effects under locks before committing.
+[Shared command sequence](user-guide.md#guarded-shared-pdf-revision).
 
 ## Reviewed effects and recovery contract
 

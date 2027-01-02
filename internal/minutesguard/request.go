@@ -126,11 +126,15 @@ func materialRequest(ctx context.Context, state State, current bool) (*http.Requ
 	if current {
 		route = currentMaterialRoute(state.Target, *document)
 	}
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, state.Target.Origin+route, nil)
+	return materialGET(ctx, state.Target.Origin+route, mediaType(document.Output.Extension))
+}
+
+func materialGET(ctx context.Context, exactURL, accept string) (*http.Request, error) {
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, exactURL, nil)
 	if err != nil {
 		return nil, err
 	}
-	request.Header.Set("Accept", mediaType(document.Output.Extension))
+	request.Header.Set("Accept", accept)
 	request.Header.Set("Accept-Encoding", "identity")
 	return request, nil
 }
