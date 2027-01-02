@@ -129,6 +129,31 @@ Both the push and subsequent remote-head query exited 0. The query returned
 that exact milestone hash before the status-only follow-up. Final runtime
 listings found no owned proof containers or directories.
 
+#### Exact committed-source rerun
+
+The rerun built solely from `git archive 4ff7c86dd282a0018905109d96edfdfd91ea5833`
+(tree `a99c27a9c4b6ac1574380c22dc492f17bc2cac86`). Two export build attempts
+exited 1 before native execution. The shell selected Go 1.24.13 outside the
+checkout, then an explicit Go 1.26.9 executable inherited the wrong compiler
+directory. With that executable and its matching `GOROOT`,
+`go build -buildvcs=false -trimpath -o "$proof_export/dtmap" ./cmd/dtmap`
+exited 0. The resulting SHA-256 was
+`f4efe8d542539f3466e4a53c340515419c68a840e2cb05eed96f965ab5455a69`.
+
+The archived adapter runner and Markdown CLI probe both exited 0 using this
+binary. On the same Datatracker and image pins, the run passed 35 assertions,
+125 GETs and two fictional native POSTs. Both downloads were HTTP 200 and
+matched their 19,612-byte inputs. Document `1` was immediately verified at
+`00` with SHA-256
+`58ac2664042bb135df3a4866b30b00114d2e322c04fecafe8663aeb231a5871b`.
+GET-only recovery verified Document `2` at `00` with SHA-256
+`874de5abb96591f3188e2d5e4f3fc0cced3c5962964cebdd5a54d15dc52e06e7`.
+Each document retained its sole intended session association and recorded
+Person `32`. The Markdown probe passed 42 checks. Django tore down the
+disposable database, the runner reported `cleanup=yes` for
+`/tmp/jjparallel-map.CS9hEcxx`, and the source export and binary in
+`/tmp/jjparallel-map-commit.GwOybuTx` were removed.
+
 ### Worklist checks and delivery
 
 - TODO 022 was published as `38d5478`. Its earlier local-only evidence is
