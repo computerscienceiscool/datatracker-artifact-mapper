@@ -2,16 +2,14 @@
 
 ## Coordination worklist
 
-Overall mapper work is incomplete. MAP-01–06 are complete. The single-session
-PDF revision and TXT phases of MAP-07/08 are implemented and qualified under
-TODO 025. Read-only broader impact planning is implemented under TODO 026.
-TODOs 027 and 028 check draft responses and prepare state, preview and exact
-revision requests offline. TODO 029 runs the guarded CLI through the
-provisional v1 HTTP fixture. Remaining MAP-07/08 native integration and
-broader write acceptance depend on the Datatracker interfaces below.
-JJ authorized the standalone native state/preview/guarded writer scope.
-The Datatracker owner is implementing it for joint disposable qualification.
-MAP-09 and MAP-10 remain deferred pending external owner decisions.
+Overall mapper work is incomplete. MAP-01–06 and MAP-08 are complete for
+their assigned scopes. TODO 025 qualified single-session PDF revisions and
+TXT creation and revision. TODO 030 qualified the compiled guarded HTML/HTM
+adapter against the native Datatracker v1 interface. MAP-07's read-only impact
+planner is qualified under TODO 026. Execution of shared revisions,
+replacement and format changes still requires a separate native authority
+and effects contract. MAP-09 and MAP-10 remain deferred pending external
+owner decisions.
 
 Local TODO 023 tracks MAP-01–05. Local TODO 024 tracks MAP-06. Local
 TODOs 001–022 retain their recorded scopes.
@@ -25,7 +23,7 @@ TODOs 001–022 retain their recorded scopes.
 | MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
 | MAP-06 | complete | [Local TODO 024](../TODO/024-initial-pdf-minutes-adapter.md) implements initial PDF creation only. The compiled adapter passed 35 native checks including a confirmed write and GET-only recovery. Use the documented review chain for eligible PDF plans. |
 | MAP-07 | in progress | Same-format single-session PDF revisions and TODO 026 read-only impact planning are qualified. TODO 027 mock checks passed for event, actor, association, revision and old/new bytes. Remaining execution is blocked pending the allowed shared, replacement and format-transition scopes and a native contract that can bind all effects and authority. |
-| MAP-08 | in progress | TXT creation/revision are native-qualified. TODOs 027–029 exercise guarded HTML/HTM through provisional HTTP fixtures and the compiled CLI. JJ authorized the standalone native interface. TODO 030 prepared the independent native runner and verified old-pin refusal. Next run it against the Datatracker owner's implementation pin. |
+| MAP-08 | complete | TXT creation/revision qualified under TODO 025. TODO 030 verified native standalone HTML/HTM creation and same-extension revision on `608c56add`, including normalized storage and downloads, known no-write refusals, a concurrent ordinary writer and GET-only recovery after committed-response loss. Shared/replacement and cross-format execution remain MAP-07. |
 | MAP-09 | deferred | Central 155 needs owner-reviewed mappings, privacy decisions and adoption authority for real archive material. |
 | MAP-10 | deferred | Media capture, hosting, restricted-material access and destination decisions belong to their owners. The existing reference workflow retains its current scope. |
 
@@ -253,7 +251,7 @@ The restored wording passed in the subsequent run. `go test ./...`,
 `go test -race ./...`, `go vet ./...` and `go build ./...` then exited 0.
 The compiled CLI proof ran under `DTMAP_GUARDED_FIXTURE_BINARY` against the
 temporary `go build -trimpath` output. Fixture servers and temporary files
-were closed or removed. [Commands and recovery](user-guide.md#provisional-guarded-minutes-commands).
+were closed or removed. [Commands and recovery](user-guide.md#guarded-minutes-commands).
 
 Clean-archive acceptance used commit
 `d3f4bfe63dd835b76a820627bd6db2527d874f87`, tree
@@ -269,12 +267,11 @@ HTTP and CLI results, with zero failures. `go test -race ./...` and
 The Datatracker owner confirmed the provisional multipart fields and header.
 JJ subsequently confirmed authorization for native state, preview and guarded
 standalone creation and same-format revision. The coordinator assigned native
-implementation to the Datatracker owner. Qualify the implementation at its
-committed pin in an isolated mapper environment, including
-competing ordinary UI writes and native storage failures. Shared/replacement
-and cross-format writes require a separate effects and authority contract.
+implementation to the Datatracker owner. TODO 030 below records independent
+qualification at the committed native pin. Shared/replacement and cross-format
+writes require a separate effects and authority contract.
 
-### TODO 030 native guarded acceptance preparation
+### TODO 030 native guarded acceptance
 
 `scripts/run-pdf-minutes-django.sh PATH-TO-COMPILED-DTMAP guarded` requires an
 explicit full `DTMAP_DATATRACKER_REVISION`. It uses isolated Docker containers,
@@ -295,8 +292,54 @@ inputs with Pandoc 3.1.11.1 (verified binary digest above), passed five setup
 checks, then the CLI exited 2 because the old native state route returned
 404. The runner exited 1 with zero POSTs. Django confirmed database removal
 and the wrapper reported `cleanup=yes` for `/tmp/jjparallel-map.4LA83hNT`.
-This is old-pin refusal evidence. Positive native acceptance remains pending
-the Datatracker owner's committed implementation.
+This is old-pin refusal evidence.
+
+Follow-up regression on published runner `8dd436702fcc1a1e50214bf7d8f0d26f751e1604`
+built mapper binary `919b6ff0f5c0e527c478cc0bc610e858c987ac556d647e868aa2279ad6027197`.
+`python3 scripts/check-minutes-upload-plan.py --binary PATH` passed 42 Markdown
+CLI checks. `bash scripts/run-pdf-minutes-django.sh PATH adapter-formats` on
+the same old native pin passed 67 assertions, 401 GETs and six fictional
+PDF/TXT writes. Django removed the database and the wrapper reported
+`cleanup=yes` for `/tmp/jjparallel-map.vUWeJbPM`. Both commands exited 0.
+These regressions preserve the old baseline.
+
+The positive run used mapper sources from `8dd436702fcc1a1e50214bf7d8f0d26f751e1604`
+and `go build -buildvcs=false -trimpath`, binary SHA-256
+`919b6ff0f5c0e527c478cc0bc610e858c987ac556d647e868aa2279ad6027197`.
+The independent mapper ran against Datatracker
+`608c56add9b5da0a8a46f854f9bc5b0eac61baab`. Pinned image IDs and Pandoc digest
+matched the prior fixtures. `guarded` exited 0 with 67 assertions, 332 GETs
+and 17 POSTs in two fictional scheduled standalone sessions. Ten preview
+POSTs returned HTTP 200 without material changes. Four guarded POSTs actually
+committed, including the one native 200 whose response was substituted with
+503. One unguarded native form POST returned 302 and two stale guarded POSTs
+returned HTTP 409 with no partial effects.
+
+| Material | Document / link | Actual Person / event | Stored and downloaded normalized bytes |
+| --- | --- | --- | --- |
+| HTML `00` | `1` / `1` | `32` / `1` | 3,883, SHA-256 `9d60236c4ef1622293d8b91595c44118797a399911aa3cbbdaddb8ab1237e74b` |
+| HTML `01` | `1` / `1` | `32` / `2` | 3,888, SHA-256 `0018640c4c004fb9de11b44cd9d3f4e77b19962b6e769979b569272b142edf76` |
+| HTM `00` | `2` / `2` | `32` / `3` | 3,883, SHA-256 `9d60236c4ef1622293d8b91595c44118797a399911aa3cbbdaddb8ab1237e74b` |
+| HTM `01` | `2` / `2` | `32` / `4` | 3,888, SHA-256 `0018640c4c004fb9de11b44cd9d3f4e77b19962b6e769979b569272b142edf76` |
+
+The fixture separately verified the original input fingerprints, native
+`clean_html` output, exact revision response type and bytes, BlobDB bytes,
+canonical identity, sole link and unchanged old downloads. Missing
+confirmation and changed prepared bytes stopped before any request. A second
+process for the same attempt was blocked while the native revision was
+committed and the response held. The original HTM revision command exited 4.
+`guarded-reconcile` exited 0 and verified both exact revisions and Person `32`
+using only authenticated GETs. The ordinary form later won an interleaving on
+the HTM document and advanced it to `02`. The resumed guarded request refused
+without altering the winner's document, links, revision events or files.
+
+The current-pin `adapter-formats` regression exited 0 with 67 assertions,
+401 GETs and six fictional PDF/TXT POSTs. The two new-pin runs removed their
+databases and reported `cleanup=yes` for `/tmp/jjparallel-map.oiBz3MRU` and
+`/tmp/jjparallel-map.FaEH1Sy7`. The original source trees were read via Git,
+with no shared or live writes. Datatracker's separate six-test native suite
+also covered the guarded PDF/TXT/Markdown endpoints, CSRF and storage
+rollback. This mapper acceptance covers the single local-serving profile.
 
 ### MAP-04 Workslides selected-path proof
 

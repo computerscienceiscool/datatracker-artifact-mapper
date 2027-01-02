@@ -22,8 +22,8 @@ func TestGuardedMinutesCommandRequiresSeparateActions(t *testing.T) {
 	}
 	var out, errOut bytes.Buffer
 	if code := run([]string{"minutes", "--help"}, &out, &errOut); code != 0 || out.Len() != 0 ||
-		!strings.Contains(errOut.String(), "provisional native interface") || !strings.Contains(errOut.String(), "--confirm-preview") ||
+		!strings.Contains(errOut.String(), "requires a compatible Datatracker server") || !strings.Contains(errOut.String(), "--confirm-preview") ||
 		!strings.Contains(errOut.String(), "guarded-reconcile") {
-		t.Fatal("Minutes help omitted the provisional guarded workflow")
+		t.Fatal("Minutes help omitted the guarded workflow")
 	}
 }

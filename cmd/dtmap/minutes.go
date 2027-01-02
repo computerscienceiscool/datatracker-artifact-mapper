@@ -35,7 +35,7 @@ func runMinutes(args []string, out, errOut io.Writer) int {
 		fmt.Fprintln(errOut, "dtmap minutes preflight --plan PATH --output-dir NEW-DIRECTORY [--cookie-jar PRIVATE-FILE] (authenticated GET checks only)")
 		fmt.Fprintln(errOut, "dtmap minutes upload --preflight PATH --confirm-upload [--cookie-jar PRIVATE-FILE]")
 		fmt.Fprintln(errOut, "dtmap minutes reconcile --plan ORIGINAL-UPLOAD-PLAN (GET only)")
-		fmt.Fprintln(errOut, "Standalone guarded Minutes v1 (provisional native interface):")
+		fmt.Fprintln(errOut, "Standalone guarded Minutes v1 (requires a compatible Datatracker server):")
 		for _, command := range []string{"guarded-preview", "guarded-upload", "guarded-reconcile"} {
 			runGuardedMinutes(command, []string{"--help"}, out, errOut)
 		}

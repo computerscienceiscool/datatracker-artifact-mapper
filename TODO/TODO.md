@@ -1,6 +1,6 @@
 # TODO index
 
-- [ ] 030 - Qualify the guarded Minutes CLI on the implemented native Datatracker pin. See [030-native-guarded-minutes-acceptance.md](030-native-guarded-minutes-acceptance.md).
+- [x] 030 - Qualify the guarded Minutes CLI on native Datatracker for standalone HTML/HTM. See [030-native-guarded-minutes-acceptance.md](030-native-guarded-minutes-acceptance.md).
 
 - [x] 029 - Integrate and test standalone guarded Minutes CLI against provisional v1 HTTP fixtures. Native acceptance remains MAP-08. See [029-guarded-minutes-cli-fixture.md](029-guarded-minutes-cli-fixture.md).
 

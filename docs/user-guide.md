@@ -218,18 +218,20 @@ Use `dtmap minutes reconcile --plan ORIGINAL-UPLOAD-PLAN` after uncertainty;
 it makes GET requests only and cannot repeat a POST. Preserve the private attempt
 journal and original inputs. [Complete scope and receipt guide](minutes-upload.md).
 
-## Provisional guarded Minutes commands
+## Guarded Minutes commands
 
-Use these commands on a disposable Linux loopback fixture implementing the
-provisional Datatracker Minutes v1 contract. The HTTP fixture covers one
-empty session or one unshared document at the same format. Native Datatracker
-acceptance is pending.
+Use these commands on Linux with an authenticated loopback Datatracker
+instance that implements the guarded Minutes v1 interface and serves
+materials locally. The native qualification covers one empty scheduled
+session or one unshared document at the same extension. The tested native
+commit is `608c56add9b5da0a8a46f854f9bc5b0eac61baab`.
+[Native qualification and limits](coordination-26-09-status.md).
 
 Prepare the HTML derivative with `minutes plan --minutes-format html`. For
 publication planning, select `html` to submit as `minutes.html` or `htm` to
 submit the same prepared bytes as `minutes.htm`. The selected extension is
 part of the reviewed intent and must also match any existing revision.
-Choose new private directories under the fixture workspace.
+Choose new private directories outside the source archive and input bundles.
 
 ```sh
 dtmap minutes upload-plan --minutes-plan /work/prepared/minutes-plan.json \
