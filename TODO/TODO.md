@@ -1,5 +1,7 @@
 # TODO index
 
+- [x] 023 - Reconcile capability contracts and qualify Workslides/current-fork interoperability. See [023-coordination-follow-through.md](023-coordination-follow-through.md).
+
 - [x] 022 - Qualify native PDF Minutes creation in an isolated Datatracker. One native POST and 24 checks confirmed revision 00, attribution and exact PDF bytes. See [022-native-pdf-minutes-qualification.md](022-native-pdf-minutes-qualification.md).
 
 - [x] 021 - Complete exact-ID recording corrections: 26 native tests, 46 end-to-end assertions, full Go/race/vet/build and 59 offline checks passed. See [021-exact-id-recording-corrections.md](021-exact-id-recording-corrections.md).

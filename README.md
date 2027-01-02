@@ -271,7 +271,11 @@ compatibility before posting.
 | Kind | Accepted artifact extensions | Current behavior |
 |---|---|---|
 | slides | .doc, .docx, .pdf, .ppt, .pptx, .txt | Plan the slide form's title/file/target fields |
-| minutes | .txt, .html, .htm, .md, .pdf | Validate/retain input and report unsupported upload workflow |
+| minutes | .txt, .html, .htm, .md, .pdf | Validate and retain input with the generic `plan --kind minutes`; use the separate Minutes workflow for eligible Markdown |
+
+The generic Minutes plan retains its historical `minutes-unsupported`
+operation and explanatory blocker. Use `dtmap minutes upload-plan` for the
+separate Markdown adapter described above.
 
 This checks extensions and integrity; it does not convert files, certify their
 MIME types, or claim they will be accepted by every Datatracker version.
@@ -517,14 +521,25 @@ automatic retries. The server has no atomic expected-revision check, so
 coordinate edits. See [the revision contract](docs/revision-adapter.md) and
 [TODO 009](TODO/009-explicit-slide-file-revisions.md) for exact checks and limits.
 
-## Not implemented yet
+## Minutes formats and adapter boundaries
 
-`dtmap minutes upload` remains a later milestone. Read-only DOCX inventory
-and one-source `dtmap minutes plan`, with optional PDF/Markdown/HTML/text
-conversion, are implemented separately
-above. Repeatable conversion-format flags are not accepted until that milestone. No command creates meetings, groups, sessions, or people.
-The default plan command remains offline. Vesta and other non-loopback origins
-are refused by the uploader.
+One-source `dtmap minutes plan` supports repeatable PDF, Markdown, HTML and text
+conversion flags. The confirmed `minutes upload` adapter supports standalone
+UTF-8 Markdown on Linux for one existing mapped session. It can create
+revision `00` or advance an existing unshared Markdown Minutes document.
+`minutes upload-plan` uses anonymous GETs, `minutes preflight` uses
+authenticated GETs, and recovery uses `minutes reconcile` with GETs only.
+See [the confirmed upload contract](docs/minutes-upload.md).
+
+Native Datatracker accepted an initial PDF at revision `00` in a fictional
+session during TODO 022 and the current-fork compatibility rerun. The mapper's
+upload-plan and upload path require Markdown. PDF revision, shared or
+replacement execution, format changes, and HTML/text submission remain outside
+the mapper adapter. See the [capability matrix](docs/artifact-capabilities.md)
+and [native PDF evidence](docs/coordination-26-09-status.md).
+
+The default plan command remains offline. Uploads are scoped to supported
+loopback targets and already-existing Datatracker meeting/session records.
 
 See [current design](docs/mapper-design.md), [user guide](docs/user-guide.md),
 [TODO 005](TODO/005-presentation-artifact-planner.md), and

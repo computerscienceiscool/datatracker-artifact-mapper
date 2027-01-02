@@ -1,6 +1,21 @@
 # Datatracker Artifact Mapper — implementation specification
 
-**Status:** Contract for review; the initial offline presentation planner is
+**Current scope:** The [capability matrix](docs/artifact-capabilities.md) lists
+delivered commands and their qualification limits. Local TODO 016 delivered
+the confirmed Linux, single-session Markdown Minutes adapter, including
+creation and revision of unshared Markdown, authenticated GET-only preflight,
+and GET-only reconciliation. The generic `plan --kind minutes` remains an
+offline description. Use `minutes upload-plan --publish-minutes-format markdown`
+for the separate reviewed submission chain.
+
+PDF, Markdown, HTML and text derivatives can be prepared offline. Initial
+native PDF creation is qualified on two pinned disposable Datatracker
+revisions, with revision `00`, one session association, actor evidence and
+byte-identical download. The confirmed mapper adapter accepts Markdown.
+PDF revisions, shared or replacement execution, and alternate-format
+submission remain outside its scope. See [the native proof](docs/coordination-26-09-status.md).
+
+**Historical implementation context:** The initial offline presentation planner is
 implemented, and the reviewed explicit local slide-proposal uploader is now
 implemented. The separate existing-slide abstract planner/updater is also
 implemented. Separate confirmed publication of one pending new deck is
@@ -12,7 +27,7 @@ Mapping-only Minutes target planning is implemented as `dtmap minutes plan`;
 sidecar and leaves upload eligibility false. Optional PDF/Markdown/HTML/text
 conversion is implemented with local tools and per-file hashes;
 [its contract](docs/minutes-derivatives.md) preserves blockers and explicit
-publication selection. Minutes upload remains pending.
+publication selection.
 Offline `dtmap editor plan` is implemented with source/derivative revalidation,
 a hash-bound generic request, private target context and a saved retry key;
 [its contract](docs/editor-import-plan.md) keeps execution ineligible. Confirmed
@@ -20,8 +35,8 @@ loopback editor import and private association/attempt receipts are implemented
 through `dtmap editor import --confirm-import`; [its recovery contract](docs/editor-import.md)
 keeps the original request/key across retries. Read-only selected snapshot intake
 is implemented as `dtmap editor receive`; [its contract](docs/editor-snapshot-receive.md)
-checks identity, bytes and hashes without approval or publication. Minutes
-upload remains the separate open local TODO 016.
+checks identity, bytes and hashes without approval or publication. The original
+editor round trip preceded the separate confirmed Minutes adapter in TODO 016.
 JJ confirmed that this mapper includes slides/artifacts/metadata mapping and
 Workslides generates those inputs. See README.md for the implemented command
 surface and explicit unsupported operations.

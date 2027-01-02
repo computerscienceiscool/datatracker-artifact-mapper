@@ -4,10 +4,12 @@ set -euo pipefail
 umask 077
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 source_repo=${DTMAP_DATATRACKER_SOURCE:-"$repo/../datatracker"}
-revision=dc80ea9dd0847da0eedc375bed22884a6439379f
+revision=${DTMAP_DATATRACKER_REVISION:-dc80ea9dd0847da0eedc375bed22884a6439379f}
+[[ $revision =~ ^[0-9a-f]{40}$ ]]
+[[ $(git -C "$source_repo" rev-parse --verify "$revision^{commit}") == "$revision" ]]
 binary=$(realpath -- "${1:?Pass a freshly built dtmap binary}")
-app_image=$(docker image inspect -f '{{.Id}}' datatracker-app:latest)
-pg_image=$(docker image inspect -f '{{.Id}}' postgres:17-alpine)
+app_image=$(docker image inspect -f '{{.Id}}' "${DTMAP_APP_IMAGE:-datatracker-app:latest}")
+pg_image=$(docker image inspect -f '{{.Id}}' "${DTMAP_POSTGRES_IMAGE:-postgres:17-alpine}")
 runtime=$(mktemp -d /tmp/jjparallel-map.XXXXXXXX)
 pg="jjparallel-map-db-${runtime##*.}"
 app="jjparallel-map-app-${runtime##*.}"

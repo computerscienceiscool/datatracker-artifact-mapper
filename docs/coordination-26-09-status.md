@@ -1,5 +1,101 @@
 # Artifact mapper coordination status
 
+## Coordination worklist
+
+Local TODO 023 tracks MAP-01–05. Local TODOs 001–022 retain their
+recorded scopes. Conditional items require their own assignments.
+
+| Item | Status | Evidence and next action |
+| --- | --- | --- |
+| MAP-01 | complete | Verified GitHub identity `computerscienceiscool`, push permission and default `main` on the configured JJ-owned mapper repository. The fast-forward push and remote query both exited 0. Remote `main` resolved to TODO 022 at `38d547871b04f8a0892d1fd9f94e6c6658ca648b` immediately afterward. |
+| MAP-02 | complete | [README](../README.md) and [SPECIFICATION](../SPECIFICATION.md) describe the delivered Markdown adapter and separate native PDF proof. |
+| MAP-03 | complete | The [artifact capability matrix](artifact-capabilities.md) separates formats, offline operations, native evidence, authenticated checks, confirmed writes and recovery. |
+| MAP-04 | complete | The offline check passed against Workslides `e3367d9d81985572cde893c67d3bb2ce56016b2f`. Both changed-artifact cases failed with exit 2. Reuse the recipe if the producer contract changes. |
+| MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
+| MAP-06 | needs decision | Assign or defer a Linux, loopback, initial PDF Minutes adapter for one existing empty session. See the exact proposal below. |
+| MAP-07 | deferred | PDF revisions, shared/replacement and format changes require an explicit scope and separate native evidence for document identities and affected links. |
+| MAP-08 | deferred | Select a concrete additional format first. HTML needs a normalization/verification contract. TXT needs actual native form and download evidence. |
+| MAP-09 | deferred | Central 155 needs owner-reviewed mappings, privacy decisions and adoption authority for real archive material. |
+| MAP-10 | deferred | Media capture, hosting, restricted-material access and destination decisions belong to their owners. The existing reference workflow retains its current scope. |
+
+### MAP-04 Workslides selected-path proof
+
+`bash scripts/check-workslides-selected-path.sh` exited 0. The recipe builds
+from a read-only Git archive of the pinned producer fix and mapper Go source
+unchanged from `38d5478`. It creates a fictional deck with selected nested PDF
+and HTML paths containing spaces and different conventional files. Workslides
+metadata generation and validation exited 0. The selected PDF SHA-256 was
+`053b3af10d6c33905effa0a98db686f0949189bcef0378c98015b718b14085db`.
+The conventional PDF hash was
+`6a0a9b7b1358bc70907594429f2626b7531bbec57069f074a8fedd5c11139403`.
+
+The mapper's offline plan selected the nested PDF, preserved the MCP
+reference and presenter, mapped the reviewed title, and resolved the fictional
+target through JSONL. Presenter credit remained retained metadata.
+Substituting conventional bytes at the selected PDF path and altering the
+declared but unselected HTML each returned exit 2 without a plan. The
+validated manifest remained byte-identical. There were zero application
+requests or writes. Cleanup removed `.jjparallel-map-workslides.6WEd4gSC`
+from the lab filesystem.
+
+### MAP-05 current Datatracker fork proof
+
+The current local checkout was `jj/datatracker-grid-editor-integration` at
+`7b52f70b85dc63c152f861873ed7317323885f90`. The committed application diff
+from `dc80ea9` concerns recording corrections, including the shared meeting
+URL module. The Minutes form, view, storage and download implementation files
+did not change in that comparison. The separate runtime checked actual current
+URL wiring with the native application.
+
+Run `bash scripts/run-pdf-minutes-django.sh PATH-TO-COMPILED-DTMAP` with
+`DTMAP_DATATRACKER_REVISION=7b52f70b85dc63c152f861873ed7317323885f90` for the
+current-fork proof. The default revision remains the original pin. Set
+`DTMAP_APP_IMAGE` and `DTMAP_POSTGRES_IMAGE` to the exact IDs below to reuse
+those local images. The recipe only archives the verified full commit.
+It emits sanitized assertions and removes the private working bytes. Regenerated
+DOCX and PDF hashes can vary between runs.
+
+The current-fork invocation exited 0 with the original pinned images.
+Twelve GETs and one native multipart POST verified the empty fictional
+session, actual Person and form, HTTP 302, active canonical Document `1` at
+revision `00`, sole association `1` to session `260922`, and revision event
+`1` by Person `32`. The 19,612-byte derivative and HTTP 200 download matched
+SHA-256 `18523c3547e778a5e749dc9b0c9122107c97a19eae4a2e47f776eb76af6ab3a7`.
+The fictional DOCX hash was
+`7a7296a3d85b751344eecb089b0b6e23dfe50e9a0e1935956eec3565d851d685`.
+Document and material paths matched the original proof below. Runtime
+`/tmp/jjparallel-map.WdfHVoy8` reported `cleanup=yes`. Follow-up Docker
+and filesystem searches found no owned containers or directories.
+This evidence covers the pinned sources and fixture. Deployment compatibility
+requires its own verification.
+
+### MAP-06 decision
+
+Approve or defer an adapter for **initial PDF creation in one existing empty
+session**. If assigned, allow exactly one explicit
+`--publish-minutes-format pdf` for a hash-bound prepared PDF and keep snapshot
+intake Markdown-only. Bind the target and absence of Minutes in the reviewed
+plan. Recheck the actual actor, form and empty target at authenticated
+preflight and immediately before confirmed submission. Send `minutes.pdf`
+as `application/pdf` after arming the durable one-attempt guard. Verify
+canonical identity, active revision `00`, sole link, actor and download bytes.
+Qualify stale inputs, occupied sessions, concurrent repeat and response loss
+with fictional trials and GET-only reconciliation. Preserve Markdown behavior
+and reviewed historical inputs. PDF revisions, shared/replacement, format
+changes and deployment remain separate.
+
+### Worklist checks and delivery
+
+- TODO 022 was published as `38d5478`. Its earlier local-only evidence is
+  retained below.
+- TODO 023 changes documentation and qualification scripts. Go/CLI behavior
+  and the sibling checkouts retain their existing scope.
+- `go test ./...`, shell syntax checks for both qualification runners,
+  and `git diff --check` exited 0. The pinned native Minutes source-file
+  comparison with `git diff --exit-code` exited 0.
+
+## Original TODO 022 qualification
+
 Base commit: `2406f9c` (Add exact-ID recording corrections and recovery).
 Local TODO 022 is complete. Datatracker accepted one native PDF Minutes
 submission in an empty fictional session. The final run passed 24 checks and
@@ -10,10 +106,9 @@ existing mapper CLI and interfaces keep their current scope.
 
 The [local TODO index](../TODO/TODO.md) marks 001–021 complete within their
 documented bounds. The [README command contracts](../README.md) and the
-individual adapter guides describe the delivered behavior. The README's older
-“Not implemented yet” paragraph and the opening status in
-[SPECIFICATION.md](../SPECIFICATION.md) lag TODO 016 and the current Minutes
-commands. Treat those statements as stale documentation.
+individual adapter guides describe the delivered behavior. At the original
+checkpoint, README and SPECIFICATION still contained stale Minutes status text.
+MAP-02 reconciled those summaries with TODO 016.
 
 | Workflow | Local TODOs and representative commits | Command and operation boundaries |
 | --- | --- | --- |
@@ -118,4 +213,4 @@ changes, and real archive adoption outside this qualification.
 
 Next: JJ should bring the absolute path
 `/home/jj/lab/cswg/datatracker-artifact-mapper/docs/coordination-26-09-status.md`
-back to the coordinator for central tracking.
+back to the coordinator for central tracking and the MAP-06 assignment decision.
