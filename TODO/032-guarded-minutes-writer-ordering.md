@@ -10,7 +10,8 @@ environment before adding a shared Minutes writer.
   TXT-to-PDF. Verify authorized ordinary removal waits on the meeting lock,
   commits once, and invalidates an earlier guarded preview. Change the
   official assignment while leaving the session scheduled and check that the
-  old binding does not authorize a write.
+  old binding does not authorize a write. A canceled session must still be
+  denied by the existing native permission check.
 - [ ] Run the fixture against the owner's corrected native commit. Record
   status, no partial effects, old revision/material preservation and cleanup.
 

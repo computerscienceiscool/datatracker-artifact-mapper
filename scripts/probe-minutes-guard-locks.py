@@ -12,6 +12,7 @@ from ietf.doc.models import DocEvent, NewRevisionDocEvent
 from ietf.doc.storage_utils import retrieve_bytes
 from ietf.meeting.factories import TimeSlotFactory
 from ietf.meeting.minutes_guard import lock_minutes_meeting
+from ietf.meeting.models import SchedulingEvent
 from pyquery import PyQuery
 import requests
 
@@ -39,9 +40,9 @@ def qualify(report, check, signed_in, chair, first, second):
               and response.json().get("schema_version") == version and bool(response.json().get("binding")))
         return {**headers, "Datatracker-Minutes-Preview": response.json()["binding"]}
 
-    def unchanged_refusal(label, response, version, before):
+    def unchanged_refusal(label, response, version, before, status=409, code="state_changed"):
         check(label + " refuses the stale upload without changing documents, links, revisions or files",
-              response.status_code == 409 and response.json() == {"schema_version": version, "code": "state_changed"}
+              response.status_code == status and response.json() == {"schema_version": version, "code": code}
               and affected_state(root) == before)
 
     def native_removal_waits(label, session, link):
@@ -116,6 +117,13 @@ def qualify(report, check, signed_in, chair, first, second):
         stale_move = submit(route + suffix, fields, before_move, files)
         unchanged_refusal(label + " changed official slot", stale_move, version, after_move)
 
+        before_cancel = preview_binding(label, route, suffix, fields, headers, files, version)
+        SchedulingEvent.objects.create(session=session, by=chair, status_id="canceled")
+        after_cancel = affected_state(root)
+        canceled = submit(route + suffix, fields, before_cancel, files)
+        unchanged_refusal(label + " canceled session", canceled, version, after_cancel, status=403, code="forbidden")
+        SchedulingEvent.objects.create(session=session, by=chair, status_id="sched")
+
         before_unlink = preview_binding(label, route, suffix, fields, headers, files, version)
         remove_status = native_removal_waits(label, session, link)
         after_unlink = affected_state(root)
@@ -127,5 +135,6 @@ def qualify(report, check, signed_in, chair, first, second):
               and NewRevisionDocEvent.objects.filter(doc=link.document).count() == 1
               and retrieve_bytes("minutes", filename) == old)
         cases.append({"version": version, "schedule_drift": stale_move.status_code,
+                      "canceled": canceled.status_code,
                       "removal": remove_status, "association_drift": stale_unlink.status_code})
     report["outcome"] = "guard-locks-verified"

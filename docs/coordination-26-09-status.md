@@ -126,8 +126,11 @@ The Datatracker owner is correcting the native behavior. The mapper added
 an independent `guard-locks` fixture, pending execution on the corrected
 native commit. It uses actual authorized browser removal and PostgreSQL wait
 evidence to check lock participation. It tests stale schedule and association
-bindings in both v1 and v2 and compares document, associations, revision
-history and stored material before and after each refusal.
+bindings and verifies the existing cancellation denial in both v1 and v2.
+The fixture compares documents, associations, revision history and stored
+material before and after each refusal. The native owner confirmed the
+official assignment and status will be bound in opaque preview tokens,
+without changing the v1/v2 JSON responses.
 
 ### MAP-07/08 native format and association evidence
 
