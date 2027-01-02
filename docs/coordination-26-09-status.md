@@ -5,6 +5,8 @@
 Overall mapper work is incomplete. MAP-01–06 are complete. The single-session
 PDF revision and TXT phases of MAP-07/08 are implemented and qualified under
 TODO 025. Read-only broader impact planning is implemented under TODO 026.
+TODO 027 implements and checks draft response validation with mocked fixtures
+while native approval is pending.
 Broader writes need the contract decisions below. MAP-09 and
 MAP-10 remain deferred pending external owner decisions.
 
@@ -19,8 +21,8 @@ TODOs 001–022 retain their recorded scopes.
 | MAP-04 | complete | The offline check passed against Workslides `e3367d9d81985572cde893c67d3bb2ce56016b2f`. Both changed-artifact cases failed with exit 2. Reuse the recipe if the producer contract changes. |
 | MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
 | MAP-06 | complete | [Local TODO 024](../TODO/024-initial-pdf-minutes-adapter.md) implements initial PDF creation only. The compiled adapter passed 35 native checks including a confirmed write and GET-only recovery. Use the documented review chain for eligible PDF plans. |
-| MAP-07 | in progress | Same-format single-session PDF revisions and TODO 026 read-only impact planning are qualified. Broader writes await reviewed authority and a native state contract. |
-| MAP-08 | in progress | TXT creation/revision are qualified. The target-bound HTML/HTM sanitizer preview and conditional-write request was sent directly to the Datatracker owner and coordinator. Await the supported native contract and target qualification before implementing upload. |
+| MAP-07 | in progress | Same-format single-session PDF revisions and TODO 026 read-only impact planning are qualified. TODO 027 mock checks passed for event, actor, association, revision and old/new bytes. Broader writes still need reviewed authority and a native state contract. |
+| MAP-08 | in progress | TXT creation/revision are qualified. TODO 027 mock validation passed for separate source/normalized representations, expiry, exact media and recovery. Native preview and conditional submission remain proposed at `88631afdb`. No mapper HTML/HTM upload is enabled. |
 | MAP-09 | deferred | Central 155 needs owner-reviewed mappings, privacy decisions and adoption authority for real archive material. |
 | MAP-10 | deferred | Media capture, hosting, restricted-material access and destination decisions belong to their owners. The existing reference workflow retains its current scope. |
 
@@ -165,6 +167,37 @@ normalized download evidence, explicit collision/absence distinctions,
 and GET-only recovery that remains available after binding expiry.
 The proposal has no implemented native endpoints yet. MAP-07 and MAP-08
 remain in progress at that integration boundary.
+
+### TODO 027 draft guarded Minutes validations
+
+The Datatracker owner agreed on provisional fixture shapes and header
+`Datatracker-Minutes-Preview` under proposal `88631afdb`. The mapper
+[draft response contract](minutes-guarded-client-draft.md) is implemented in
+`internal/minutesguard`. It has no transport or caller in the live CLI.
+It validates supplied state, preview, guarded submission results and
+independent revisioned materials. Preview expiry and binding are excluded
+from stored review evidence. A matching successful receipt is only a
+reported commit. Recovery independently checks authorized state, actual
+event/actor, sole association and exact new and prior representation bytes
+using explicit media and identity encoding.
+
+`go test -json ./internal/minutesguard` recorded 58 passing tests and
+subtests. Fixtures used in-memory HTTP responses for creation and revision
+of Markdown, PDF, TXT, HTML and HTM, including changed expected output,
+expired/changed previews, structured refusals, malformed or uncertain
+responses and incorrect recovery bytes/identity. No native endpoint, actual
+sanitizer, real login, or HTTP request was used in this mock proof. Earlier
+pinned native PDF/TXT/impact fixtures are separate evidence.
+`go test ./...`, `go test -race ./...`, `go vet ./...`, and
+`git diff --check` all exited 0.
+
+Minimal outstanding approval: authorize the Datatracker owner to implement
+the proposed single-session state/preview and guarded native submit, with
+shared locks for ordinary and guarded clients and no side effects on a
+state/sanitizer mismatch. Then run native disposable acceptance on the
+final wire contract and wire the mapper's separate explicit preview and
+durable one-attempt confirmation. Shared/replacement/format-changing writes
+require their own authority and complete native impact evidence.
 
 ### MAP-04 Workslides selected-path proof
 

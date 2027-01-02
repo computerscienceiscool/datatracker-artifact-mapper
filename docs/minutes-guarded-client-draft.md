@@ -1,0 +1,75 @@
+# Guarded Minutes response validation draft
+
+TODO 027 prepares mapper-side validation for the provisional Datatracker
+proposal at `88631afdb`. The Datatracker worker confirmed the field grouping,
+canonical decimal strings and provisional `Datatracker-Minutes-Preview`
+header for mock fixtures. The draft awaits JJ's scope and implementation
+approval and a native conformance run.
+
+`internal/minutesguard` consumes supplied HTTP responses. It has no
+transport, leaves the existing mapper CLI and native upload adapter as they
+are, and has no sanitizer. The fixtures construct responses in memory.
+
+## Candidate response fields exercised by fixtures
+
+| Response | Required draft shape |
+| --- | --- |
+| State | HTTP 200, `schema_version: 1`, `code: "state"`, and `state` containing kind, target, actor ID, validator identity, canonical name, document and links. Explicit absence is a null document and an empty link array. State can also report `current`, `deleted`, `name_collision`, or `ambiguous`. |
+| Preview | HTTP 200, `preview_ready`, same state, operation, source fingerprint and normalized representation. Validate a future UTC RFC3339 expiry and an opaque transient binding. Only the non-secret review evidence is returned to the caller. |
+| Confirmed write result | HTTP 201 `created` for a creation or HTTP 200 `revised` for a revision, with committed state including the output fingerprint. A valid receipt reports a commit. Final verification still needs an independent authorized state observation and exact revisioned download. |
+| Pre-mutation refusal | The exact agreed status and code pair. These are 409 `state_changed` or `unsupported_scope`, 403 `forbidden`, and 422 `invalid_input` or `preview_expired`. A generic middleware response, missing response, malformed JSON, redirect, unrelated 4xx or 5xx remains uncertain once an attempt is sent. |
+
+All JSON responses in this draft require `Cache-Control: no-store`. State
+binds the explicit loopback origin, group ID/acronym, meeting ID/number, session
+ID and authenticated Person ID, which remains distinct from the current
+revision event's actor. Documents include canonical ID/name, owner group,
+revision, last revision event ID and actor, revisioned download route and
+stored representation. Links are sorted by numeric association ID and include
+the owner group, session ID and linked revision. Decimal IDs and revisions
+are strings. Sizes are bounded JSON integers. Digests are lowercase SHA-256.
+
+The draft reader limits response JSON to 64 KiB and accepts a nonempty source
+up to 4 MiB and an expected normalized representation up to 16 MiB. These
+are client-side draft bounds, subject to agreement when qualifying the native
+interface. The expected media type includes the native charset when supplied.
+The stored extension distinguishes `.html` and `.htm`.
+
+## Validation exercised independently
+
+- An explicit preview must match exact preflight state and original source
+  filename, declared MIME, size and hash. A renewed preview may change its
+  binding and expiry. Validator, input, state and normalized evidence stay
+  identical to the reviewed values. The original and expected stored hash
+  can differ, including for HTML/HTM.
+- Only standalone creation or a same-format revision can produce a mock
+  review. Shared or ambiguous scope remains outside the draft write
+  contract. The separate `impact-plan` continues to report observed effects.
+- Reconciliation requires the reviewed identity, expected active revision
+  `00` or next revision, stable sole association, actual revision actor and
+  a new event for a revision. It verifies the exact revisioned response
+  against the preview hash. The prior revision download must also match for
+  a revision. Requests are checked for the expected `Accept` media type and
+  explicit identity content encoding, and the response's media type, byte
+  count and digest must agree. Validation does not depend on binding expiry.
+- The fixtures reject malformed and inconsistent results, including
+  duplicate keys, changed source, expired binding, wrong actor or link, and
+  mismatched bytes. Neither a known refusal nor an uncertain result reopens
+  attempt intent.
+
+## Native integration dependency
+
+The Datatracker owner needs approval to implement authenticated state and
+non-mutating preview and the opt-in guarded POST. The proposal requires the
+native form and guarded path to participate in the same lock and reject
+stale coordinates and sanitizer identity before any side effect. The mapper
+then needs the implemented wire contract, disposable verification of the
+preview-to-material bytes (including charset, extension and content
+negotiation), and native stale-state, concurrent ordinary-form, and
+storage/response failure tests. The guarded binding can then pass transiently
+from renewed preview to the one confirmed request. It stays out of plans
+and receipts.
+
+No mock test proves a deployed endpoint, sanitizer equivalence, or atomic
+server behavior. The first proposal is standalone only. Authorization and
+complete impact/state evidence for shared, replacement and format-changing
+writes still require separate scope approval.

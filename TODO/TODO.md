@@ -1,5 +1,7 @@
 # TODO index
 
+- [x] 027 - Test the draft guarded Minutes response contract without live requests. Native integration remains gated. See [027-guarded-minutes-client.md](027-guarded-minutes-client.md).
+
 - [x] 026 - Build and qualify read-only Minutes impact plans. Broader execution requires a native state contract. See [026-read-only-minutes-impact.md](026-read-only-minutes-impact.md).
 
 - [x] 025 - Qualify and implement single-session PDF revisions and TXT Minutes submission, and document broader native effects (MAP-07/08). Broader adapters remain gated. See [025-minutes-formats-and-scope.md](025-minutes-formats-and-scope.md).
