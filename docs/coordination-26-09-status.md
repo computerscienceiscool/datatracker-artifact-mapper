@@ -173,9 +173,9 @@ remain in progress at that integration boundary.
 
 The Datatracker owner agreed on provisional fixture shapes and header
 `Datatracker-Minutes-Preview` under proposal `88631afdb`. The mapper
-[draft response contract](minutes-guarded-client-draft.md) is implemented in
-`internal/minutesguard`. It has no transport or caller in the live CLI.
-It validates supplied state, preview, guarded submission results and
+[draft response contract](minutes-guarded-client-draft.md) was implemented in
+`internal/minutesguard` without a transport or CLI caller in TODO 027.
+That milestone validated supplied state, preview, guarded submission results and
 independent revisioned materials. Preview expiry and binding are excluded
 from stored review evidence. A matching successful receipt is only a
 reported commit. Recovery independently checks authorized state, actual
@@ -253,9 +253,23 @@ The compiled CLI proof ran under `DTMAP_GUARDED_FIXTURE_BINARY` against the
 temporary `go build -trimpath` output. Fixture servers and temporary files
 were closed or removed. [Commands and recovery](user-guide.md#provisional-guarded-minutes-commands).
 
+Clean-archive acceptance used commit
+`d3f4bfe63dd835b76a820627bd6db2527d874f87`, tree
+`c0e6d987259b257fa8904e0daa1f06d2805b53e0`. The
+`go build -buildvcs=false -trimpath` binary SHA-256 was
+`919b6ff0f5c0e527c478cc0bc610e858c987ac556d647e868aa2279ad6027197`.
+`go test -count=1 -json ./...` with `DTMAP_GUARDED_FIXTURE_BINARY` pointing to
+that binary reported 951 passing tests and subtests, including 15 guarded
+HTTP and CLI results, with zero failures. `go test -race ./...` and
+`go vet ./...` passed from the same export, and the test command removed
+`/tmp/jjparallel-map-guarded.5UOKGR2Q` on exit.
+
 The Datatracker owner confirmed the provisional multipart fields and header,
-with no native implementation pin yet. Qualify the implemented state,
-preview and conditional write in an isolated mapper environment, including
+with no native implementation pin yet. The coordinator confirmed that the
+Datatracker owner's current DT-01–19 worklist does not assign application
+changes for this interface. The native state, preview and conditional writer
+need an explicit scope addition for the Datatracker owner. Qualify the
+implemented state, preview and writer in an isolated mapper environment, including
 competing ordinary UI writes and native storage failures. Shared/replacement
 and cross-format writes require a separate effects and authority contract.
 
