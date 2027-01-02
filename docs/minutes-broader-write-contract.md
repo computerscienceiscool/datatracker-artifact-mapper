@@ -167,6 +167,47 @@ v1 code and ordinary Minutes POST share this lock already. The bounded
 proposal retains the qualified local material-serving and storage profile.
 Cross-meeting effects would require a wider lock and authority design.
 
+## Decision request for a shared PDF revision
+
+Authorize one explicitly guarded PDF-to-PDF revision of an existing shared
+Minutes document. Limit the first increment to two or more existing links
+within one meeting and one owning group, with the route session in that set.
+Require each linked session to be scheduled and eligible for Minutes changes.
+Keep v1 standalone and v2 TXT-to-PDF behavior and negotiate a distinct
+shared-PDF operation with the Datatracker owner. No new role is needed for
+this scope: the native actor must satisfy `Session.can_manage_materials`,
+the existing cutoff and Secretariat exception, and the active-session
+check for every affected session. Require the document owner to be that
+same group. Whether cross-group changes may use an actor with authority
+across all groups remains a separate policy decision.
+
+Bind the authenticated Person, origin, native validator/storage profile,
+canonical document/name/owner, prior revision/publication event, old PDF
+route and fingerprint, and the complete ID-sorted association set in private
+review evidence. Record each association's ID, document, session,
+meeting/group ownership, revision and eligibility. Preview the new PDF
+fingerprint and revisioned URL, the new revision, one new revision event by
+the authenticated Person, and the same association IDs at the new revision.
+Reject missing, paginated, foreign, inactive, or ambiguous effects. Supplying
+even one extra, removed or relinked association is outside this increment.
+
+Under the native meeting lock shared with the ordinary upload form, recheck
+the complete reviewed graph, all permissions, source and old bytes, and
+absence of the next file/blob destination. Lock affected rows in a stable
+order and retain staged exclusive writes in the qualified local-serving
+storage profile. Confirm one submission using the mapper's original-plan
+lock and durable attempt journal. After a reported commit or response loss,
+use authenticated GETs to verify the same document, exact approved link set,
+new revision event, prior PDF, current revisioned PDF and versionless PDF.
+A mismatched after-state leaves the attempt uncertain.
+
+Disposable acceptance should cover two eligible links and a successful
+update reaching both, denial for an affected session, concurrently added
+or changed links, a stale ordinary-form race, storage failure, and committed
+response loss. A refusal must leave document, links, events and files
+unchanged, and reconciliation must use GETs only. Repeat protection must
+prevent a second guarded submission. Preserve existing v1 and v2 results.
+
 ## Authorized TXT-to-PDF implementation
 
 JJ authorized the standalone increment. The mapper reuses GET

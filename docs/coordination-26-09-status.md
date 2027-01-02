@@ -99,6 +99,18 @@ The exact archive passed 971 Go tests and subtests with zero failures,
 including the compiled CLI fixture, and `go vet ./...` exited 0. The native
 runner cleaned all three mapper fixture databases, containers, and runtimes.
 The wrapper removed the temporary source, build and pinned converter.
+A redundant repeat imposed a separate 90-second Go timeout. That limit
+interrupted the upload and editor packages after 643 passes. The complete
+same-archive run above finished with all 971 passing.
+
+### MAP-07 next shared PDF decision
+
+The [next scope request](minutes-broader-write-contract.md#decision-request-for-a-shared-pdf-revision)
+is one native guarded PDF revision affecting every already-linked session in
+the document's owning group and meeting. Existing native authority must hold
+for every affected session. The proposal retains the complete association set,
+one native meeting lock, versioned review, and independent GET-only recovery.
+Replacement, other transitions and cross-group authority remain separate.
 
 ### MAP-07/08 native format and association evidence
 
