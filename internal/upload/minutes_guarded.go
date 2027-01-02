@@ -16,16 +16,21 @@ import (
 
 type GuardedMinutesOptions struct {
 	Preflight, Preview, Plan, CookieJar, OutputDir string
-	Confirm                                        bool
+	Confirm, ConfirmTransition                     bool
 }
 
 type guardedMinutesPreview struct {
-	SchemaVersion int                 `json:"schema_version"`
-	Operation     string              `json:"operation"`
-	Plan          minutes.FileBinding `json:"plan"`
-	Preflight     minutes.FileBinding `json:"preflight"`
-	Review        minutesguard.Review `json:"review"`
-	TeamApproved  bool                `json:"team_approval_verified"`
+	SchemaVersion int                             `json:"schema_version"`
+	Operation     string                          `json:"operation"`
+	Plan          minutes.FileBinding             `json:"plan"`
+	Preflight     minutes.FileBinding             `json:"preflight"`
+	Review        minutesguard.Review             `json:"review"`
+	Effects       *minutesguard.TransitionEffects `json:"effects,omitempty"`
+	TeamApproved  bool                            `json:"team_approval_verified"`
+}
+
+func (p guardedMinutesPreview) transitionReview() minutesguard.TransitionReview {
+	return minutesguard.TransitionReview{Review: p.Review, Effects: *p.Effects}
 }
 
 type guardedMinutesAttempt struct {
@@ -90,8 +95,12 @@ func (s *materialSession) guardedState(p MinutesUploadPlan, actor MinutesActor) 
 	return minutesguard.ReadState(response, target, actor.PersonID.String())
 }
 
-func (s *materialSession) guardedPreview(state minutesguard.State, source minutesguard.Source, content []byte, csrf string) (*http.Response, error) {
-	request, err := minutesguard.PreviewRequest(context.Background(), state, source, content, csrf)
+func (s *materialSession) guardedPreview(state minutesguard.State, source minutesguard.Source, content []byte, csrf string, transition bool) (*http.Response, error) {
+	build := minutesguard.PreviewRequest
+	if transition {
+		build = minutesguard.TransitionPreviewRequest
+	}
+	request, err := build(context.Background(), state, source, content, csrf)
 	if err != nil {
 		return nil, err
 	}
@@ -142,20 +151,30 @@ func PreviewGuardedMinutes(o GuardedMinutesOptions) (path string, err error) {
 		return "", errors.New("guarded Minutes state differs from the reviewed upload plan")
 	}
 	source := guardedMinutesSource(p)
-	response, err := s.guardedPreview(state, source, content, csrf)
+	transition := r.FormatTransition != ""
+	response, err := s.guardedPreview(state, source, content, csrf, transition)
 	if err != nil {
 		return "", err
 	}
-	review, err := minutesguard.ReadPreview(response, state, source, p.ProposedAction, time.Now().UTC())
-	if err != nil {
-		return "", err
+	preview := guardedMinutesPreview{SchemaVersion: 1, Operation: "minutes-guarded-preview", Plan: r.Plan, Preflight: binding}
+	if transition {
+		review, err := minutesguard.ReadTransitionPreview(response, state, source, time.Now().UTC())
+		if err != nil {
+			return "", err
+		}
+		preview.Review, preview.Effects = review.Review, &review.Effects
+	} else {
+		preview.Review, err = minutesguard.ReadPreview(response, state, source, p.ProposedAction, time.Now().UTC())
+		if err != nil {
+			return "", err
+		}
 	}
 	_, unchanged, _, err := readSubmitPreflight(binding.Path)
 	if err != nil || unchanged != binding {
 		return "", errors.New("preflight or input changed during guarded preview")
 	}
 	path = filepath.Join(dir, "minutes-guarded-preview.json")
-	err = saveMinutesState(path, guardedMinutesPreview{SchemaVersion: 1, Operation: "minutes-guarded-preview", Plan: r.Plan, Preflight: binding, Review: review}, true)
+	err = saveMinutesState(path, preview, true)
 	return path, err
 }
 
@@ -168,9 +187,16 @@ func readGuardedMinutesPreview(path string) (guardedMinutesPreview, minutes.File
 	r, preflight, p, err := readSubmitPreflight(preview.Preflight.Path)
 	if err != nil || preview.SchemaVersion != 1 || preview.Operation != "minutes-guarded-preview" || preview.TeamApproved ||
 		preview.Preflight != preflight || preview.Plan != r.Plan || preview.Review.Source != guardedMinutesSource(p) ||
-		preview.Review.Operation != p.ProposedAction || !guardedStateMatchesPlan(preview.Review.State, p, r.Actor) ||
-		minutesguard.RequireEquivalentPreview(preview.Review, preview.Review) != nil {
+		!guardedStateMatchesPlan(preview.Review.State, p, r.Actor) {
 		return preview, binding, r, p, errors.New("guarded preview does not match its retained preflight and upload plan")
+	}
+	if r.FormatTransition != "" {
+		if preview.Effects == nil || minutesguard.ValidateTransitionReview(preview.transitionReview()) != nil {
+			return preview, binding, r, p, errors.New("guarded preview lacks the reviewed TXT-to-PDF transition effects")
+		}
+	} else if preview.Effects != nil || preview.Review.Operation != p.ProposedAction ||
+		minutesguard.RequireEquivalentPreview(preview.Review, preview.Review) != nil {
+		return preview, binding, r, p, errors.New("invalid standalone guarded preview")
 	}
 	return preview, binding, r, p, nil
 }
@@ -184,6 +210,10 @@ func SubmitGuardedMinutes(o GuardedMinutesOptions) (GuardedMinutesResult, error)
 	preview, binding, r, p, err := readGuardedMinutesPreview(o.Preview)
 	if err != nil {
 		return GuardedMinutesResult{}, err
+	}
+	transition := preview.Effects != nil
+	if transition != o.ConfirmTransition {
+		return GuardedMinutesResult{}, errors.New("--confirm-format-transition is required for a TXT-to-PDF preview and applies only to that operation")
 	}
 	dir := filepath.Dir(preview.Plan.Path)
 	lock, err := lockMinutesIntent(dir)
@@ -211,11 +241,16 @@ func SubmitGuardedMinutes(o GuardedMinutesOptions) (GuardedMinutesResult, error)
 	if !reflect.DeepEqual(state, preview.Review.State) {
 		return GuardedMinutesResult{}, errors.New("native state changed after preview; review a new plan")
 	}
-	response, err := s.guardedPreview(state, preview.Review.Source, content, csrf)
+	response, err := s.guardedPreview(state, preview.Review.Source, content, csrf, transition)
 	if err != nil {
 		return GuardedMinutesResult{}, err
 	}
-	request, err := minutesguard.SubmissionRequest(context.Background(), preview.Review, response, content, csrf, time.Now().UTC())
+	var request *http.Request
+	if transition {
+		request, err = minutesguard.TransitionSubmissionRequest(context.Background(), preview.transitionReview(), response, content, csrf, time.Now().UTC())
+	} else {
+		request, err = minutesguard.SubmissionRequest(context.Background(), preview.Review, response, content, csrf, time.Now().UTC())
+	}
 	if err != nil {
 		return GuardedMinutesResult{}, err
 	}
@@ -231,13 +266,18 @@ func SubmitGuardedMinutes(o GuardedMinutesOptions) (GuardedMinutesResult, error)
 	}
 	response, err = s.client.Do(request)
 	if err == nil {
-		observed := minutesguard.ClassifySubmission(response, preview.Review)
+		var observed minutesguard.SubmissionObservation
+		if transition {
+			observed = minutesguard.ClassifyTransitionSubmission(response, preview.transitionReview())
+		} else {
+			observed = minutesguard.ClassifySubmission(response, preview.Review)
+		}
 		attempt.HTTPStatus, attempt.Code, attempt.Reported = observed.HTTPStatus, observed.Code, observed.Reported
 		if observed.Classification == "pre_mutation_refusal" {
 			attempt.State = "pre_mutation_refusal"
 		}
 	}
-	return finishGuardedMinutes(s, p, r.Actor, preview.Review, attemptPath, attempt)
+	return finishGuardedMinutes(s, p, r.Actor, preview, attemptPath, attempt)
 }
 
 // ReconcileGuardedMinutes reads authenticated state and exact material bytes.
@@ -270,13 +310,13 @@ func ReconcileGuardedMinutes(o GuardedMinutesOptions) (GuardedMinutesResult, err
 		return GuardedMinutesResult{AttemptPath: path, State: attempt.State}, err
 	}
 	defer closeSession()
-	return finishGuardedMinutes(s, p, r.Actor, preview.Review, path, attempt)
+	return finishGuardedMinutes(s, p, r.Actor, preview, path, attempt)
 }
 
-func finishGuardedMinutes(s *materialSession, p MinutesUploadPlan, actor MinutesActor, review minutesguard.Review, path string, attempt guardedMinutesAttempt) (GuardedMinutesResult, error) {
+func finishGuardedMinutes(s *materialSession, p MinutesUploadPlan, actor MinutesActor, preview guardedMinutesPreview, path string, attempt guardedMinutesAttempt) (GuardedMinutesResult, error) {
 	var verificationErr error
 	if attempt.State != "pre_mutation_refusal" {
-		state, err := s.verifyGuardedMinutes(p, actor, review, attempt.Reported)
+		state, err := s.verifyGuardedMinutes(p, actor, preview, attempt.Reported)
 		verificationErr = err
 		attempt.State = "uncertain"
 		if err == nil {
@@ -301,7 +341,7 @@ func finishGuardedMinutes(s *materialSession, p MinutesUploadPlan, actor Minutes
 	}
 }
 
-func (s *materialSession) verifyGuardedMinutes(p MinutesUploadPlan, actor MinutesActor, review minutesguard.Review, reported *minutesguard.State) (minutesguard.State, error) {
+func (s *materialSession) verifyGuardedMinutes(p MinutesUploadPlan, actor MinutesActor, preview guardedMinutesPreview, reported *minutesguard.State) (minutesguard.State, error) {
 	actual, err := s.minutesActor()
 	if err != nil || actual != actor {
 		return minutesguard.State{}, errors.New("signed-in actor differs from the reviewed actor")
@@ -318,14 +358,28 @@ func (s *materialSession) verifyGuardedMinutes(p MinutesUploadPlan, actor Minute
 		return state, err
 	}
 	var previous *http.Response
-	if review.Operation == "revise" {
-		previous, err = s.guardedDownload(review.State)
+	if preview.Review.State.Document != nil {
+		previous, err = s.guardedDownload(preview.Review.State)
 		if err != nil {
 			current.Body.Close()
 			return state, err
 		}
 	}
-	return state, minutesguard.VerifyReconciliation(review, state, current, previous)
+	if preview.Effects == nil {
+		return state, minutesguard.VerifyReconciliation(preview.Review, state, current, previous)
+	}
+	if err = minutesguard.VerifyTransitionReconciliation(preview.transitionReview(), state, current, previous); err != nil {
+		return state, err
+	}
+	request, err := minutesguard.CurrentMaterialRequest(context.Background(), state)
+	if err != nil {
+		return state, err
+	}
+	response, err := s.client.Do(request)
+	if err != nil {
+		return state, errors.New("current Minutes download failed after the format transition")
+	}
+	return state, minutesguard.VerifyCurrentMaterial(response, state)
 }
 
 func (s *materialSession) guardedDownload(state minutesguard.State) (*http.Response, error) {

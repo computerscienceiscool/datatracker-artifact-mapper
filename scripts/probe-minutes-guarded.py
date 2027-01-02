@@ -29,9 +29,10 @@ def fingerprint(content):
 class GuardedLoss:
     """Control independent HTTP clients' arrival and one post-commit response."""
 
-    def __init__(self, application, session):
+    def __init__(self, application, session, submit_suffix=""):
         self.application = application
         self.route = minutes_route(session)
+        self.submit_route = self.route + submit_suffix
         self.armed = False
         self.block_state = False
         self.committed = threading.Event()
@@ -46,7 +47,7 @@ class GuardedLoss:
         if self.block_state and method == "GET" and path == self.route + "/state":
             start_response("503 Service Unavailable", [("Content-Length", "0")])
             return [b""]
-        if method != "POST" or path != self.route or not environ.get("HTTP_DATATRACKER_MINUTES_PREVIEW"):
+        if method != "POST" or path != self.submit_route or not environ.get("HTTP_DATATRACKER_MINUTES_PREVIEW"):
             return self.application(environ, start_response)
         if self.hold_guarded:
             self.hold_guarded = False

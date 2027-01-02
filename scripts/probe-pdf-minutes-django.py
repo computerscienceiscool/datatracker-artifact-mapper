@@ -269,6 +269,11 @@ def main():
             second_session = make_session(second_target)
             loss = guarded_probe.GuardedLoss(application, second_session)
             application = loss
+        elif mode == "transition":
+            import guarded_probe
+            import transition_probe
+            loss = guarded_probe.GuardedLoss(application, session, submit_suffix="/transition")
+            application = loss
         report["actor"] = {"person_id": chair.pk, "name": chair.name, "fixture_role": "chair"}
         fixture_client = Client()
         fixture_client.force_login(chair.user)
@@ -277,7 +282,7 @@ def main():
             signed_in.cookies.set(settings.SESSION_COOKIE_NAME,
                                   fixture_client.cookies[settings.SESSION_COOKIE_NAME].value,
                                   domain="127.0.0.1", path="/")
-            server_class = ConcurrentFixtureServer if mode == "guarded" else WSGIServer
+            server_class = ConcurrentFixtureServer if mode in ("guarded", "transition") else WSGIServer
             with make_server("127.0.0.1", 18746, observe(application), server_class=server_class,
                              handler_class=QuietHandler) as server:
                 worker = threading.Thread(target=server.serve_forever)
@@ -297,6 +302,10 @@ def main():
                         guarded_probe.qualify(
                             report, check, TRAFFIC, signed_in, fixture_client,
                             chair, session, second_session, loss,
+                        )
+                    elif mode == "transition":
+                        transition_probe.qualify(
+                            report, check, TRAFFIC, signed_in, fixture_client, chair, session, loss,
                         )
                     else:
                         probe(report, public, signed_in, session, chair, target, payload)

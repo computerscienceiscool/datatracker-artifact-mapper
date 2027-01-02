@@ -181,6 +181,10 @@ func safeDownloadRoute(target Target, doc Document) string {
 	return "/meeting/" + target.Meeting + "/materials/" + doc.Name + "-" + doc.Revision + doc.Output.Extension
 }
 
+func currentMaterialRoute(target Target, doc Document) string {
+	return "/meeting/" + target.Meeting + "/materials/" + doc.Name
+}
+
 func validState(s State) bool {
 	if !validTarget(s.Target) || !validID(s.ActorID) || !acceptableText(s.ValidatorID, 256) ||
 		s.Links == nil || len(s.Links) > 100 {
@@ -340,7 +344,11 @@ func RequireEquivalentPreview(reviewed, fresh Review) error {
 }
 
 func matchesCommit(r Review, after State) bool {
-	if !validReview(r) || !validState(after) || after.Kind != "current" || !supportedStandalone(after) ||
+	return validReview(r) && matchesReviewedCommit(r, after)
+}
+
+func matchesReviewedCommit(r Review, after State) bool {
+	if !validState(after) || after.Kind != "current" || !supportedStandalone(after) ||
 		after.Target != r.State.Target || after.ActorID != r.State.ActorID ||
 		after.ValidatorID != r.State.ValidatorID || after.CanonicalName != r.State.CanonicalName ||
 		after.Document.RevisionActorID != r.State.ActorID || after.Document.Output != r.Normalized {
@@ -374,22 +382,8 @@ func ClassifySubmission(response *http.Response, reviewed Review) SubmissionObse
 	if err != nil {
 		return unknown
 	}
-	var failure envelope
-	if planner.DecodeStrictJSON(raw, &failure) == nil && failure.Version == 1 {
-		switch response.StatusCode {
-		case http.StatusConflict:
-			if failure.Code == "state_changed" || failure.Code == "unsupported_scope" {
-				return SubmissionObservation{Classification: "pre_mutation_refusal", HTTPStatus: response.StatusCode, Code: failure.Code}
-			}
-		case http.StatusForbidden:
-			if failure.Code == "forbidden" {
-				return SubmissionObservation{Classification: "pre_mutation_refusal", HTTPStatus: response.StatusCode, Code: failure.Code}
-			}
-		case http.StatusUnprocessableEntity:
-			if failure.Code == "invalid_input" || failure.Code == "preview_expired" {
-				return SubmissionObservation{Classification: "pre_mutation_refusal", HTTPStatus: response.StatusCode, Code: failure.Code}
-			}
-		}
+	if code := refusalCode(raw, response.StatusCode, 1); code != "" {
+		return SubmissionObservation{Classification: "pre_mutation_refusal", HTTPStatus: response.StatusCode, Code: code}
 	}
 	var code string
 	switch {
@@ -407,24 +401,41 @@ func ClassifySubmission(response *http.Response, reviewed Review) SubmissionObse
 	return SubmissionObservation{Classification: "commit_reported", HTTPStatus: response.StatusCode, Code: code, Reported: &state}
 }
 
+func refusalCode(raw []byte, status, version int) string {
+	var failure envelope
+	if planner.DecodeStrictJSON(raw, &failure) != nil || failure.Version != version {
+		return ""
+	}
+	if (status == http.StatusConflict && (failure.Code == "state_changed" || failure.Code == "unsupported_scope")) ||
+		(status == http.StatusForbidden && failure.Code == "forbidden") ||
+		(status == http.StatusUnprocessableEntity && (failure.Code == "invalid_input" || failure.Code == "preview_expired")) {
+		return failure.Code
+	}
+	return ""
+}
+
 // VerifyReconciliation checks independently observed authorized state and
 // exact revisioned downloads. Revisions require both old and new bytes.
 // It does not depend on the transient binding or infer permission to repeat.
 func VerifyReconciliation(reviewed Review, state State, current, previous *http.Response) error {
+	return verifyDownloads(matchesCommit(reviewed, state), reviewed.State, state, current, previous)
+}
+
+func verifyDownloads(matches bool, before, after State, current, previous *http.Response) error {
 	if current != nil && current.Body != nil {
 		defer current.Body.Close()
 	}
 	if previous != nil && previous.Body != nil {
 		defer previous.Body.Close()
 	}
-	if !matchesCommit(reviewed, state) {
+	if !matches {
 		return errors.New("committed state does not match the reviewed identity, revision, links, actor or representation")
 	}
-	if err := checkDownload(current, state.Target, *state.Document); err != nil {
+	if err := checkDownload(current, after.Target, *after.Document); err != nil {
 		return err
 	}
-	if reviewed.Operation == "revise" {
-		if err := checkDownload(previous, reviewed.State.Target, *reviewed.State.Document); err != nil {
+	if before.Document != nil {
+		if err := checkDownload(previous, before.Target, *before.Document); err != nil {
 			return errors.New("previous revision download could not be verified unchanged")
 		}
 	} else if previous != nil {
@@ -434,15 +445,30 @@ func VerifyReconciliation(reviewed Review, state State, current, previous *http.
 }
 
 func checkDownload(download *http.Response, target Target, document Document) error {
+	return checkMaterial(download, target.Origin+document.DownloadRoute, document.Output)
+}
+
+// VerifyCurrentMaterial checks what the unversioned materials link actually
+// serves. Call it with independently verified active revision evidence.
+func VerifyCurrentMaterial(download *http.Response, state State) error {
+	if download != nil && download.Body != nil {
+		defer download.Body.Close()
+	}
+	if !validState(state) || state.Kind != "current" || !supportedStandalone(state) {
+		return errors.New("invalid guarded Minutes material state")
+	}
+	return checkMaterial(download, state.Target.Origin+currentMaterialRoute(state.Target, *state.Document), state.Document.Output)
+}
+
+func checkMaterial(download *http.Response, exactURL string, expected Representation) error {
 	if download == nil || download.Body == nil {
 		return errors.New("committed material download is missing")
 	}
 	if download.StatusCode != http.StatusOK || download.Request == nil || download.Request.URL == nil ||
-		download.Request.Method != http.MethodGet || download.Request.URL.String() != target.Origin+document.DownloadRoute ||
+		download.Request.Method != http.MethodGet || download.Request.URL.String() != exactURL ||
 		!strings.EqualFold(download.Request.Header.Get("Accept-Encoding"), "identity") || download.Uncompressed {
-		return errors.New("download is not the exact revisioned response")
+		return errors.New("download is not the expected material response")
 	}
-	expected := document.Output
 	got, gotParams, gotErr := mime.ParseMediaType(download.Header.Get("Content-Type"))
 	want, wantParams, wantErr := mime.ParseMediaType(expected.MediaType)
 	accept, _, acceptErr := mime.ParseMediaType(download.Request.Header.Get("Accept"))

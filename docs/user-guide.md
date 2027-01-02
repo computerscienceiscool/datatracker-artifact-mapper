@@ -264,3 +264,33 @@ authenticated command can use `--cookie-jar PRIVATE-FILE` in place of the saved
 loopback login. The JSON result reports `attempt_json`, `state` and `verified`.
 The attempt journal blocks a second submission from the same upload plan.
 [Draft native integration and verification contract](minutes-guarded-client-draft.md).
+
+## Guarded TXT-to-PDF revision
+
+For one scheduled session with an active unshared TXT Minutes revision at
+`00`–`98`, use a standalone prepared PDF. Datatracker must provide the
+explicit v2 transition preview and submission routes. The native v1
+same-extension workflow retains its existing commands.
+
+```sh
+dtmap minutes upload-plan --minutes-plan /work/prepared-pdf/minutes-plan.json \
+  --publish-minutes-format pdf --output-dir /work/transition-plan
+dtmap minutes preflight --plan /work/transition-plan/minutes-upload-plan.json \
+  --format-transition txt-to-pdf --output-dir /work/transition-preflight
+dtmap minutes guarded-preview --preflight /work/transition-preflight/minutes-preflight.json \
+  --output-dir /work/transition-preview --confirm-preview
+```
+
+Review `review` and `effects` in `minutes-guarded-preview.json`. These show
+the retained document and link, exact prior TXT URL, next PDF revision and
+current material URL. Confirm both upload and the format transition.
+
+```sh
+dtmap minutes guarded-upload --preview /work/transition-preview/minutes-guarded-preview.json \
+  --confirm-upload --confirm-format-transition
+dtmap minutes guarded-reconcile --plan /work/transition-plan/minutes-upload-plan.json
+```
+
+Use `guarded-reconcile` after uncertainty. It reads authenticated native
+state and verifies both explicit revision downloads and the unversioned PDF
+URL. The original attempt and source bundles are required for recovery.

@@ -41,6 +41,46 @@ func TestGuardedRequestCoordinates(t *testing.T) {
 	}
 }
 
+func TestCurrentMaterialResolvesToCheckedPDF(t *testing.T) {
+	_, state, payload := reviewFixture(".pdf", "revise")
+	request, err := CurrentMaterialRequest(t.Context(), state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const route = "http://127.0.0.1:8081/meeting/interim-example/materials/minutes-interim-example-202701020100"
+	if request.Method != http.MethodGet || request.URL.String() != route || request.Header.Get("Accept") != "application/pdf" ||
+		request.Header.Get("Accept-Encoding") != "identity" || request.Body != nil {
+		t.Fatal("unexpected unversioned PDF request")
+	}
+	response := materialResponse(t, state, payload)
+	response.Request = request
+	if err = VerifyCurrentMaterial(response, state); err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		name   string
+		modify func(*http.Response)
+	}{
+		{"revision route", func(r *http.Response) { r.Request = materialResponse(t, state, payload).Request }},
+		{"redirect", func(r *http.Response) { r.StatusCode = http.StatusFound }},
+		{"TXT mime", func(r *http.Response) { r.Header.Set("Content-Type", "text/plain") }},
+		{"old bytes", func(r *http.Response) { r.Body = io.NopCloser(strings.NewReader("the old text")) }},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			response := materialResponse(t, state, payload)
+			response.Request = request.Clone(t.Context())
+			test.modify(response)
+			if err := VerifyCurrentMaterial(response, state); err == nil {
+				t.Fatal("accepted a response different from the expected current PDF")
+			}
+		})
+	}
+	state.Links = append(state.Links, Link{ID: "8", SessionID: "42", OwnerGroupID: "13", Revision: "01"})
+	if _, err := CurrentMaterialRequest(t.Context(), state); err == nil {
+		t.Fatal("unversioned request accepted a shared state")
+	}
+}
+
 func TestGuardedPreviewMultipart(t *testing.T) {
 	for _, operation := range []string{"create", "revise"} {
 		t.Run(operation, func(t *testing.T) {

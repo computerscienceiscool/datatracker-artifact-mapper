@@ -22,8 +22,11 @@ TODO 030 qualifies guarded HTML/HTM creation and same-extension revision on
 the native Datatracker v1 interface. A separate confirmed preview binds both
 source and normalized bytes before a confirmed conditional POST. The guarded
 attempt uses the same local journal and reconciles through authenticated
-state and exact revision GETs. Shared/replacement execution and format changes
-require separate contract decisions. See [the proof](docs/coordination-26-09-status.md)
+state and exact revision GETs. TODO 031 adds the explicit native v2 TXT-to-PDF
+revision path for one existing unshared scheduled session. It verifies the
+previous TXT and both revisioned and unversioned PDF routes using GETs.
+Shared/replacement execution and other format changes require separate
+contract decisions. See [the proof](docs/coordination-26-09-status.md)
 and [proposed broader guards](docs/minutes-broader-write-contract.md).
 
 **Historical implementation context:** The initial offline presentation planner is

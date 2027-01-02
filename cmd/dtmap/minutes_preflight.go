@@ -14,17 +14,18 @@ func runMinutesPreflight(args []string, out, errOut io.Writer) int {
 	flags.SetOutput(io.Discard)
 	var o upload.MinutesPreflightOptions
 	flags.StringVar(&o.Plan, "plan", "", "Saved read-only Minutes upload plan")
+	flags.StringVar(&o.FormatTransition, "format-transition", "", "Select txt-to-pdf for the guarded native transition")
 	flags.StringVar(&o.CookieJar, "cookie-jar", "", "Optional private cookie file; defaults to saved login for the plan origin")
 	flags.StringVar(&o.OutputDir, "output-dir", "", "New private output directory")
 	if err := flags.Parse(args); err != nil {
 		if err == flag.ErrHelp {
-			fmt.Fprintln(errOut, "dtmap minutes preflight --plan PATH --output-dir NEW-DIRECTORY [--cookie-jar PRIVATE-FILE] (authenticated GET checks only; no submission)")
+			fmt.Fprintln(errOut, "dtmap minutes preflight --plan PATH --output-dir NEW-DIRECTORY [--cookie-jar PRIVATE-FILE] [--format-transition txt-to-pdf] (authenticated GET checks only; no submission)")
 			return 0
 		}
 		fmt.Fprintln(errOut, "invalid Minutes preflight options; use minutes preflight --help")
 		return 2
 	}
-	if o.Plan == "" || o.OutputDir == "" || flags.NArg() != 0 {
+	if o.Plan == "" || o.OutputDir == "" || (o.FormatTransition != "" && o.FormatTransition != "txt-to-pdf") || flags.NArg() != 0 {
 		fmt.Fprintln(errOut, "Minutes preflight requires --plan and --output-dir, without positional arguments")
 		return 2
 	}

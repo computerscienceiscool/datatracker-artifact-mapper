@@ -22,17 +22,18 @@ import (
 const fixtureBinding = "fictional-ephemeral-guard-binding"
 
 type guardedHTTPFixture struct {
-	options   GuardedMinutesOptions
-	preview   GuardedMinutesOptions
-	legacy    MinutesSubmitOptions
-	artifact  string
-	mode      atomic.Value
-	committed atomic.Bool
-	previews  atomic.Int64
-	posts     atomic.Int64
-	oldReads  atomic.Int64
-	sent      chan struct{}
-	release   chan struct{}
+	options      GuardedMinutesOptions
+	preview      GuardedMinutesOptions
+	legacy       MinutesSubmitOptions
+	artifact     string
+	mode         atomic.Value
+	committed    atomic.Bool
+	previews     atomic.Int64
+	posts        atomic.Int64
+	oldReads     atomic.Int64
+	currentReads atomic.Int64
+	sent         chan struct{}
+	release      chan struct{}
 }
 
 func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixture {
@@ -40,15 +41,30 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 	const route = "/meeting/fictional/session/41/minutes"
 	const name = "minutes-fictional-cswg"
 	const prefix = "/meeting/fictional/materials/" + name + "-"
-	const media = "text/html; charset=utf-8"
+	media, oldMedia := "text/html; charset=utf-8", "text/html; charset=utf-8"
+	accept, oldAccept := "text/html", "text/html"
 	content := []byte(`<p class="example">Fictional Minutes</p>`)
 	old := []byte("# Original fictional minutes\n")
 	normalized := []byte("<p>Fictional Minutes</p>")
 	materialMode := action
+	extension, oldExtension := "."+format, "."+format
+	operation, submitRoute, version := action, route, 1
+	transition := action == "transition"
 	if action == "revise" {
 		materialMode += "-" + format
 	}
+	if transition {
+		materialMode, operation, submitRoute, version = "revise-txt", minutesguard.TXTToPDF, route+"/transition", 2
+		content = []byte("%PDF-1.4\nFictional PDF")
+		normalized = content
+		oldExtension = ".txt"
+		media, oldMedia = "application/pdf", "text/plain; charset=utf-8"
+		accept, oldAccept = "application/pdf", "text/plain"
+	}
 	o, server := minutesPreflightFixtureFor(t, materialMode, format, content)
+	if transition {
+		o.FormatTransition = txtToPDFOption
+	}
 	preflight, _, err := PreflightMinutes(o)
 	if err != nil {
 		t.Fatal(err)
@@ -58,14 +74,13 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 		t.Fatal(err)
 	}
 	f := &guardedHTTPFixture{
-		options: GuardedMinutesOptions{Plan: o.Plan, CookieJar: o.CookieJar, Confirm: true},
+		options: GuardedMinutesOptions{Plan: o.Plan, CookieJar: o.CookieJar, Confirm: true, ConfirmTransition: transition},
 		preview: GuardedMinutesOptions{Preflight: preflight, CookieJar: o.CookieJar, Confirm: true,
 			OutputDir: filepath.Join(filepath.Dir(o.OutputDir), "preview")},
 		legacy:   MinutesSubmitOptions{Preflight: preflight, CookieJar: o.CookieJar, Confirm: true},
 		artifact: p.Input.Artifact.Path, sent: make(chan struct{}, 1), release: make(chan struct{}),
 	}
 	f.mode.Store("")
-	extension := "." + format
 	representation := func(data []byte) minutesguard.Representation {
 		return minutesguard.Representation{Extension: extension, MediaType: media,
 			Fingerprint: minutesguard.Fingerprint{SHA256: minutesHash(data), Bytes: int64(len(data))}}
@@ -76,14 +91,24 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 		state := before
 		state.Kind = "current"
 		state.Document = &minutesguard.Document{ID: "8", Name: name, OwnerGroupID: "3", Revision: rev, RevisionActorID: actor,
-			RevisionEventID: event, DownloadRoute: prefix + rev + extension, Output: output}
+			RevisionEventID: event, DownloadRoute: prefix + rev + output.Extension, Output: output}
 		state.Links = []minutesguard.Link{{ID: "9", SessionID: "41", OwnerGroupID: "3", Revision: rev}}
 		return state
 	}
-	if action == "revise" {
-		before = current("00", "18", "99", representation(old))
+	if action != "create" {
+		oldOutput := representation(old)
+		oldOutput.Extension, oldOutput.MediaType = oldExtension, oldMedia
+		before = current("00", "18", "99", oldOutput)
 	}
 	after := current(p.NextRevision, "7", "101", representation(normalized))
+	currentRoute := strings.TrimSuffix(prefix, "-")
+	var effects minutesguard.TransitionEffects
+	if transition {
+		effects = minutesguard.TransitionEffects{DocumentID: before.Document.ID, LinkID: before.Links[0].ID,
+			NextRevision: p.NextRevision, RevisionEventType: "new_revision", ActorID: "7",
+			PreviousDownloadRoute: before.Document.DownloadRoute, NewDownloadRoute: after.Document.DownloadRoute,
+			CurrentDownloadRoute: currentRoute, StorageProfile: "local-filesystem+blobdb", DestinationAbsent: true, SessionStatus: "sched"}
+	}
 	source := guardedMinutesSource(p)
 	journal := filepath.Join(filepath.Dir(o.Plan), minutesAttemptFile)
 	server.hook.Store(func(w http.ResponseWriter, r *http.Request) bool {
@@ -146,7 +171,7 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 				t.Error("guarded upload altered source bytes, headers or metadata")
 			}
 			binding := r.Header.Get("Datatracker-Minutes-Preview")
-			if r.URL.Path == route+"/preview" {
+			if r.URL.Path == submitRoute+"/preview" {
 				f.previews.Add(1)
 				if binding != "" {
 					t.Error("preview unexpectedly sent a binding")
@@ -155,13 +180,25 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 				if mode == "changed-preview" {
 					expected = representation([]byte("changed normalization"))
 				}
-				writeJSON(200, map[string]any{"schema_version": 1, "code": "preview_ready", "state": before,
-					"operation": action, "source": source, "normalized": expected,
-					"binding": fixtureBinding, "expires_at": time.Now().UTC().Add(time.Minute).Format(time.RFC3339Nano)})
+				preview := map[string]any{"schema_version": version, "code": "preview_ready", "state": before,
+					"operation": operation, "source": source, "normalized": expected,
+					"binding": fixtureBinding, "expires_at": time.Now().UTC().Add(time.Minute).Format(time.RFC3339Nano)}
+				if transition {
+					if mode == "missing-v2" {
+						http.NotFound(w, r)
+						return true
+					}
+					changed := effects
+					if mode == "changed-effects" {
+						changed.StorageProfile = "local-filesystem"
+					}
+					preview["effects"] = changed
+				}
+				writeJSON(200, preview)
 				return true
 			}
 			f.posts.Add(1)
-			if r.URL.Path != route || binding != fixtureBinding {
+			if r.URL.Path != submitRoute || binding != fixtureBinding {
 				t.Error("guarded submit used the wrong route or binding")
 			}
 			var a guardedMinutesAttempt
@@ -169,7 +206,7 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 				t.Error("guarded POST preceded durable attempt guard")
 			}
 			if mode == "refused" {
-				writeJSON(409, map[string]any{"schema_version": 1, "code": "state_changed"})
+				writeJSON(409, map[string]any{"schema_version": version, "code": "state_changed"})
 				return true
 			}
 			if mode == "hold" {
@@ -187,18 +224,26 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 				return true
 			}
 			code, status := "created", 201
-			if action == "revise" {
+			if action != "create" {
 				code, status = "revised", 200
 			}
-			writeJSON(status, map[string]any{"schema_version": 1, "code": code, "state": after})
+			receipt := map[string]any{"schema_version": version, "code": code, "state": after}
+			if transition {
+				receipt["operation"], receipt["effects"] = operation, effects
+			}
+			writeJSON(status, receipt)
 			return true
 		}
-		if f.committed.Load() && strings.HasPrefix(r.URL.Path, prefix) {
+		if f.committed.Load() && (strings.HasPrefix(r.URL.Path, prefix) || r.URL.Path == currentRoute) {
 			checkLogin()
-			if r.Method != http.MethodGet || r.Header.Get("Accept") != "text/html" || r.Header.Get("Accept-Encoding") != "identity" {
+			expectedAccept, mime := accept, media
+			if r.URL.Path == prefix+"00"+oldExtension && action != "create" {
+				expectedAccept, mime = oldAccept, oldMedia
+			}
+			if r.Method != http.MethodGet || r.Header.Get("Accept") != expectedAccept || r.Header.Get("Accept-Encoding") != "identity" {
 				t.Error("wrong revision request headers")
 			}
-			w.Header().Set("Content-Type", media)
+			w.Header().Set("Content-Type", mime)
 			switch r.URL.Path {
 			case after.Document.DownloadRoute:
 				if mode == "bad-bytes" {
@@ -206,9 +251,17 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 				} else {
 					_, _ = w.Write(normalized)
 				}
-			case prefix + "00" + extension:
+			case prefix + "00" + oldExtension:
 				f.oldReads.Add(1)
 				_, _ = w.Write(old)
+			case currentRoute:
+				f.currentReads.Add(1)
+				if mode == "stale-current" {
+					w.Header().Set("Content-Type", oldMedia)
+					_, _ = w.Write(old)
+				} else {
+					_, _ = w.Write(normalized)
+				}
 			default:
 				t.Error("unreviewed material route")
 				http.NotFound(w, r)
@@ -328,6 +381,59 @@ func TestGuardedMinutesHTTPConcurrentAttempt(t *testing.T) {
 	close(f.release)
 	if err := <-finished; err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestGuardedTXTToPDFTransitionHTTP(t *testing.T) {
+	for _, mode := range []string{"success", "missing-v2", "changed-effects", "lost", "stale-current", "refused"} {
+		t.Run(mode, func(t *testing.T) {
+			f := newGuardedHTTPFixture(t, "pdf", "transition")
+			if _, err := SubmitMinutes(f.legacy); err == nil {
+				t.Fatal("legacy upload accepted transition preflight")
+			}
+			if mode == "missing-v2" {
+				f.mode.Store(mode)
+				if path, err := PreviewGuardedMinutes(f.preview); err == nil || path != "" || f.posts.Load() != 0 || f.previews.Load() != 1 {
+					t.Fatal("missing v2 preview did not fail before submission")
+				}
+				return
+			}
+			f.review(t)
+			o := f.options
+			o.ConfirmTransition = false
+			if _, err := SubmitGuardedMinutes(o); err == nil || f.posts.Load() != 0 || f.previews.Load() != 1 {
+				t.Fatal("upload without explicit transition confirmation reached native preview or submit")
+			}
+			f.mode.Store(mode)
+			result, err := SubmitGuardedMinutes(f.options)
+			switch mode {
+			case "success":
+				if err != nil || !result.Verified || f.oldReads.Load() != 1 || f.currentReads.Load() != 1 {
+					t.Fatalf("transition did not verify all downloads: %+v %v", result, err)
+				}
+			case "changed-effects":
+				if err == nil || result.AttemptPath != "" || f.posts.Load() != 0 {
+					t.Fatal("changed reviewed effects reached submission")
+				}
+				return
+			case "refused":
+				if err == nil || result.State != "pre_mutation_refusal" || f.committed.Load() {
+					t.Fatalf("v2 refusal not preserved: %+v %v", result, err)
+				}
+			case "lost", "stale-current":
+				if err == nil || result.State != "uncertain" || !f.committed.Load() {
+					t.Fatalf("unverified current PDF did not retain uncertainty: %+v %v", result, err)
+				}
+				f.mode.Store("")
+				recovered, err := ReconcileGuardedMinutes(f.options)
+				if err != nil || !recovered.Verified || recovered.AttemptPath != result.AttemptPath || f.currentReads.Load() == 0 {
+					t.Fatalf("transition did not reconcile exact current PDF: %+v %v", recovered, err)
+				}
+			}
+			if _, err = SubmitGuardedMinutes(f.options); err == nil || f.posts.Load() != 1 || f.previews.Load() != 2 {
+				t.Fatal("repeated transition made another preview or submit request")
+			}
+		})
 	}
 }
 

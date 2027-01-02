@@ -542,8 +542,10 @@ and HTM creation and same-extension revision against the guarded native v1
 interface. Use an explicit `html` or `htm` upload-plan selection, an
 authenticated preflight, `guarded-preview --confirm-preview` and
 `guarded-upload --confirm-upload`. The guarded recovery command is
-`guarded-reconcile`. Shared or replacement execution and format changes
-remain outside the supported write scope.
+`guarded-reconcile`. TODO 031 adds one explicit guarded TXT-to-PDF revision
+using native v2, preserving the canonical document, session link and old TXT.
+Shared or replacement execution and other format changes remain outside the
+supported write scope. [TXT-to-PDF command sequence](docs/user-guide.md#guarded-txt-to-pdf-revision).
 See the [capability matrix](docs/artifact-capabilities.md) and
 [qualification evidence](docs/coordination-26-09-status.md).
 

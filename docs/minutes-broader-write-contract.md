@@ -167,6 +167,19 @@ v1 code and ordinary Minutes POST share this lock already. The bounded
 proposal retains the qualified local material-serving and storage profile.
 Cross-meeting effects would require a wider lock and authority design.
 
+## Authorized TXT-to-PDF implementation
+
+JJ authorized the standalone increment. The mapper reuses GET
+`/minutes/state` v1 and opts in through POST `/minutes/transition/preview`
+and `/minutes/transition`. V2 binds the exact prior TXT, PDF source and
+PDF output bytes, canonical document and link, actor, next revision,
+destination absence, session status, storage profile and the three material
+routes. A v2 receipt must match the reviewed effects. The mapper requires
+`--format-transition txt-to-pdf` at preflight and
+`--confirm-format-transition` with `--confirm-upload`, and verifies the
+current unversioned PDF as well as both explicit revisioned downloads.
+[Command sequence](user-guide.md#guarded-txt-to-pdf-revision).
+
 ## Reviewed effects and recovery contract
 
 Use a versioned extension with an explicit operation discriminator. A

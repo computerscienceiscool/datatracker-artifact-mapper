@@ -32,7 +32,7 @@ func runMinutes(args []string, out, errOut io.Writer) int {
 		fmt.Fprintln(errOut, "dtmap minutes plan --mcp-root ROOT --catalog JSONL --mapping JSONL --source-name NAME --output-dir NEW-DIRECTORY [--minutes-format pdf|markdown|html|text ...] [--publish-minutes-format FORMAT] (local preparation only; no upload)")
 		fmt.Fprintln(errOut, "dtmap minutes upload-plan (--minutes-plan PATH | --snapshot-receipt PATH) --publish-minutes-format markdown|pdf|text|html|htm --output-dir NEW-DIRECTORY (GET only; no upload)")
 		fmt.Fprintln(errOut, "dtmap minutes impact-plan --plan PATH --operation shared-revise|replace|format-change --output-dir NEW-DIRECTORY [--cookie-jar PRIVATE-FILE] (authenticated GET only)")
-		fmt.Fprintln(errOut, "dtmap minutes preflight --plan PATH --output-dir NEW-DIRECTORY [--cookie-jar PRIVATE-FILE] (authenticated GET checks only)")
+		fmt.Fprintln(errOut, "dtmap minutes preflight --plan PATH --output-dir NEW-DIRECTORY [--cookie-jar PRIVATE-FILE] [--format-transition txt-to-pdf] (authenticated GET checks only)")
 		fmt.Fprintln(errOut, "dtmap minutes upload --preflight PATH --confirm-upload [--cookie-jar PRIVATE-FILE]")
 		fmt.Fprintln(errOut, "dtmap minutes reconcile --plan ORIGINAL-UPLOAD-PLAN (GET only)")
 		fmt.Fprintln(errOut, "Standalone guarded Minutes v1 (requires a compatible Datatracker server):")

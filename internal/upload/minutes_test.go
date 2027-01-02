@@ -184,7 +184,7 @@ func minutesServer(t *testing.T, mode string, onFirst func()) *httptest.Server {
 	authenticated := strings.HasPrefix(mode, "authenticated:")
 	mode = strings.TrimPrefix(mode, "authenticated:")
 	extension := ".md"
-	if mode == "revise-html" || mode == "revise-htm" {
+	if mode == "revise-html" || mode == "revise-htm" || mode == "revise-txt" {
 		extension = "." + strings.TrimPrefix(mode, "revise-")
 		mode = "revise"
 	}

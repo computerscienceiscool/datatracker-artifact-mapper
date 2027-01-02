@@ -6,8 +6,8 @@ Overall mapper work is incomplete. MAP-01–06 and MAP-08 are complete for
 their assigned scopes. TODO 025 qualified single-session PDF revisions and
 TXT creation and revision. TODO 030 qualified the compiled guarded HTML/HTM
 adapter against the native Datatracker v1 interface. MAP-07's read-only impact
-planner is qualified under TODO 026. TODO 031 proposes one explicit guarded
-TXT-to-PDF revision as the next native increment. Shared revisions and
+planner is qualified under TODO 026. TODO 031 implements one explicit guarded
+TXT-to-PDF revision. Shared revisions and
 replacement have separate authority and effects boundaries. MAP-09 and
 MAP-10 remain deferred pending external owner decisions.
 
@@ -22,7 +22,7 @@ TODOs 001–022 retain their recorded scopes.
 | MAP-04 | complete | The offline check passed against Workslides `e3367d9d81985572cde893c67d3bb2ce56016b2f`. Both changed-artifact cases failed with exit 2. Reuse the recipe if the producer contract changes. |
 | MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
 | MAP-06 | complete | [Local TODO 024](../TODO/024-initial-pdf-minutes-adapter.md) implements initial PDF creation only. The compiled adapter passed 35 native checks including a confirmed write and GET-only recovery. Use the documented review chain for eligible PDF plans. |
-| MAP-07 | needs decision | Same-format single-session PDF revisions and TODO 026 read-only impact planning are qualified. [TODO 031](../TODO/031-guarded-minutes-broader-scope.md) proposes assigning a guarded TXT-to-PDF revision on one scheduled unshared session, using current roles and retaining the old TXT, canonical identity and link. Shared same-group PDF and bounded replacement have separate exact impact and authorization requirements. Cross-group authority is a separate policy decision. |
+| MAP-07 | in progress | Same-format single-session PDF revisions and TODO 026 read-only impact planning are qualified. [TODO 031](../TODO/031-guarded-minutes-broader-scope.md) implements a guarded TXT-to-PDF revision for one scheduled unshared session. Compiled mapper proof passed on native `2f4d8ad1b`. Shared/replacement and other transitions still require separate scope and authority. |
 | MAP-08 | complete | TXT creation/revision qualified under TODO 025. TODO 030 verified native standalone HTML/HTM creation and same-extension revision on `608c56add`, including normalized storage and downloads, known no-write refusals, a concurrent ordinary writer and GET-only recovery after committed-response loss. Shared/replacement and cross-format execution remain MAP-07. |
 | MAP-09 | deferred | Central 155 needs the archive owner to supply and approve source-to-group/meeting/session mappings, privacy and publication decisions for archive content, and authority to adopt the reviewed artifacts. |
 | MAP-10 | deferred | The capture and hosting owners need to identify the provider and destination, and the authority for publishing or accessing restricted media. The mapper's recording-reference workflow is complete for its bounded scope. |
@@ -46,6 +46,37 @@ with no change in group policy. A separate future cross-group decision would
 define whose authority is sufficient across every affected owner and
 session. The proposal is based on read-only pinned source inspection and
 the existing native fixture evidence. [Decision and fixture acceptance](minutes-broader-write-contract.md#decision-request).
+
+JJ subsequently authorized the standalone TXT-to-PDF increment. The native
+owner verified `2f4d8ad1bea98a678fffcbfbb3e98166876fedf1` with 18 v2, v1 and
+ordinary native tests. The mapper's separate CLI and disposable proof use
+`transition` mode and the exact native pin. The v2 operation requires extra
+format-transition confirmation and three exact downloads: prior TXT,
+revisioned PDF, and current unversioned PDF.
+
+### TODO 031 native TXT-to-PDF mapper proof
+
+The compiled mapper candidate SHA-256
+`75294edce528e883796a36de4d028d7d8193fb76fcd6173f0237f11bf19c0bd6`
+passed `transition` mode on native `2f4d8ad1bea98a678fffcbfbb3e98166876fedf1`
+in the mapper's separate containers. The run made 156 GETs and six POSTs:
+one initial TXT creation, three v2 previews, one committed transition and
+one explicit `409 state_changed` refusal using the independent stale native
+binding. All 29 assertions passed. The working database and
+`/tmp/jjparallel-map.p282dlrI` were removed. Go unit tests, race tests and
+`go vet ./...` also exited 0.
+
+The confirmed transition retained Document `1`, association `1`, Person
+`32` and new revision event `2` at `01`. The prior revisioned TXT remained
+391 bytes with SHA-256
+`53635e75f30949b200319e887ae6e5d954698fce2212462cf78833e6dfb0b538`. The
+revisioned PDF and current unversioned PDF served the exact 19,612 bytes
+with SHA-256 `2199804c9f18527386ee8995c68f2f953cc8486444fb039ff1873cabf2ff5188`.
+The daemon fixture held the native 200 after commit and substituted 503.
+The CLI preserved the durable uncertain journal at exit 4. A concurrent
+same-plan repeat sent no HTTP, and authenticated GET-only reconciliation
+verified both explicit revisions and the current PDF at exit 0. The stale
+binding did not alter document, link, revision history or material bytes.
 
 ### MAP-07/08 native format and association evidence
 

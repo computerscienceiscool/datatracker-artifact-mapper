@@ -108,11 +108,25 @@ func minutesMultipartRequest(ctx context.Context, target Target, source Source, 
 // MaterialRequest prepares an exact revision download from a validated state.
 // Pass the before state to fetch the previous revision during reconciliation.
 func MaterialRequest(ctx context.Context, state State) (*http.Request, error) {
+	return materialRequest(ctx, state, false)
+}
+
+// CurrentMaterialRequest prepares the versionless route for a standalone
+// document. The caller must compare its bytes with the verified revision.
+func CurrentMaterialRequest(ctx context.Context, state State) (*http.Request, error) {
+	return materialRequest(ctx, state, true)
+}
+
+func materialRequest(ctx context.Context, state State, current bool) (*http.Request, error) {
 	if !validState(state) || state.Kind != "current" || !supportedStandalone(state) {
 		return nil, errors.New("invalid guarded Minutes material state")
 	}
 	document := state.Document
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, state.Target.Origin+document.DownloadRoute, nil)
+	route := document.DownloadRoute
+	if current {
+		route = currentMaterialRoute(state.Target, *document)
+	}
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, state.Target.Origin+route, nil)
 	if err != nil {
 		return nil, err
 	}

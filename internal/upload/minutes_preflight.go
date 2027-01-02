@@ -22,7 +22,10 @@ import (
 	"golang.org/x/net/html"
 )
 
-type MinutesPreflightOptions struct{ Plan, CookieJar, OutputDir string }
+type MinutesPreflightOptions struct{ Plan, CookieJar, OutputDir, FormatTransition string }
+
+const txtToPDFOption = "txt-to-pdf"
+
 type MinutesActor struct {
 	PersonID json.Number `json:"person_id"`
 	Name     string      `json:"name"`
@@ -39,6 +42,7 @@ type MinutesFormObservation struct {
 type MinutesPreflight struct {
 	SchemaVersion           int                    `json:"schema_version"`
 	Operation               string                 `json:"operation"`
+	FormatTransition        string                 `json:"format_transition,omitempty"`
 	Plan                    minutes.FileBinding    `json:"plan"`
 	Input                   MinutesUploadInput     `json:"input"`
 	Current                 *MinutesCurrent        `json:"current_minutes"`
@@ -173,6 +177,21 @@ func minutesWriteScope(p MinutesUploadPlan) error {
 	extension, _ := minutesUploadFile(p.PublishFormat)
 	if p.Current != nil && (len(p.Current.Links) != 1 || filepath.Ext(p.Current.UploadedFilename) != extension) {
 		return errors.New("shared Minutes and format changes require separate review; only a same-format single-session revision is supported")
+	}
+	return nil
+}
+
+func minutesTransitionScope(p MinutesUploadPlan, transition string) error {
+	if transition != txtToPDFOption || p.PublishFormat != "pdf" || p.Input.Kind != "prepared-derivative" ||
+		p.ProposedAction != "revise" || !p.UploadImplemented || len(p.Input.Issues) != 0 || p.Current == nil ||
+		len(p.Current.Links) != 1 || filepath.Ext(p.Current.UploadedFilename) != ".txt" ||
+		len(p.Current.Revision) != 2 || p.Current.Revision == "99" {
+		return errors.New("format transition requires a current unshared TXT at revision 00–98 and a prepared standalone PDF")
+	}
+	link := p.Current.Links[0]
+	if link.Session != p.Input.Target.Session || link.Group != p.Input.Target.Group || link.Meeting != p.Input.Target.Meeting ||
+		link.Revision != p.Current.Revision {
+		return errors.New("format transition requires the exact current association for the mapped session and group")
 	}
 	return nil
 }
@@ -348,7 +367,11 @@ func PreflightMinutes(o MinutesPreflightOptions) (receiptPath, reportPath string
 	if err != nil {
 		return "", "", err
 	}
-	if p.PublishFormat != "markdown" {
+	if o.FormatTransition != "" {
+		if err = minutesTransitionScope(p, o.FormatTransition); err != nil {
+			return "", "", err
+		}
+	} else if p.PublishFormat != "markdown" {
 		if err = minutesWriteScope(p); err != nil {
 			return "", "", err
 		}
@@ -418,15 +441,18 @@ func PreflightMinutes(o MinutesPreflightOptions) (receiptPath, reportPath string
 	if err != nil || !reflect.DeepEqual(p, fresh) || freshBinding != binding {
 		return "", "", errors.New("saved Minutes plan or provenance changed during preflight")
 	}
-	implemented := !guardedOnlyFormat(p.PublishFormat)
-	r := MinutesPreflight{SchemaVersion: 1, Operation: "minutes-authenticated-preflight", Plan: binding, Input: p.Input, Current: current, Actor: actor, Form: form, Authenticated: true, ActorVerified: true, PermissionsChecked: true, UploadImplemented: implemented, CheckedAt: time.Now().UTC().Format(time.RFC3339Nano), Blockers: []string{}}
-	r.Blockers = preflightBlockers(p, implemented)
+	implemented := !guardedOnlyFormat(p.PublishFormat) && o.FormatTransition == ""
+	r := MinutesPreflight{SchemaVersion: 1, Operation: "minutes-authenticated-preflight", FormatTransition: o.FormatTransition, Plan: binding, Input: p.Input, Current: current, Actor: actor, Form: form, Authenticated: true, ActorVerified: true, PermissionsChecked: true, UploadImplemented: implemented, CheckedAt: time.Now().UTC().Format(time.RFC3339Nano), Blockers: []string{}}
+	r.Blockers = minutesPreflightBlockers(p, r)
 	data, err := json.MarshalIndent(r, "", "  ")
 	if err != nil {
 		return "", "", err
 	}
 	report := fmt.Sprintf("# Authenticated Minutes preflight\n\nOnly GET requests were made. No upload or content approval occurred.\n\nActing account: %s\n\nPerson: %s (ID %s), resolved uniquely from the signed-in profile.\n\nTarget: group %s · meeting %s · session %s\n\nThe current Minutes matched the saved plan before and after the form check. The existing upload form was accessible and had the supported file/CSRF controls. No token, cookie or raw profile was saved. Additional sessions are not proposed.\n\n", snapshotSafe(actor.Username), snapshotSafe(actor.Name), actor.PersonID, snapshotSafe(p.Input.Target.Group), snapshotSafe(p.Input.Target.Meeting), p.Input.Target.Session)
 	report += fmt.Sprintf("Selected format: %s\n\nSelected SHA-256: `%s` (%d bytes)\n\nProposed action: %s · revision %s\n\n", p.PublishFormat, p.Input.Artifact.SHA256, p.Input.Artifact.Bytes, p.ProposedAction, p.NextRevision)
+	if r.FormatTransition != "" {
+		report += "Requested transition: TXT to PDF. Native v2 preview and explicit transition confirmation are required.\n\n"
+	}
 	report += "## Remaining blockers\n\n"
 	for _, b := range r.Blockers {
 		report += "- " + b + "\n"

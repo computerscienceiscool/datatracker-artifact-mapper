@@ -9,8 +9,8 @@ revision=${DTMAP_DATATRACKER_REVISION:-dc80ea9dd0847da0eedc375bed22884a6439379f}
 [[ $(git -C "$source_repo" rev-parse --verify "$revision^{commit}") == "$revision" ]]
 binary=$(realpath -- "${1:?Pass a freshly built dtmap binary}")
 mode=${2:-native}
-[[ $mode == native || $mode == adapter || $mode == native-formats || $mode == adapter-formats || $mode == impact || $mode == guarded ]]
-if [[ $mode == guarded ]]; then
+[[ $mode == native || $mode == adapter || $mode == native-formats || $mode == adapter-formats || $mode == impact || $mode == guarded || $mode == transition ]]
+if [[ $mode == guarded || $mode == transition ]]; then
     : "${DTMAP_DATATRACKER_REVISION:?Pass the full implemented guarded Minutes commit explicitly}"
     command -v pandoc >/dev/null
 fi
@@ -55,9 +55,12 @@ fi
 if [[ $mode == impact ]]; then
     cp "$binary" "$runtime/proof/dtmap"
 fi
-if [[ $mode == guarded ]]; then
+if [[ $mode == guarded || $mode == transition ]]; then
     cp "$repo/scripts/probe-minutes-guarded.py" "$runtime/proof/guarded_probe.py"
     cp "$binary" "$runtime/proof/dtmap"
+fi
+if [[ $mode == transition ]]; then
+    cp "$repo/scripts/probe-minutes-transition.py" "$runtime/proof/transition_probe.py"
 fi
 
 printf 'datatracker=%s app_image=%s postgres_image=%s\n' "$revision" "$app_image" "$pg_image" >&2
@@ -97,6 +100,12 @@ else
         --catalog "$runtime/proof/catalog/catalog.jsonl" --mapping "$runtime/proof/map.jsonl" \
         --source-name mcp-fictional --minutes-format pdf --publish-minutes-format pdf \
         --output-dir "$runtime/proof/prepared" >&2
+fi
+if [[ $mode == transition ]]; then
+    "$binary" minutes plan --mcp-root "$runtime/proof/MCP" \
+        --catalog "$runtime/proof/catalog/catalog.jsonl" --mapping "$runtime/proof/map.jsonl" \
+        --source-name mcp-fictional --minutes-format text --publish-minutes-format text \
+        --output-dir "$runtime/proof/prepared-transition-txt" >&2
 fi
 if [[ $mode == impact ]]; then
     printf '%s\n' '{"source_name":"mcp-fictional","material_kind":"minutes","target":{"base_url":"http://127.0.0.1:18746","group":"map-pdf","meeting":"interim-2027-map-shared","session":"260925"}}' >"$runtime/proof/map-impact-shared.jsonl"

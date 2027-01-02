@@ -22,9 +22,10 @@ func runGuardedMinutes(command string, args []string, out, errOut io.Writer) int
 		flags.StringVar(&o.OutputDir, "output-dir", "", "New private preview directory")
 		flags.BoolVar(&o.Confirm, "confirm-preview", false, "Send the file to Datatracker for preview")
 	case "guarded-upload":
-		usage = "--preview PATH --confirm-upload (renews native preview and submits once after matching reviewed evidence)"
+		usage = "--preview PATH --confirm-upload [--confirm-format-transition] (renews native preview and submits once after matching reviewed evidence)"
 		flags.StringVar(&o.Preview, "preview", "", "Reviewed native preview receipt")
 		flags.BoolVar(&o.Confirm, "confirm-upload", false, "Confirm one guarded Minutes submission")
+		flags.BoolVar(&o.ConfirmTransition, "confirm-format-transition", false, "Confirm the reviewed TXT-to-PDF transition")
 	case "guarded-reconcile":
 		usage = "--plan ORIGINAL-UPLOAD-PLAN (authenticated GET only)"
 		flags.StringVar(&o.Plan, "plan", "", "Original upload plan with a guarded attempt")
