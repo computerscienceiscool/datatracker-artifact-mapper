@@ -16,7 +16,7 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def docx(path, external=False):
+def docx(path, external=False, revised=False):
     prefix = "http://schemas.openxmlformats.org/"
     rel = prefix + "officeDocument/2006/relationships/"
     document = '''<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -40,6 +40,9 @@ def docx(path, external=False):
       </pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>
       <w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr>
       </w:body></w:document>'''
+    if revised:
+        document = document.replace("Fictional decision approved for testing",
+                                    "Fictional final decision revised for testing")
     relationships = f'<Relationships xmlns="{prefix}package/2006/relationships"><Relationship Id="image1" Type="{rel}image" Target="media/fixture.png"/><Relationship Id="link1" Type="{rel}hyperlink" Target="https://example.invalid/reference" TargetMode="External"/>'
     if external:
         relationships += f'<Relationship Id="external1" Type="{rel}image" Target="https://example.invalid/image.png" TargetMode="External"/>'

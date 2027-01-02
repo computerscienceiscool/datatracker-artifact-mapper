@@ -1,7 +1,7 @@
 # Read-only Minutes upload plans
 
 Mapper local TODO 016 established the Markdown path. TODO 024 added initial
-PDF creation.
+PDF creation. TODO 025 added same-format PDF revisions and the TXT path.
 
 This command prepares a private proposal for **one** existing Datatracker
 group/meeting/session. It observes public target state with anonymous GET
@@ -29,8 +29,8 @@ Or choose one previously received immutable editor snapshot:
 ```
 
 Exactly one input and exactly one publication-format flag are required.
-Select `pdf` with `--minutes-plan` to plan an initial PDF creation. The
-snapshot intake path accepts Markdown. The command uses the selected prepared
+Select `pdf` or `text` with `--minutes-plan` to plan a PDF or TXT operation.
+The snapshot intake path accepts Markdown. The command uses the selected prepared
 or received artifact without conversion.
 An existing, nonempty prepared publication selection must agree with the flag.
 The original preparation and snapshot receipts remain unchanged.
@@ -56,6 +56,8 @@ remain visible and are not automatically considered resolved.
 
 A PDF must be the single standalone main file in its prepared derivative
 bundle, with its recorded hash and size, a `%PDF-` header, and at most 4 MiB.
+TXT must also be the single standalone main file and be nonempty UTF-8
+without BOM/NUL, at most 4 MiB. The exact selected bytes are retained.
 Datatracker performs native file validation during submission.
 
 Inputs are revalidated after the GET sequence as well as before it. A change
@@ -85,11 +87,11 @@ cross-meeting sharing, incomplete lists, unsupported filenames, unavailable
 files, redirects and failed requests are refused. The current stored file is
 read for evidence; it is never replaced or copied into the input artifact.
 
-Shared Minutes receive a visible scope blocker. A current file with a format
-other than `.md` receives a format-change blocker. These plans are useful for
-discussion but do not authorize those operations. Replacement is not proposed.
-For PDF, any current Minutes produces a blocked plan with no next revision.
-That plan cannot proceed to preflight.
+Shared Minutes and a current file with an extension different from the
+selected artifact receive visible blockers. Replacement is outside this
+plan. An occupied PDF plan saved as blocked under the earlier initial-only
+contract stays blocked. Prepare and review a fresh plan for a supported
+same-format revision.
 
 This is a point-in-time observation, not an atomic snapshot or a reservation
 of the next revision. The server can change between GETs or afterward. Every

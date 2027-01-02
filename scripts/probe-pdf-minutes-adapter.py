@@ -24,9 +24,10 @@ class LostResponse:
         self.committed = threading.Event()
         self.release = threading.Event()
         self.native_status = None
+        self.armed = False
 
     def __call__(self, environ, start_response):
-        if environ["REQUEST_METHOD"] != "POST" or environ["PATH_INFO"] != self.route:
+        if not self.armed or environ["REQUEST_METHOD"] != "POST" or environ["PATH_INFO"] != self.route:
             return self.application(environ, start_response)
         saved = {}
 
@@ -50,7 +51,7 @@ class LostResponse:
         return [b""]
 
 
-def qualify(report, check, traffic, public, fixture_client, chair, session, second_session, loss):
+def qualify(report, check, traffic, public, fixture_client, chair, session, second_session, loss, text_session):
     root = Path(os.environ["DTMAP_BUNDLE_ROOT"])
     origin = settings.IDTRACKER_BASE_URL
     jar = root / "fictional.cookies"
@@ -76,11 +77,11 @@ def qualify(report, check, traffic, public, fixture_client, chair, session, seco
     def posts():
         return sum(item["method"] == "POST" for item in traffic)
 
-    def plan(label, prepared):
+    def plan(label, prepared, format_name="pdf"):
         start = len(traffic)
         response = run(label + " upload-plan", 0, "upload-plan", "--minutes-plan",
                        prepared / "minutes-plan.json", "--publish-minutes-format",
-                       "pdf", "--output-dir", root / label)
+                       format_name, "--output-dir", root / label)
         check(label + " plan used GET only", len(traffic) > start
               and all(item["method"] == "GET" for item in traffic[start:]))
         file = Path(response["plan_json"])
@@ -97,32 +98,34 @@ def qualify(report, check, traffic, public, fixture_client, chair, session, seco
     def upload_args(preflight_file):
         return ("upload", "--preflight", preflight_file, "--cookie-jar", jar, "--confirm-upload")
 
-    def verified(label, fixture, receipt, payload, expected_status):
+    def verified(label, fixture, receipt, payload, expected_status, format_name="pdf", previous=None):
         record = json.loads(Path(receipt["attempt_json"]).read_text())
         observed = record["verified_outcome"]
         link = fixture.presentations.get(document__type_id="minutes")
         doc = link.document
-        event = NewRevisionDocEvent.objects.get(doc=doc, rev="00")
-        filename = doc.name + "-00.pdf"
+        revision = "00" if previous is None else "01"
+        event = NewRevisionDocEvent.objects.get(doc=doc, rev=revision)
+        extension, mime = ("pdf", "application/pdf") if format_name == "pdf" else ("txt", "text/plain")
+        filename = f"{doc.name}-{revision}.{extension}"
         download = f"/meeting/{fixture.meeting.number}/materials/{filename}"
         download_response = public.get(origin + download, timeout=15, allow_redirects=False)
         check(label + " identity, active revision and actual actor match database",
-              record["before"]["publish_minutes_format"] == "pdf"
+              record["before"]["publish_minutes_format"] == format_name
               and record["state"] == "verified" and record["http_status"] == expected_status
               and observed["active_state_verified"] and observed["current_minutes"]["id"] == doc.pk
               and observed["current_minutes"]["name"] == doc.name
               and observed["current_minutes"]["document_url"] == doc.get_absolute_url()
-              and doc.get_state_slug() == "active" and doc.rev == link.rev == "00"
+              and doc.get_state_slug() == "active" and doc.rev == link.rev == revision
               and doc.uploaded_filename == filename and observed["revision_event"]["id"] == event.pk
               and event.by_id == chair.pk == record["actor"]["person_id"])
         check(label + " exact sole session link and anonymous download verified",
               list(SessionPresentation.objects.filter(document=doc).values_list("session_id", flat=True)) == [fixture.pk]
               and [row["id"] for row in observed["current_minutes"]["linked_sessions"]] == [link.pk]
               and download_response.status_code == 200
-              and download_response.headers["Content-Type"] == "application/pdf"
+              and download_response.headers["Content-Type"].split(";")[0] == mime
               and download_response.content == payload)
         sha = hashlib.sha256(payload).hexdigest()
-        check(label + " selected and observed PDF hashes match",
+        check(label + " selected and observed artifact hashes match",
               record["before"]["input"]["artifact"]["sha256"] == sha
               and observed["current_minutes"]["sha256"] == sha)
         report[label] = {"id": doc.pk, "name": doc.name, "revision": doc.rev,
@@ -130,6 +133,14 @@ def qualify(report, check, traffic, public, fixture_client, chair, session, seco
                          "actor_person_id": event.by_id, "event_id": event.pk,
                          "sha256": sha, "bytes": len(payload), "download_status": 200,
                          "http_status": expected_status}
+        if previous is not None:
+            old_url = f"{origin}/meeting/{fixture.meeting.number}/materials/{doc.name}-00.{extension}"
+            old = public.get(old_url, timeout=15, allow_redirects=False)
+            check(label + " original identity, link, and exact file bytes are preserved",
+                  report[previous]["id"] == doc.pk and report[previous]["name"] == doc.name
+                  and report[previous]["association_id"] == link.pk
+                  and old.status_code == 200 and hashlib.sha256(old.content).hexdigest() == report[previous]["sha256"]
+                  and observed["old_file_verified"])
         for output in ("attempt_json", "receipt_json", "receipt_markdown"):
             check(label + " receipt has no fixture cookie", value.encode() not in Path(receipt[output]).read_bytes())
 
@@ -158,19 +169,26 @@ def qualify(report, check, traffic, public, fixture_client, chair, session, seco
     verified("initial", session, initial, original, 302)
     check("initial plan remains byte-identical", first_plan.read_bytes() == first_before)
 
-    occupied, occupied_data = plan("occupied", first)
-    check("occupied PDF plan advertises blocker and no revision",
-          occupied_data["proposed_action"] == "blocked"
-          and occupied_data["expected_next_revision"] == ""
-          and "pdf_requires_empty_minutes_session" in occupied_data["blockers"])
-    preflight("occupied", occupied, 2)
-    check("occupied workflow left the original association and upload count unchanged",
-          posts() == 1 and session.presentations.count() == 1)
+    first_revision = root / "prepared-revised-first"
+    revised_plan, revised_data = plan("revise", first_revision)
+    check("same-format PDF plan binds existing identity at 00 and expects revision 01",
+          revised_data["proposed_action"] == "revise" and revised_data["expected_next_revision"] == "01"
+          and revised_data["current_minutes"]["id"] == report["initial"]["id"])
+    revised_pref = preflight("revise", revised_plan)
+    revised = run("confirmed PDF revision", 0, *upload_args(revised_pref))
+    verified("revised", session, revised, (first_revision / "derivatives/pdf/minutes.pdf").read_bytes(),
+             302, previous="initial")
 
-    pending_plan, _ = plan("lost", second)
-    alternate_plan, _ = plan("stale-empty", second)
+    second_initial_plan, _ = plan("second-initial", second)
+    second_initial = run("second PDF creation", 0, *upload_args(preflight("second-initial", second_initial_plan)))
+    verified("second_initial", second_session, second_initial,
+             (second / "derivatives/pdf/minutes.pdf").read_bytes(), 302)
+    second_revision = root / "prepared-revised-lost"
+    pending_plan, _ = plan("lost", second_revision)
+    alternate_plan, _ = plan("stale-revision", second_revision)
     pending_pref = preflight("lost", pending_plan)
-    alternate_pref = preflight("stale-empty", alternate_plan)
+    alternate_pref = preflight("stale-revision", alternate_plan)
+    loss.armed = True
     with subprocess.Popen(command(*upload_args(pending_pref)), stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, text=True) as pending:
         try:
@@ -181,7 +199,7 @@ def qualify(report, check, traffic, public, fixture_client, chair, session, seco
                   marker["state"] == "uncertain" and marker["post_may_have_occurred"]
                   and marker["before"]["publish_minutes_format"] == "pdf")
             run("concurrent repeat", 2, *upload_args(pending_pref))
-            check("concurrent repeat made no second POST", posts() == 2)
+            check("concurrent repeat made no second POST", posts() == 4)
         finally:
             loss.release.set()
         stdout, stderr = pending.communicate(timeout=35)
@@ -191,14 +209,25 @@ def qualify(report, check, traffic, public, fixture_client, chair, session, seco
     check("committed response failure remains uncertain", uncertain["state"] == "uncertain"
           and loss.native_status.startswith("302 "))
     run("repeat after uncertain response", 2, *upload_args(pending_pref))
-    run("stale empty-session plan after another intent committed", 2, *upload_args(alternate_pref))
-    check("stale empty session stopped before arming another attempt", posts() == 2
+    run("stale revision plan after another intent committed", 2, *upload_args(alternate_pref))
+    check("stale revision stopped before arming another attempt", posts() == 4
           and not (alternate_plan.parent / "minutes-upload-attempt.json").exists())
     start = len(traffic)
     recovered = run("reconcile committed PDF", 0, "reconcile", "--plan", pending_plan)
     check("reconciliation used GET only", len(traffic) > start
           and all(item["method"] == "GET" for item in traffic[start:]))
     verified("recovered", second_session, recovered,
-             (second / "derivatives/pdf/minutes.pdf").read_bytes(), 503)
-    check("exactly two native PDF POSTs across the two disposable sessions", posts() == 2)
+             (second_revision / "derivatives/pdf/minutes.pdf").read_bytes(), 503,
+             previous="second_initial")
+    if text_session is not None:
+        for variant, previous in (("original", None), ("revised", "text_original")):
+            prepared = root / ("prepared-text-" + variant)
+            label = "text_" + variant
+            text_plan, _ = plan(label, prepared, format_name="text")
+            text_receipt = run(label + " confirmed upload", 0, *upload_args(preflight(label, text_plan)))
+            verified(label, text_session, text_receipt, (prepared / "derivatives/text/minutes.txt").read_bytes(),
+                     302, format_name="text", previous=previous)
+        check("exactly four PDF and two TXT native POSTs", posts() == 6)
+    else:
+        check("exactly four native PDF POSTs across two disposable sessions", posts() == 4)
     report["outcome"] = "adapter-verified"

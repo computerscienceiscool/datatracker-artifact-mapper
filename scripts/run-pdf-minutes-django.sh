@@ -9,7 +9,7 @@ revision=${DTMAP_DATATRACKER_REVISION:-dc80ea9dd0847da0eedc375bed22884a6439379f}
 [[ $(git -C "$source_repo" rev-parse --verify "$revision^{commit}") == "$revision" ]]
 binary=$(realpath -- "${1:?Pass a freshly built dtmap binary}")
 mode=${2:-native}
-[[ $mode == native || $mode == adapter ]]
+[[ $mode == native || $mode == adapter || $mode == native-formats || $mode == adapter-formats ]]
 app_image=$(docker image inspect -f '{{.Id}}' "${DTMAP_APP_IMAGE:-datatracker-app:latest}")
 pg_image=$(docker image inspect -f '{{.Id}}' "${DTMAP_POSTGRES_IMAGE:-postgres:17-alpine}")
 runtime=$(mktemp -d /tmp/jjparallel-map.XXXXXXXX)
@@ -41,7 +41,10 @@ chmod 777 "$runtime/proof/socket"
 git -C "$source_repo" archive "$revision" | tar -x -C "$runtime/source"
 cp "$repo/scripts/fixtures/pdf-minutes-settings.py" "$runtime/proof/settings_pdf_minutes.py"
 cp "$repo/scripts/probe-pdf-minutes-django.py" "$runtime/proof/probe.py"
-if [[ $mode == adapter ]]; then
+if [[ $mode == native-formats ]]; then
+    cp "$repo/scripts/probe-minutes-native-formats.py" "$runtime/proof/native_formats_probe.py"
+fi
+if [[ $mode == adapter || $mode == adapter-formats ]]; then
     cp "$repo/scripts/probe-pdf-minutes-adapter.py" "$runtime/proof/pdf_adapter_probe.py"
     cp "$binary" "$runtime/proof/dtmap"
 fi
@@ -56,12 +59,41 @@ printf '%s\n' '{"source_name":"mcp-fictional","material_kind":"minutes","target"
     --catalog "$runtime/proof/catalog/catalog.jsonl" --mapping "$runtime/proof/map.jsonl" \
     --source-name mcp-fictional --minutes-format pdf --publish-minutes-format pdf \
     --output-dir "$runtime/proof/prepared" >&2
-if [[ $mode == adapter ]]; then
+if [[ $mode == adapter || $mode == adapter-formats ]]; then
     printf '%s\n' '{"source_name":"mcp-fictional","material_kind":"minutes","target":{"base_url":"http://127.0.0.1:18746","group":"map-pdf","meeting":"interim-2027-map-pdf-02","session":"260923"}}' >"$runtime/proof/map-lost.jsonl"
     "$binary" minutes plan --mcp-root "$runtime/proof/MCP" \
         --catalog "$runtime/proof/catalog/catalog.jsonl" --mapping "$runtime/proof/map-lost.jsonl" \
         --source-name mcp-fictional --minutes-format pdf --publish-minutes-format pdf \
         --output-dir "$runtime/proof/prepared-lost" >&2
+    mkdir "$runtime/proof/MCP-revised"
+    python3 -c 'import os, runpy; from pathlib import Path; runpy.run_path(os.environ["FIXTURE_SCRIPT"])["docx"](Path(os.environ["PROOF_ROOT"]) / "MCP-revised/mcp-fictional.docx", revised=True)'
+    "$binary" inventory --mcp-root "$runtime/proof/MCP-revised" --output-dir "$runtime/proof/catalog-revised" >&2
+    for case_id in first lost; do
+        mapping=map.jsonl
+        if [[ $case_id == lost ]]; then
+            mapping=map-lost.jsonl
+        fi
+        "$binary" minutes plan --mcp-root "$runtime/proof/MCP-revised" \
+            --catalog "$runtime/proof/catalog-revised/catalog.jsonl" --mapping "$runtime/proof/$mapping" \
+            --source-name mcp-fictional --minutes-format pdf --publish-minutes-format pdf \
+            --output-dir "$runtime/proof/prepared-revised-$case_id" >&2
+    done
+fi
+if [[ $mode == adapter-formats ]]; then
+    command -v pandoc >/dev/null
+    printf '%s\n' '{"source_name":"mcp-fictional","material_kind":"minutes","target":{"base_url":"http://127.0.0.1:18746","group":"map-pdf","meeting":"interim-2027-map-txt-01","session":"260924"}}' >"$runtime/proof/map-text.jsonl"
+    for variant in original revised; do
+        source_bundle=MCP
+        catalog_bundle=catalog
+        if [[ $variant == revised ]]; then
+            source_bundle=MCP-revised
+            catalog_bundle=catalog-revised
+        fi
+        "$binary" minutes plan --mcp-root "$runtime/proof/$source_bundle" \
+            --catalog "$runtime/proof/$catalog_bundle/catalog.jsonl" --mapping "$runtime/proof/map-text.jsonl" \
+            --source-name mcp-fictional --minutes-format text --publish-minutes-format text \
+            --output-dir "$runtime/proof/prepared-text-$variant" >&2
+    done
 fi
 
 pg_id=$(docker run -d --name "$pg" --network none \

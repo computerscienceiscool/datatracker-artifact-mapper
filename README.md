@@ -113,8 +113,8 @@ See the [maintained handoff](docs/collab-editor-requirements.md).
   --publish-minutes-format markdown --output-dir /work/new-upload-plan
 ```
 
-For initial PDF creation in an empty session, supply a prepared PDF plan
-and select `--publish-minutes-format pdf`. An editor snapshot receipt can
+For PDF or TXT, supply the prepared artifact plan and select
+`--publish-minutes-format pdf` or `--publish-minutes-format text`. An editor snapshot receipt can
 replace `--minutes-plan` when selecting Markdown. The command revalidates
 the exact artifact and provenance and observes the
 mapped session, current Minutes revision/file hash and shared links with
@@ -131,9 +131,9 @@ updated. Confirmed submission is a separate command:
 ./bin/dtmap minutes reconcile --plan /work/proposed/minutes-upload-plan.json
 ```
 
-Upload immediately changes active Minutes. On Linux, a prepared PDF can
-create revision `00` in one existing empty session. Markdown also supports
-revision of an existing unshared Markdown document. Reconciliation uses GET only; an uncertain POST is never
+Upload immediately changes active Minutes. On Linux, a supported prepared
+artifact can create revision `00` in one existing empty session or revise an
+unshared document in the same format. Reconciliation uses GET only; an uncertain POST is never
 repeated automatically. [Scope, evidence and commands](docs/minutes-upload.md).
 
 ## Offline Grid Editor import plans
@@ -274,7 +274,7 @@ compatibility before posting.
 | Kind | Accepted artifact extensions | Current behavior |
 |---|---|---|
 | slides | .doc, .docx, .pdf, .ppt, .pptx, .txt | Plan the slide form's title/file/target fields |
-| minutes | .txt, .html, .htm, .md, .pdf | Generic offline plan. The separate Minutes workflow supports eligible Markdown and initial PDF creation. |
+| minutes | .txt, .html, .htm, .md, .pdf | Generic offline plan. The separate Minutes workflow supports single-session Markdown, PDF and TXT creation and same-format revision. |
 
 The generic Minutes plan retains its historical `minutes-unsupported`
 operation and explanatory blocker. Use `dtmap minutes upload-plan` for the
@@ -534,12 +534,13 @@ revision `00` or advance an existing unshared Markdown Minutes document.
 authenticated GETs, and recovery uses `minutes reconcile` with GETs only.
 See [the confirmed upload contract](docs/minutes-upload.md).
 
-TODO 024 qualifies initial PDF creation through the mapper on the pinned
-Datatracker fork. Select an explicitly prepared standalone PDF up to 4 MiB.
-An occupied session blocks PDF preflight. PDF revision, shared or
-replacement execution, format changes, and HTML/text submission remain outside
-the mapper adapter. See the [capability matrix](docs/artifact-capabilities.md)
-and [qualification evidence](docs/coordination-26-09-status.md).
+TODO 024 qualified initial PDF creation. TODO 025 qualified unshared
+same-format PDF revisions and TXT creation/revision on the pinned fork.
+PDF and TXT must come from standalone prepared derivatives up to 4 MiB.
+TXT must be valid UTF-8 without BOM/NUL. Shared or replacement execution,
+format changes, and HTML/HTM submission remain outside the mapper adapter.
+See the [capability matrix](docs/artifact-capabilities.md) and
+[qualification evidence](docs/coordination-26-09-status.md).
 
 The default plan command remains offline. Uploads are scoped to supported
 loopback targets and already-existing Datatracker meeting/session records.

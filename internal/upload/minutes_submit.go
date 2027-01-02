@@ -146,11 +146,8 @@ func openMinutesSession(p MinutesUploadPlan, cookies string) (*materialSession, 
 }
 
 func checkedSubmit(s *materialSession, r MinutesPreflight, p MinutesUploadPlan, binding minutes.FileBinding) ([]byte, string, error) {
-	if p.PublishFormat == "pdf" && (p.Current != nil || p.NextRevision != "00" || p.ProposedAction != "create") {
-		return nil, "", errors.New("initial PDF upload requires a session without Minutes; existing material cannot be revised or replaced")
-	}
-	if len(p.Input.Issues) > 0 || (p.Current != nil && (len(p.Current.Links) != 1 || filepath.Ext(p.Current.UploadedFilename) != ".md")) {
-		return nil, "", errors.New("submission supports unshared standalone Markdown only; content, shared scope and format changes require separate review")
+	if err := minutesWriteScope(p); err != nil {
+		return nil, "", err
 	}
 	actor, err := s.minutesActor()
 	if err != nil {
@@ -325,6 +322,10 @@ func (s *materialSession) minutesOutcome(a MinutesAttempt) MinutesOutcome {
 			o.Message = "Existing Minutes document identity changed."
 			return o
 		}
+		if p.PublishFormat != "markdown" && (len(p.Current.Links) != 1 || current.Links[0].ID != p.Current.Links[0].ID) {
+			o.Message = "The original Minutes association changed."
+			return o
+		}
 		old, e := s.get("/meeting/"+p.Input.Target.Meeting+"/materials/"+p.Current.UploadedFilename, 64<<20)
 		if e != nil || int64(len(old)) != p.Current.Bytes || minutesHash(old) != p.Current.SHA256 {
 			o.Message = "The previous revision could not be verified unchanged."
@@ -431,11 +432,11 @@ func SubmitMinutes(o MinutesSubmitOptions) (MinutesSubmitResult, error) {
 	response, postErr := s.client.Do(request)
 	if postErr == nil {
 		a.HTTPStatus = response.StatusCode
-		if p.PublishFormat == "pdf" && (a.HTTPStatus == 302 || a.HTTPStatus == 303) {
+		if p.PublishFormat != "markdown" && (a.HTTPStatus == 302 || a.HTTPStatus == 303) {
 			redirect, locationErr := response.Location()
 			expected := p.Input.Target.BaseURL + "/meeting/" + p.Input.Target.Meeting + "/session/" + p.Input.Target.Group
 			if locationErr != nil || redirect.String() != expected {
-				postErr = errors.New("PDF submission did not redirect to the intended session")
+				postErr = errors.New("Minutes submission did not redirect to the intended session")
 			}
 		}
 		_, readErr := io.Copy(io.Discard, io.LimitReader(response.Body, 64<<10))

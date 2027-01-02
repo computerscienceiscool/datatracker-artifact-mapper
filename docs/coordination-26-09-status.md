@@ -2,6 +2,11 @@
 
 ## Coordination worklist
 
+Overall mapper work is incomplete. MAP-01–06 are complete. The single-session
+PDF revision and TXT phases of MAP-07/08 are implemented and qualified under
+TODO 025. Broader writes need the contract decisions below. MAP-09 and
+MAP-10 remain deferred pending external owner decisions.
+
 Local TODO 023 tracks MAP-01–05. Local TODO 024 tracks MAP-06. Local
 TODOs 001–022 retain their recorded scopes.
 
@@ -13,10 +18,78 @@ TODOs 001–022 retain their recorded scopes.
 | MAP-04 | complete | The offline check passed against Workslides `e3367d9d81985572cde893c67d3bb2ce56016b2f`. Both changed-artifact cases failed with exit 2. Reuse the recipe if the producer contract changes. |
 | MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
 | MAP-06 | complete | [Local TODO 024](../TODO/024-initial-pdf-minutes-adapter.md) implements initial PDF creation only. The compiled adapter passed 35 native checks including a confirmed write and GET-only recovery. Use the documented review chain for eligible PDF plans. |
-| MAP-07 | deferred | PDF revisions, shared/replacement and format changes require an explicit scope and separate native evidence for document identities and affected links. |
-| MAP-08 | deferred | Select a concrete additional format first. HTML needs a normalization/verification contract. TXT needs actual native form and download evidence. |
+| MAP-07 | needs decision | Same-format single-session PDF revisions passed compiled native qualification, including committed-response recovery. Native shared revision, interim replacement and format-transition effects were observed. Owners must decide allowable scope/authority and whether to require native preview/conditional-write support before broader mapper execution. |
+| MAP-08 | blocked | Single-session TXT creation and revision passed compiled native qualification. HTML/HTM remain blocked on a supported pre-write, target-bound normalization result and an agreed source/stored verification contract. |
 | MAP-09 | deferred | Central 155 needs owner-reviewed mappings, privacy decisions and adoption authority for real archive material. |
 | MAP-10 | deferred | Media capture, hosting, restricted-material access and destination decisions belong to their owners. The existing reference workflow retains its current scope. |
+
+### MAP-07/08 native format and association evidence
+
+The isolated `native-formats` runner exited 0 on Datatracker
+`7b52f70b85dc63c152f861873ed7317323885f90`, using the MAP-06 image pins.
+Ten fictional native POSTs returned 302. No mapper write adapter was used
+in this first qualification. The runtime `/tmp/jjparallel-map.2bDoBP9g`
+reported `cleanup=yes` and Django confirmed test database removal.
+
+| Case | Observed effects |
+| --- | --- |
+| Unshared PDF revision | Document `1` and association `1` stayed fixed from `00` to `01`. The previous bytes remained available, the download matched the revised bytes, and Person `32` was recorded. |
+| Unshared TXT | Document `2` and association `2` stayed fixed from `00` to `01`. Exact 31-byte UTF-8 TXT was preserved for CRLF and LF fixtures. Person `32` was recorded. |
+| Native TXT-to-PDF change | Document `2` advanced to `02.pdf` with the same association and kept the `01.txt` bytes. The mapper scope stays same-format. |
+| HTML and HTM | Both extensions accepted the same 89-byte benign fixture and stored the same 29-byte output from pinned Datatracker `clean_html` using Bleach 6.4.0. Submitted SHA-256 `519f0aa6e37123068e27f05f18015379dda465c2da1091926af5bbc497337d50`; stored/downloaded SHA-256 `68790fe3c37e2a451a022c0238ba16f5ca6c8e61251a4e5768a9307e5b780309`. |
+| Shared PDF revision | Document `5` advanced from `00` to `01` for both linked sessions, even when no additional session was selected in the revision form. |
+| Shared interim replacement | Owner's Document `5` advanced to `02`. The peer's link was moved to Document `6` at `00`, whose bytes matched the old shared `01`. This path can relink peers and reuse canonical identities. |
+
+### MAP-07/08 compiled supported adapter proof
+
+TODO 025 adds `--publish-minutes-format text` for a single prepared standalone
+UTF-8 TXT derivative without BOM or NUL, up to 4 MiB. It permits same-format
+PDF and TXT revisions of one unshared document. Previous blocked PDF plans
+remain blocked and readable. A fresh plan is required for new revision intent.
+Markdown, snapshot intake, explicit confirmation, attempt journaling and
+GET-only recovery retain their existing behavior.
+
+Mapper build base `5474eb61dac49940064fae1f43a7ea87435b2100` plus the TODO 025
+production Go changes. `go build -o "$build_dir/dtmap" ./cmd/dtmap`
+exited 0. Binary SHA-256
+`d72e3a1823da8cf905d8cf9e857dbfff0d7983f3616e3a0e665390f9d64f7b9e`.
+With Pandoc 3.1.11.1 on PATH,
+`bash scripts/run-pdf-minutes-django.sh "$build_dir/dtmap" adapter-formats`
+exited 0 with 67 assertions, 401 GETs and six fictional native POSTs on the
+same Datatracker and image pins. Preparation used LibreOffice and Pandoc.
+The Pandoc binary matched the existing pinned SHA-256
+`3768fba7eaffb658d6485cd968e9e83c4d4642f95c84fd0f334796f53d19d069`.
+
+| Operation | Exact result |
+| --- | --- |
+| Direct PDF revision | Document `1`, association `1`, revision `01`, event `2`, Person `32`. Old PDF retained. New download matched 19,625 bytes, SHA-256 `98200af151443d8bd4b1653f7c1978b8f473f6da027cef8caafecb5726a81a78`. CLI exit 0. |
+| PDF revision after committed-response failure | A fixture substituted 503 for native 302 after commit. The attempt remained uncertain at exit 4. A concurrent duplicate, later same-intent repeat and separately planned stale revision exited 2. GET-only reconciliation exited 0 and verified Document `2`, association `2`, rev `01`, Person `32`, old PDF and new exact 19,625-byte download, SHA-256 `6bdf9ddc974bfe14547c5f4ed399eabbd66908c2f46917450a069f74a63760e7`. |
+| TXT initial and revised | Both CLI writes exited 0. Document `3`, association `3`, and actor Person `32` remained consistent from `00` to `01`. Downloads matched the 391-byte original and 396-byte revision. Revised SHA-256 `763c68e36fda527398f5b91c3aa5e33e401fe97f11dc8cdbe400445005f44bdb`. |
+
+The two confirmation/stale-source refusals exited 2 before POST. All runtime
+writes were confined to fictional sessions. Django removed the test database
+and the native runner reported `cleanup=yes` for
+`/tmp/jjparallel-map.NTeuF3jV`. `go test ./...`, `go test -race ./...`,
+`go vet ./...`, shell syntax checks and `git diff --check` exited 0. The
+compiled Markdown planning probe exited 0 with 42 checks. Go fixtures also
+covered retired occupied PDF plans, cross-format refusal and invalid TXT.
+
+### Remaining MAP-07/08 contract dependencies
+
+The [broader write proposal](minutes-broader-write-contract.md) specifies the
+reviewed affected-link set, exact pre/post identity and byte evidence,
+permissions, collision inspection and race boundary. Shared/replacement and
+cross-format writes await explicit decisions on the allowable scope and
+authority, and on native preview or conditional-write requirements. The
+observed interim replacement can relink a peer and the native reclaim path
+can recurse through occupied destinations.
+
+The same proposal specifies distinct source and expected-stored hashes for
+HTML/HTM. The inspected native upload/download path does not expose a
+supported target sanitizer preview bound to reviewed bytes. Agree the
+Datatracker-owned validation/preview interface or approve an equivalent
+verifiable pinned normalization contract before enabling writes. A later
+download cannot serve as the pre-write expected hash.
 
 ### MAP-04 Workslides selected-path proof
 
@@ -289,4 +362,6 @@ changes, and real archive adoption outside this qualification.
 
 Next: JJ should bring the absolute path
 `/home/jj/lab/cswg/datatracker-artifact-mapper/docs/coordination-26-09-status.md`
-back to the coordinator for central tracking. MAP-07–10 stay deferred.
+back to the coordinator for central tracking. The supported MAP-07/08 phases
+are qualified and their broader write contracts remain gated. MAP-09/10
+stay deferred.

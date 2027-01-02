@@ -79,6 +79,8 @@ func minutesUploadFile(format string) (extension, contentType string) {
 		return ".md", "text/plain"
 	case "pdf":
 		return ".pdf", "application/pdf"
+	case "text":
+		return ".txt", "text/plain"
 	default:
 		return "", ""
 	}
@@ -88,25 +90,31 @@ func loadMinutesUploadInput(o MinutesUploadOptions) (MinutesUploadInput, []byte,
 	var input MinutesUploadInput
 	extension, _ := minutesUploadFile(o.PublishFormat)
 	if (o.MinutesPlan == "") == (o.SnapshotReceipt == "") || extension == "" {
-		return input, nil, nil, errors.New("upload-plan requires exactly one input and explicit --publish-minutes-format markdown or pdf")
+		return input, nil, nil, errors.New("upload-plan requires exactly one input and explicit --publish-minutes-format markdown, pdf, or text")
 	}
-	if o.PublishFormat == "pdf" && o.SnapshotReceipt != "" {
-		return input, nil, nil, errors.New("PDF requires --minutes-plan; received snapshots support markdown only")
+	if o.PublishFormat != "markdown" && o.SnapshotReceipt != "" {
+		return input, nil, nil, errors.New("PDF and text require --minutes-plan; received snapshots support markdown only")
 	}
 	var content []byte
 	var roots []string
 	if o.MinutesPlan != "" {
 		readPrepared := minutes.ReadPrepared
-		if o.PublishFormat == "pdf" {
+		switch o.PublishFormat {
+		case "pdf":
 			readPrepared = minutes.ReadPreparedPDF
+		case "text":
+			readPrepared = minutes.ReadPreparedText
 		}
 		p, err := readPrepared(o.MinutesPlan)
 		if err != nil {
 			return input, nil, nil, err
 		}
 		artifact, selected := p.Markdown, p.MarkdownBytes
-		if o.PublishFormat == "pdf" {
+		switch o.PublishFormat {
+		case "pdf":
 			artifact, selected = p.PDF, p.PDFBytes
+		case "text":
+			artifact, selected = p.Text, p.TextBytes
 		}
 		if artifact.Path == "" || (p.Plan.PublishFormat != "" && p.Plan.PublishFormat != o.PublishFormat) {
 			return input, nil, nil, fmt.Errorf("selected prepared %s is unavailable or disagrees with the recorded publication format", o.PublishFormat)
@@ -119,8 +127,8 @@ func loadMinutesUploadInput(o MinutesUploadOptions) (MinutesUploadInput, []byte,
 			if d.Format != o.PublishFormat || len(d.Files) <= 1 {
 				continue
 			}
-			if o.PublishFormat == "pdf" {
-				return input, nil, nil, errors.New("PDF upload requires a single standalone prepared file")
+			if o.PublishFormat != "markdown" {
+				return input, nil, nil, errors.New("PDF and text upload require a single standalone prepared file")
 			}
 			input.Issues = append(input.Issues, editor.Issue{Code: "local_assets_not_uploaded"})
 		}
@@ -143,8 +151,8 @@ func loadMinutesUploadInput(o MinutesUploadOptions) (MinutesUploadInput, []byte,
 			return input, nil, nil, errors.New("selected prepared PDF must start with %PDF- and be at most 4 MiB")
 		}
 	} else if len(content) == 0 || len(content) > editor.MaxSnapshotBytes || !utf8.Valid(content) || bytes.ContainsRune(content, 0) || bytes.HasPrefix(content, []byte{0xef, 0xbb, 0xbf}) {
-		return input, nil, nil, errors.New("selected Markdown must be nonempty UTF-8 without NUL or BOM, at most 4 MiB; no normalization or fallback occurs")
-	} else {
+		return input, nil, nil, fmt.Errorf("selected %s must be nonempty UTF-8 without NUL or BOM, at most 4 MiB; no normalization or fallback occurs", o.PublishFormat)
+	} else if o.PublishFormat == "markdown" {
 		input.Issues = append(input.Issues, editor.MarkdownIssues(content)...)
 	}
 	if input.Issues == nil {

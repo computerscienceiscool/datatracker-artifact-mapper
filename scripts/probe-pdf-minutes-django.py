@@ -243,12 +243,17 @@ def main():
                                   meeting__date=date_today(datetime.UTC) - datetime.timedelta(days=1))
 
         session = make_session(target)
-        adapter = os.environ.get("DTMAP_PDF_MODE") == "adapter"
+        mode = os.environ.get("DTMAP_PDF_MODE")
+        adapter = mode in ("adapter", "adapter-formats")
         application = get_wsgi_application()
         if adapter:
             import pdf_adapter_probe
             second_target = json.loads((ROOT / "map-lost.jsonl").read_text())["target"]
             second_session = make_session(second_target)
+            text_session = None
+            if mode == "adapter-formats":
+                text_target = json.loads((ROOT / "map-text.jsonl").read_text())["target"]
+                text_session = make_session(text_target)
             loss = pdf_adapter_probe.LostResponse(application, second_session, TRAFFIC)
             application = loss
         report["actor"] = {"person_id": chair.pk, "name": chair.name, "fixture_role": "chair"}
@@ -266,7 +271,13 @@ def main():
                 try:
                     if adapter:
                         pdf_adapter_probe.qualify(
-                            report, check, TRAFFIC, public, fixture_client, chair, session, second_session, loss
+                            report, check, TRAFFIC, public, fixture_client, chair, session, second_session, loss,
+                            text_session,
+                        )
+                    elif mode == "native-formats":
+                        import native_formats_probe
+                        native_formats_probe.qualify(
+                            report, check, public, signed_in, chair, group, session, payload
                         )
                     else:
                         probe(report, public, signed_in, session, chair, target, payload)

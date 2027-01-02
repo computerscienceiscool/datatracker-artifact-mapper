@@ -95,6 +95,15 @@ func readMinutesUploadPlan(path string) (MinutesUploadPlan, minutes.FileBinding,
 		return p, minutes.FileBinding{}, o, nil, errors.New("invalid Minutes observation timestamp")
 	}
 	expected := newMinutesUploadPlan(input, p.Current, p.PublishFormat, p.CheckedAt)
+	// MAP-06 recorded occupied PDF sessions as blocked. Keep that original
+	// intent readable but never upgrade it to a revision without a new plan.
+	if p.PublishFormat == "pdf" && p.Current != nil && p.ProposedAction == "blocked" {
+		expected = newMinutesUploadPlan(input, nil, p.PublishFormat, p.CheckedAt)
+		expected.Current = p.Current
+		expected.ProposedAction = "blocked"
+		expected.NextRevision = ""
+		expected.Blockers = append(expected.Blockers, "pdf_requires_empty_minutes_session")
+	}
 	// Older observations preserve the capability flags recorded before the uploader existed.
 	if !p.UploadImplemented {
 		expected.UploadImplemented = false
@@ -134,17 +143,14 @@ func newMinutesUploadPlan(input MinutesUploadInput, current *MinutesCurrent, for
 		ProposedAction: "create", FormRoute: "/meeting/" + input.Target.Meeting + "/session/" + input.Target.Session + "/minutes",
 		Current: current, NextRevision: "00", TargetVerifiedOnline: true, UploadImplemented: true, CheckedAt: checkedAt,
 		Blockers: []string{"authenticated_permissions_and_actor_not_checked", "explicit_submission_confirmation_required"}}
-	if format == "pdf" && current != nil {
-		p.ProposedAction = "blocked"
-		p.NextRevision = ""
-		p.Blockers = append(p.Blockers, "pdf_requires_empty_minutes_session")
-	} else if current != nil {
+	if current != nil {
 		p.ProposedAction = "revise"
 		p.NextRevision, _ = followingRevision(current.Revision)
 		if len(current.Links) > 1 {
 			p.Blockers = append(p.Blockers, "shared_minutes_scope_requires_separate_review")
 		}
-		if filepath.Ext(current.UploadedFilename) != ".md" {
+		extension, _ := minutesUploadFile(format)
+		if filepath.Ext(current.UploadedFilename) != extension {
 			p.Blockers = append(p.Blockers, "current_minutes_format_change_requires_review")
 		}
 	}
@@ -152,6 +158,20 @@ func newMinutesUploadPlan(input MinutesUploadInput, current *MinutesCurrent, for
 		p.Blockers = append(p.Blockers, "markdown_content_or_assets_require_review")
 	}
 	return p
+}
+
+func minutesWriteScope(p MinutesUploadPlan) error {
+	if p.ProposedAction == "blocked" {
+		return errors.New("saved PDF plan is blocked; create and review a fresh plan for the current scope")
+	}
+	if len(p.Input.Issues) > 0 {
+		return errors.New("Minutes content or assets require separate review")
+	}
+	extension, _ := minutesUploadFile(p.PublishFormat)
+	if p.Current != nil && (len(p.Current.Links) != 1 || filepath.Ext(p.Current.UploadedFilename) != extension) {
+		return errors.New("shared Minutes and format changes require separate review; only a same-format single-session revision is supported")
+	}
+	return nil
 }
 
 func nodeText(n *html.Node) string {
@@ -325,8 +345,10 @@ func PreflightMinutes(o MinutesPreflightOptions) (receiptPath, reportPath string
 	if err != nil {
 		return "", "", err
 	}
-	if p.PublishFormat == "pdf" && p.Current != nil {
-		return "", "", errors.New("initial PDF upload requires a session without Minutes; existing material cannot be revised or replaced")
+	if p.PublishFormat != "markdown" {
+		if err = minutesWriteScope(p); err != nil {
+			return "", "", err
+		}
 	}
 	abs, err := reserveMinutesOutput(p.Input.SourceRoot, o.OutputDir, roots)
 	if err != nil {

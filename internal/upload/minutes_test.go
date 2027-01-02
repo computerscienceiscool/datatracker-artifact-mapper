@@ -118,6 +118,63 @@ func TestPDFUploadInputRequiresPreparedBinaryAndMatchingSelection(t *testing.T) 
 	}
 }
 
+func TestTextUploadInputKeepsExactUTF8AndExcludesSnapshot(t *testing.T) {
+	const origin = "http://127.0.0.1:18746"
+	content := []byte("Fictional text with café and <literal> text.\r\n")
+	opts := minutesUploadFixtureFor(t, origin, "text", content)
+	input, actual, _, err := loadMinutesUploadInput(opts)
+	if err != nil || !bytes.Equal(actual, content) || len(input.Issues) != 0 {
+		t.Fatalf("plain text was changed or treated as Markdown: %v", err)
+	}
+	for _, invalid := range [][]byte{{0xef, 0xbb, 0xbf, 'x'}, {'x', 0}, {0xff}} {
+		opts = minutesUploadFixtureFor(t, origin, "text", invalid)
+		if _, _, _, err = loadMinutesUploadInput(opts); err == nil {
+			t.Fatal("text input accepted invalid UTF-8, NUL or BOM")
+		}
+	}
+	opts = MinutesUploadOptions{SnapshotReceipt: opts.MinutesPlan, PublishFormat: "text"}
+	if _, _, _, err = loadMinutesUploadInput(opts); err == nil || !strings.Contains(err.Error(), "snapshots support markdown only") {
+		t.Fatalf("text accepted a snapshot input: %v", err)
+	}
+}
+
+func TestLegacyOccupiedPDFPlanCannotBecomeRevision(t *testing.T) {
+	server := minutesServer(t, "revise", nil)
+	defer server.Close()
+	opts := minutesUploadFixtureFor(t, server.URL, "pdf", []byte("%PDF-1.4\nfictional\n"))
+	path, _, err := PlanMinutesUpload(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, _, _, _, err := readMinutesUploadPlan(path)
+	if err != nil || !slices.Contains(plan.Blockers, "current_minutes_format_change_requires_review") {
+		t.Fatalf("fresh cross-format plan lacks blocker: %v", err)
+	}
+	if _, _, err = PreflightMinutes(MinutesPreflightOptions{Plan: path}); err == nil ||
+		!strings.Contains(err.Error(), "format changes") {
+		t.Fatalf("format change proceeded to preflight: %v", err)
+	}
+	legacy := newMinutesUploadPlan(plan.Input, nil, plan.PublishFormat, plan.CheckedAt)
+	legacy.Current = plan.Current
+	legacy.ProposedAction, legacy.NextRevision = "blocked", ""
+	legacy.Blockers = append(legacy.Blockers, "pdf_requires_empty_minutes_session")
+	raw, err := json.Marshal(legacy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(path, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	got, _, _, _, err := readMinutesUploadPlan(path)
+	if err != nil || got.ProposedAction != "blocked" {
+		t.Fatalf("historical plan was rejected or upgraded: %v", err)
+	}
+	if _, _, err = PreflightMinutes(MinutesPreflightOptions{Plan: path}); err == nil ||
+		!strings.Contains(err.Error(), "saved PDF plan is blocked") {
+		t.Fatalf("historical PDF plan acquired write eligibility: %v", err)
+	}
+}
+
 func minutesServer(t *testing.T, mode string, onFirst func()) *httptest.Server {
 	t.Helper()
 	authenticated := strings.HasPrefix(mode, "authenticated:")

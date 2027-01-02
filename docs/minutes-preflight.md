@@ -1,7 +1,8 @@
 # Authenticated Minutes preflight checkpoint
 
 December 31, 2026 historical checkpoint for TODO 016. TODO 024 also
-qualified PDF preflight on the pinned current fork. See the
+qualified initial PDF preflight on the pinned fork. TODO 025 qualifies
+same-format PDF revisions and TXT preflight. See the
 [current coordination status](coordination-26-09-status.md).
 
 `dtmap minutes preflight` is now qualified against the actual disposable
@@ -26,7 +27,7 @@ roles, sign in automatically, or persist changed cookies.
 ## Implemented checks
 
 1. Read one bounded private upload plan with strict JSON decoding. Revalidate
-   its prepared Markdown/PDF or received immutable Markdown snapshot and source/import
+   its prepared Markdown/PDF/TXT or received immutable Markdown snapshot and source/import
    provenance. Reject altered routes, capability flags or input bindings.
 2. Reserve a new private output directory outside the source, input bundles and
    saved upload-plan directory. Refuse existing output before contacting a server.
@@ -51,9 +52,10 @@ No POST operation exists in this preflight. The new `permissions_checked` flag
 means the account could read the supported upload form at observation time.
 It does not guarantee that a future POST will still be authorized or that the
 file will pass all server-side validation.
-PDF preflight requires the saved plan to describe an empty session. The
-receipt binds the original plan hash, and the readable report includes the
-selected format, artifact hash and proposed initial revision.
+PDF and TXT preflight require the plan to describe an empty session or one
+unshared same-format current document. The receipt binds the original plan
+hash. The readable report includes the selected format, artifact hash and
+proposed revision.
 
 ## Private receipt
 

@@ -34,6 +34,10 @@ func newSubmitFixture(t *testing.T, kind string) *submitFixture {
 		format, mode = "pdf", "create"
 		content = []byte("%PDF-1.4\n\x00\xff\n")
 	}
+	if kind == "text" {
+		format, mode = "text", "create"
+		content = []byte("Selected fictional text café.\r\n")
+	}
 	extension, mediaType := minutesUploadFile(format)
 	o, state := minutesPreflightFixtureFor(t, mode, format, content)
 	preflight, _, err := PreflightMinutes(o)
@@ -152,7 +156,7 @@ func newSubmitFixture(t *testing.T, kind string) *submitFixture {
 }
 
 func TestConfirmedMinutesUploadCreatesOrRevisesOnce(t *testing.T) {
-	for _, kind := range []string{"create", "revise", "pdf"} {
+	for _, kind := range []string{"create", "revise", "pdf", "text"} {
 		t.Run(kind, func(t *testing.T) {
 			f := newSubmitFixture(t, kind)
 			result, err := SubmitMinutes(f.opts)

@@ -24,6 +24,8 @@ type Prepared struct {
 	MarkdownBytes   []byte
 	PDF             ConvertedFile
 	PDFBytes        []byte
+	Text            ConvertedFile
+	TextBytes       []byte
 }
 
 // ReadPrepared reuses Build's source/catalog/map validation without converting
@@ -36,6 +38,11 @@ func ReadPrepared(path string) (Prepared, error) {
 // ReadPreparedPDF validates the same bundle and retains the selected PDF.
 func ReadPreparedPDF(path string) (Prepared, error) {
 	return readPrepared(path, "pdf")
+}
+
+// ReadPreparedText validates the same bundle and retains the selected TXT file.
+func ReadPreparedText(path string) (Prepared, error) {
+	return readPrepared(path, "text")
 }
 
 func readPrepared(path, selectedFormat string) (Prepared, error) {
@@ -115,6 +122,8 @@ func readPrepared(path, selectedFormat string) (Prepared, error) {
 					result.Markdown, result.MarkdownBytes = file, data
 				case "pdf":
 					result.PDF, result.PDFBytes = file, data
+				case "text":
+					result.Text, result.TextBytes = file, data
 				}
 			}
 		}

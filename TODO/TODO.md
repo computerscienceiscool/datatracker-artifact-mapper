@@ -1,5 +1,7 @@
 # TODO index
 
+- [x] 025 - Qualify and implement single-session PDF revisions and TXT Minutes submission, and document broader native effects (MAP-07/08). Broader adapters remain gated. See [025-minutes-formats-and-scope.md](025-minutes-formats-and-scope.md).
+
 - [x] 024 - Implement and qualify initial PDF Minutes creation (MAP-06). The isolated native proof passed 35 checks and confirmed GET-only recovery. See [024-initial-pdf-minutes-adapter.md](024-initial-pdf-minutes-adapter.md).
 
 - [x] 023 - Reconcile capability contracts and qualify Workslides/current-fork interoperability. See [023-coordination-follow-through.md](023-coordination-follow-through.md).
