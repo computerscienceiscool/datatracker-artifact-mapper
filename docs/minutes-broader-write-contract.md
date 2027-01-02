@@ -7,6 +7,49 @@ single-session scope. The following proposals require separate review.
 The [coordination report](coordination-26-09-status.md) records the observed
 native requests, identity changes and hashes.
 
+## Read-only impact planning
+
+TODO 026 adds an authenticated GET-only command. Start with the private
+JSON from `minutes upload-plan`. A broader proposal can carry an upload
+blocker and still serve as evidence for impact planning.
+
+```sh
+dtmap minutes impact-plan \
+  --plan /work/proposed/minutes-upload-plan.json \
+  --operation shared-revise \
+  --output-dir /work/new-minutes-impact
+```
+
+Select exactly one operation for the report:
+
+| Operation | Accepted observed input |
+| --- | --- |
+| `shared-revise` | Same-format proposal for an existing document with at least two verified associations. |
+| `replace` | Same-format proposal for an existing shared document. Lists existing canonical-name candidates and observed links. |
+| `format-change` | Different prepared extension and one existing unshared document. |
+
+Use the saved login for the exact loopback origin or pass
+`--cookie-jar PRIVATE-FILE`. The mapper rechecks source bytes, target,
+current document, complete link set, and actual Person. It checks the actual
+form for each known same-meeting session and records whether a supported form
+was readable. An inaccessible or incompatible form is recorded as
+`not_verified`. Readability is evidence of a GET, with no inference of
+permission to write. The planner repeats its observations and refuses to
+save a snapshot if the visible state changes.
+
+The private output pair is `minutes-impact-plan.json` and
+`minutes-impact-plan.md`, with the original plan SHA-256, canonical IDs,
+revisions, owner-group resources, current/selected hashes, associations,
+actor and blockers. The report contains no session cookie, raw form or
+CSRF token. The receipt type is separate from submission preflight.
+
+For replacement, the read-only namespace inventory is bounded to 20
+existing documents and 100 total candidate associations. Truncation,
+ambiguity and contradictory observations cause refusal. This is an
+inventory of observed candidates, including unlinked ones, with no
+prediction of new identities or the complete native cascade.
+`complete_native_effects_verified` and `eligible_for_upload` remain false.
+
 ## HTML and HTM normalization
 
 The native form validates UTF-8 and may remove a BOM. The save path sends

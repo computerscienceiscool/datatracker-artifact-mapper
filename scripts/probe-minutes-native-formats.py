@@ -1,6 +1,10 @@
 """Characterize native Minutes format and association effects using fictional records."""
 import datetime
 import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
 
 import bleach
 from django.conf import settings
@@ -18,12 +22,58 @@ def qualify(report, check, public, signed_in, chair, group, first, pdf):
     origin = settings.IDTRACKER_BASE_URL
     cases = report["native_formats"] = {}
     report["bleach"] = bleach.__version__
+    impact_mode = os.environ.get("DTMAP_PDF_MODE") == "impact"
+    fixtures = {"shared": 260925, "txt": 260926} if impact_mode else {}
 
     def new_session(label):
         return SessionFactory(group=group, meeting__type_id="interim",
                               meeting__number="interim-2027-map-" + label,
                               meeting__time_zone="UTC",
-                              meeting__date=date_today(datetime.UTC) - datetime.timedelta(days=1))
+                              meeting__date=date_today(datetime.UTC) - datetime.timedelta(days=1),
+                              **({"id": fixtures[label]} if label in fixtures else {}))
+
+    def inspect_impact(label, operation, fixture, expected_sessions):
+        root = Path(os.environ["DTMAP_BUNDLE_ROOT"])
+        jar = root / "impact.cookies"
+        if not jar.exists():
+            with os.fdopen(os.open(jar, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as stream:
+                value = signed_in.cookies.get(settings.SESSION_COOKIE_NAME, domain="127.0.0.1", path="/")
+                stream.write(f"# Netscape HTTP Cookie File\n127.0.0.1\tFALSE\t/\tFALSE\t0\tsessionid\t{value}\n")
+
+        def cli(*args):
+            run = subprocess.run([str(root / "dtmap"), "minutes", *map(str, args)],
+                                 capture_output=True, text=True, timeout=45)
+            if run.returncode:
+                raise AssertionError(f"{label}: mapper exit {run.returncode}: {run.stderr.strip()}")
+            return json.loads(run.stdout)
+
+        traffic = report["traffic"]
+        start = len(traffic)
+        source = root / ("prepared-impact-" + label) / "minutes-plan.json"
+        plan = cli("upload-plan", "--minutes-plan", source, "--publish-minutes-format",
+                   "pdf", "--output-dir", root / ("impact-upload-" + operation))
+        response = cli("impact-plan", "--plan", plan["plan_json"], "--operation", operation,
+                       "--cookie-jar", jar, "--output-dir", root / ("impact-" + operation))
+        data = json.loads(Path(response["impact_json"]).read_text())
+        observed = data["observation"]
+        link = fixture.presentations.get(document__type_id="minutes")
+        check(operation + " observes exact existing document, actor and all linked sessions",
+              observed["current_minutes"]["id"] == link.document_id
+              and {int(row["session_id"]) for row in observed["observed_sessions"]} == expected_sessions
+              and data["observed_actor"]["person_id"] == chair.pk
+              and all(row["form_access"] == "supported_form_readable" for row in observed["observed_sessions"]))
+        if operation == "replace":
+            check("replacement namespace includes original document and links",
+                  any(candidate["id"] == link.document_id and len(candidate["links"]) == 2
+                      for candidate in observed["replacement_candidates"]))
+        check(operation + " made zero POSTs and issued no write authority",
+              len(traffic) > start and all(item["method"] == "GET" for item in traffic[start:])
+              and not data["eligible_for_upload"] and not data["server_mutation_attempted"]
+              and not data["complete_native_effects_verified"])
+        report.setdefault("impact_plans", {})[operation] = {
+            "document": link.document_id, "observed_sessions": sorted(expected_sessions),
+            "gets": len(traffic) - start, "blockers": data["blockers"],
+        }
 
     def post(fixture, filename, mime, content, **fields):
         path = reverse("ietf.meeting.views.upload_session_minutes", kwargs={
@@ -81,6 +131,8 @@ def qualify(report, check, public, signed_in, chair, group, first, pdf):
           (new.pk, new.name, new_link.pk) == (old.pk, old.name, old_link.pk)
           and list(new.session_set.values_list("pk", flat=True)) == [text_session.pk]
           and retrieve_bytes("minutes", old.uploaded_filename) == text)
+    if impact_mode:
+        inspect_impact("format", "format-change", text_session, {text_session.pk})
     post(text_session, "minutes.pdf", "application/pdf", pdf)
     changed, changed_link = observe("txt_to_pdf", text_session, "02", pdf, pdf)
     check("native format change advances the same document and preserves prior TXT",
@@ -103,12 +155,15 @@ def qualify(report, check, public, signed_in, chair, group, first, pdf):
     post(shared, "minutes.pdf", "application/pdf", pdf, apply_to_sessions=[peer.pk])
     old, _ = observe("shared_initial", shared, "00", pdf, pdf)
     before = list(SessionPresentation.objects.filter(document=old).order_by("session_id").values_list("session_id", "rev"))
-    check("initial shared PDF populates both fictional links", before == [(shared.pk, "00"), (peer.pk, "00")])
+    check("initial shared PDF populates both fictional links", before == sorted([(shared.pk, "00"), (peer.pk, "00")]))
+    if impact_mode:
+        inspect_impact("shared", "shared-revise", shared, {shared.pk, peer.pk})
+        inspect_impact("shared", "replace", shared, {shared.pk, peer.pk})
     post(shared, "minutes.pdf", "application/pdf", revised_pdf, scope="revise")
     revised, _ = observe("shared_revision", shared, "01", revised_pdf, revised_pdf)
     after = list(SessionPresentation.objects.filter(document=revised).order_by("session_id").values_list("session_id", "rev"))
     check("native shared revision advances both links",
-          revised.pk == old.pk and after == [(shared.pk, "01"), (peer.pk, "01")]
+          revised.pk == old.pk and after == sorted([(shared.pk, "01"), (peer.pk, "01")])
           and retrieve_bytes("minutes", old.uploaded_filename) == pdf)
     post(shared, "minutes.pdf", "application/pdf", pdf, scope="replace")
     owner_link = shared.presentations.get(document__type_id="minutes")

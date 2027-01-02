@@ -542,6 +542,11 @@ format changes, and HTML/HTM submission remain outside the mapper adapter.
 See the [capability matrix](docs/artifact-capabilities.md) and
 [qualification evidence](docs/coordination-26-09-status.md).
 
+For a broader operation, `dtmap minutes impact-plan --plan PATH --operation
+shared-revise|replace|format-change --output-dir NEW-DIRECTORY` reads native
+state with an existing authenticated session and writes only private review
+evidence. See [impact planning and its limits](docs/minutes-broader-write-contract.md).
+
 The default plan command remains offline. Uploads are scoped to supported
 loopback targets and already-existing Datatracker meeting/session records.
 

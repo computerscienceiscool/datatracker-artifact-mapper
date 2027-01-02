@@ -4,7 +4,8 @@
 
 Overall mapper work is incomplete. MAP-01–06 are complete. The single-session
 PDF revision and TXT phases of MAP-07/08 are implemented and qualified under
-TODO 025. Broader writes need the contract decisions below. MAP-09 and
+TODO 025. Read-only broader impact planning is implemented under TODO 026.
+Broader writes need the contract decisions below. MAP-09 and
 MAP-10 remain deferred pending external owner decisions.
 
 Local TODO 023 tracks MAP-01–05. Local TODO 024 tracks MAP-06. Local
@@ -18,8 +19,8 @@ TODOs 001–022 retain their recorded scopes.
 | MAP-04 | complete | The offline check passed against Workslides `e3367d9d81985572cde893c67d3bb2ce56016b2f`. Both changed-artifact cases failed with exit 2. Reuse the recipe if the producer contract changes. |
 | MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
 | MAP-06 | complete | [Local TODO 024](../TODO/024-initial-pdf-minutes-adapter.md) implements initial PDF creation only. The compiled adapter passed 35 native checks including a confirmed write and GET-only recovery. Use the documented review chain for eligible PDF plans. |
-| MAP-07 | needs decision | Same-format single-session PDF revisions passed compiled native qualification, including committed-response recovery. Native shared revision, interim replacement and format-transition effects were observed. Owners must decide allowable scope/authority and whether to require native preview/conditional-write support before broader mapper execution. |
-| MAP-08 | blocked | Single-session TXT creation and revision passed compiled native qualification. HTML/HTM remain blocked on a supported pre-write, target-bound normalization result and an agreed source/stored verification contract. |
+| MAP-07 | in progress | Same-format single-session PDF revisions and TODO 026 read-only impact planning are qualified. Broader writes await reviewed authority and a native state contract. |
+| MAP-08 | in progress | TXT creation/revision are qualified. The target-bound HTML/HTM sanitizer preview and conditional-write request was sent directly to the Datatracker owner and coordinator. Await the supported native contract and target qualification before implementing upload. |
 | MAP-09 | deferred | Central 155 needs owner-reviewed mappings, privacy decisions and adoption authority for real archive material. |
 | MAP-10 | deferred | Media capture, hosting, restricted-material access and destination decisions belong to their owners. The existing reference workflow retains its current scope. |
 
@@ -103,6 +104,45 @@ supported target sanitizer preview bound to reviewed bytes. Agree the
 Datatracker-owned validation/preview interface or approve an equivalent
 verifiable pinned normalization contract before enabling writes. A later
 download cannot serve as the pre-write expected hash.
+
+### TODO 026 read-only impact planner
+
+`minutes impact-plan --plan PATH --operation shared-revise|replace|format-change
+--output-dir NEW-DIRECTORY` uses authenticated GETs and writes distinct
+private review evidence. It binds the original upload plan, source and
+artifact bytes, actual actor, current document and revision, all observed
+associations and session owners, and supported form visibility. A replacement
+report includes the bounded existing candidate-name namespace and all its
+observed links. It identifies the unresolved cascade rather than claiming a
+complete prediction of allocations or effects. Impact output is incompatible
+with submission preflight. See the [command and guard contract](minutes-broader-write-contract.md).
+
+Mapper base `cb19c26b0e97ea9f27cac4742541b8fb949726a8` plus TODO 026 source.
+`go build -o "$build_dir/dtmap" ./cmd/dtmap` exited 0. Binary SHA-256
+`a7544012f42423c66594ec4eb6ca4e204e7c6ea84815c53cbad8e026525189f2`.
+The isolated `impact` runner mode exited 0 with 48 assertions on
+Datatracker `7b52f70b85dc63c152f861873ed7317323885f90` and the same image
+pins. It exercised these read-only plan chains:
+
+| Operation | Observed document and links | Requests |
+| --- | --- | --- |
+| Format change, TXT to PDF | Document `2`, session `260926`. | 42 GETs, zero POSTs |
+| Shared revision | Document `5`, sessions `3` and `260925`. | 54 GETs, zero POSTs |
+| Replacement | Document `5`, sessions `3` and `260925`, plus native namespace evidence. | 58 GETs, zero POSTs |
+
+The fixture's ten native POSTs populated or mutated only fictional
+Datatracker records for comparison. The planner made no native writes.
+Django removed the database and runtime `/tmp/jjparallel-map.4QMP43pv`
+reported `cleanup=yes`. The sanitizer preview/state contract request
+was sent to the coordinator and Datatracker worker.
+
+The initial Go test run exited 1 because the replacement-collision fixture
+assumed the wrong lexical position for its candidate. The revised assertion
+matches canonical name/revision, and the CLI now rejects repeated operation
+flags. `go test ./...`, `go test -race ./...`, `go vet ./...`, shell syntax
+and diff checks all exited 0 after those changes. The unit cases also cover
+denied peer-form reads, stale plans, paginated replacement evidence,
+private output and refusal to treat an impact report as write preflight.
 
 ### MAP-04 Workslides selected-path proof
 

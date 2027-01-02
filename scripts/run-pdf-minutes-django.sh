@@ -9,7 +9,7 @@ revision=${DTMAP_DATATRACKER_REVISION:-dc80ea9dd0847da0eedc375bed22884a6439379f}
 [[ $(git -C "$source_repo" rev-parse --verify "$revision^{commit}") == "$revision" ]]
 binary=$(realpath -- "${1:?Pass a freshly built dtmap binary}")
 mode=${2:-native}
-[[ $mode == native || $mode == adapter || $mode == native-formats || $mode == adapter-formats ]]
+[[ $mode == native || $mode == adapter || $mode == native-formats || $mode == adapter-formats || $mode == impact ]]
 app_image=$(docker image inspect -f '{{.Id}}' "${DTMAP_APP_IMAGE:-datatracker-app:latest}")
 pg_image=$(docker image inspect -f '{{.Id}}' "${DTMAP_POSTGRES_IMAGE:-postgres:17-alpine}")
 runtime=$(mktemp -d /tmp/jjparallel-map.XXXXXXXX)
@@ -41,11 +41,14 @@ chmod 777 "$runtime/proof/socket"
 git -C "$source_repo" archive "$revision" | tar -x -C "$runtime/source"
 cp "$repo/scripts/fixtures/pdf-minutes-settings.py" "$runtime/proof/settings_pdf_minutes.py"
 cp "$repo/scripts/probe-pdf-minutes-django.py" "$runtime/proof/probe.py"
-if [[ $mode == native-formats ]]; then
+if [[ $mode == native-formats || $mode == impact ]]; then
     cp "$repo/scripts/probe-minutes-native-formats.py" "$runtime/proof/native_formats_probe.py"
 fi
 if [[ $mode == adapter || $mode == adapter-formats ]]; then
     cp "$repo/scripts/probe-pdf-minutes-adapter.py" "$runtime/proof/pdf_adapter_probe.py"
+    cp "$binary" "$runtime/proof/dtmap"
+fi
+if [[ $mode == impact ]]; then
     cp "$binary" "$runtime/proof/dtmap"
 fi
 
@@ -59,6 +62,16 @@ printf '%s\n' '{"source_name":"mcp-fictional","material_kind":"minutes","target"
     --catalog "$runtime/proof/catalog/catalog.jsonl" --mapping "$runtime/proof/map.jsonl" \
     --source-name mcp-fictional --minutes-format pdf --publish-minutes-format pdf \
     --output-dir "$runtime/proof/prepared" >&2
+if [[ $mode == impact ]]; then
+    printf '%s\n' '{"source_name":"mcp-fictional","material_kind":"minutes","target":{"base_url":"http://127.0.0.1:18746","group":"map-pdf","meeting":"interim-2027-map-shared","session":"260925"}}' >"$runtime/proof/map-impact-shared.jsonl"
+    printf '%s\n' '{"source_name":"mcp-fictional","material_kind":"minutes","target":{"base_url":"http://127.0.0.1:18746","group":"map-pdf","meeting":"interim-2027-map-txt","session":"260926"}}' >"$runtime/proof/map-impact-format.jsonl"
+    for case_id in shared format; do
+        "$binary" minutes plan --mcp-root "$runtime/proof/MCP" \
+            --catalog "$runtime/proof/catalog/catalog.jsonl" --mapping "$runtime/proof/map-impact-$case_id.jsonl" \
+            --source-name mcp-fictional --minutes-format pdf --publish-minutes-format pdf \
+            --output-dir "$runtime/proof/prepared-impact-$case_id" >&2
+    done
+fi
 if [[ $mode == adapter || $mode == adapter-formats ]]; then
     printf '%s\n' '{"source_name":"mcp-fictional","material_kind":"minutes","target":{"base_url":"http://127.0.0.1:18746","group":"map-pdf","meeting":"interim-2027-map-pdf-02","session":"260923"}}' >"$runtime/proof/map-lost.jsonl"
     "$binary" minutes plan --mcp-root "$runtime/proof/MCP" \

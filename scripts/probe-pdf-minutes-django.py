@@ -274,7 +274,7 @@ def main():
                             report, check, TRAFFIC, public, fixture_client, chair, session, second_session, loss,
                             text_session,
                         )
-                    elif mode == "native-formats":
+                    elif mode in ("native-formats", "impact"):
                         import native_formats_probe
                         native_formats_probe.qualify(
                             report, check, public, signed_in, chair, group, session, payload
