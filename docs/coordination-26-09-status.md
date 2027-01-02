@@ -2,16 +2,16 @@
 
 ## Coordination worklist
 
-Overall mapper work is incomplete. MAP-01–06 and MAP-08 are complete for
-their assigned scopes. TODO 025 qualified single-session PDF revisions and
+All assigned mapper software in MAP-01–08 is complete. Real archive adoption
+and recording capture or hosting remain deferred under MAP-09/10.
+TODO 025 qualified single-session PDF revisions and
 TXT creation and revision. TODO 030 qualified the compiled guarded HTML/HTM
 adapter against the native Datatracker v1 interface. MAP-07's read-only impact
 planner is qualified under TODO 026. TODO 031 qualified one guarded
 TXT-to-PDF revision against native v2 and TODO 033 qualified all-existing-link
 same-group PDF revision against native v3. TODO 034 qualified the
 bounded one-peer PDF replacement against native v4. Other format pairs
-and wider authority scopes remain open. MAP-09 and
-MAP-10 remain deferred pending external owner decisions.
+and wider authority scopes are unselected future work.
 
 Local TODO 023 tracks MAP-01–05. Local TODO 024 tracks MAP-06. Local
 TODOs 001–022 retain their recorded scopes.
@@ -24,10 +24,10 @@ TODOs 001–022 retain their recorded scopes.
 | MAP-04 | complete | The offline check passed against Workslides `e3367d9d81985572cde893c67d3bb2ce56016b2f`. Both changed-artifact cases failed with exit 2. Reuse the recipe if the producer contract changes. |
 | MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
 | MAP-06 | complete | [Local TODO 024](../TODO/024-initial-pdf-minutes-adapter.md) implements initial PDF creation only. The compiled adapter passed 35 native checks including a confirmed write and GET-only recovery. Use the documented review chain for eligible PDF plans. |
-| MAP-07 | bounded scopes qualified, broader decisions open | Single-session PDF revisions, TODO 026 read-only impact planning, TODO 031 guarded TXT-to-PDF, and TODO 032 lock/schedule correction are qualified. TODO 033 completed same-group/same-meeting shared PDF revision on native `7ef65eb38`. TODO 034 qualified the one-peer split on native `32fde1866`. A further format change needs a named source/destination pair and its own byte and alias contract. Any wider shared operation needs a defined affected-session set and authority. Recursive replacement and collision repair remain unsupported. |
+| MAP-07 | complete | Single-session PDF revisions, TODO 026 read-only impact planning, TODO 031 guarded TXT-to-PDF, and TODO 032 lock/schedule correction are qualified. TODO 033 completed same-group/same-meeting shared PDF revision on native `7ef65eb38`. TODO 034 qualified the one-peer split on native `32fde1866`. These cover every named approved flow. Additional format pairs, cross-group or cross-meeting authority, recursive replacement and collision repair are unselected future scope. |
 | MAP-08 | complete | TXT creation/revision qualified under TODO 025. TODO 030 verified native standalone HTML/HTM creation and same-extension revision on `608c56add`, including normalized storage and downloads, known no-write refusals, a concurrent ordinary writer and GET-only recovery after committed-response loss. Shared/replacement and cross-format execution remain MAP-07. |
-| MAP-09 | deferred | Central 155 needs the archive owner to supply and approve source-to-group/meeting/session mappings, privacy and publication decisions for archive content, and authority to adopt the reviewed artifacts. |
-| MAP-10 | deferred | The capture and hosting owners need to identify the provider and destination, and the authority for publishing or accessing restricted media. The mapper's recording-reference workflow is complete for its bounded scope. |
+| MAP-09 | deferred | Central 155 needs an owner-selected archive export and artifact list, an approved MCP source-to-Datatracker group/meeting/session mapping for each selected artifact, a publish/withhold/redact decision for each item with privacy concerns, and the authorized person and target environment for adoption. Offline inventory, preparation and review remain available. |
+| MAP-10 | deferred | The recording-reference workflow is complete for its bounded scope. Actual capture and hosting need the chosen capture provider, approved hosting service and repository or destination, public or restricted access rules for that destination, and an owner authorized to publish and grant access. For reference entry, supply the approved media URL and exact Datatracker session. |
 
 ### TODO 034 exact native one-peer replacement proof
 
@@ -40,6 +40,8 @@ native archive `32fde1866b0ec6ae904e02267f3fbaddb8c53bd0`. The compiled
 mapper passed 79 assertions. The run exited 0, removed its test database
 and reported `cleanup=yes`. It used separate PostgreSQL and app containers
 with networking disabled and the local filesystem plus BlobDB profile.
+JJ's Datatracker fork published that exact native pin on
+`jj/datatracker-grid-editor-integration`.
 
 - Offline preparation produced the source-bound PDFs. Upload planning used
   anonymous GETs and preflight used authenticated GETs. Explicit native

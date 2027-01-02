@@ -142,8 +142,8 @@ The Datatracker owner measured storage and database rollback separately.
   repeat blocking, committed-response loss and authenticated GET-only
   recovery of the two document effects without another submission.
 
-Other format pairs and cross-group authority remain separate MAP-07
-decisions. MAP-09 needs owner-reviewed archive mappings, privacy and
+Other format pairs and cross-group authority are unselected future scope.
+MAP-09 needs owner-reviewed archive mappings, privacy and
 publication decisions, and adoption authority. MAP-10 needs the selected
 capture provider and hosting destination plus authorization for restricted
 media. The existing recording-reference workflow is complete for its scope.
