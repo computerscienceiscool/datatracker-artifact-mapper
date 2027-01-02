@@ -8,10 +8,9 @@ TXT creation and revision. TODO 030 qualified the compiled guarded HTML/HTM
 adapter against the native Datatracker v1 interface. MAP-07's read-only impact
 planner is qualified under TODO 026. TODO 031 qualified one guarded
 TXT-to-PDF revision against native v2 and TODO 033 qualified all-existing-link
-same-group PDF revision against native v3. JJ authorized the bounded
-one-peer PDF replacement under TODO 034. The mapper v4 path passes local
-Go and fixture checks and awaits exact-pin native acceptance. Other format
-pairs and wider authority scopes remain open. MAP-09 and
+same-group PDF revision against native v3. TODO 034 qualified the
+bounded one-peer PDF replacement against native v4. Other format pairs
+and wider authority scopes remain open. MAP-09 and
 MAP-10 remain deferred pending external owner decisions.
 
 Local TODO 023 tracks MAP-01–05. Local TODO 024 tracks MAP-06. Local
@@ -25,21 +24,66 @@ TODOs 001–022 retain their recorded scopes.
 | MAP-04 | complete | The offline check passed against Workslides `e3367d9d81985572cde893c67d3bb2ce56016b2f`. Both changed-artifact cases failed with exit 2. Reuse the recipe if the producer contract changes. |
 | MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
 | MAP-06 | complete | [Local TODO 024](../TODO/024-initial-pdf-minutes-adapter.md) implements initial PDF creation only. The compiled adapter passed 35 native checks including a confirmed write and GET-only recovery. Use the documented review chain for eligible PDF plans. |
-| MAP-07 | in progress | Single-session PDF revisions, TODO 026 read-only impact planning, TODO 031 guarded TXT-to-PDF, and TODO 032 lock/schedule correction are qualified. TODO 033 completed same-group/same-meeting shared PDF revision on native `7ef65eb38`. [TODO 034](minutes-one-peer-replacement.md) is authorized and passes local tests. Next run the compiled mapper against the exact native v4 pin with a fictional two-session meeting. Recursive replacement, other transitions and cross-group authority remain separate. |
+| MAP-07 | bounded scopes qualified, broader decisions open | Single-session PDF revisions, TODO 026 read-only impact planning, TODO 031 guarded TXT-to-PDF, and TODO 032 lock/schedule correction are qualified. TODO 033 completed same-group/same-meeting shared PDF revision on native `7ef65eb38`. TODO 034 qualified the one-peer split on native `32fde1866`. A further format change needs a named source/destination pair and its own byte and alias contract. Any wider shared operation needs a defined affected-session set and authority. Recursive replacement and collision repair remain unsupported. |
 | MAP-08 | complete | TXT creation/revision qualified under TODO 025. TODO 030 verified native standalone HTML/HTM creation and same-extension revision on `608c56add`, including normalized storage and downloads, known no-write refusals, a concurrent ordinary writer and GET-only recovery after committed-response loss. Shared/replacement and cross-format execution remain MAP-07. |
 | MAP-09 | deferred | Central 155 needs the archive owner to supply and approve source-to-group/meeting/session mappings, privacy and publication decisions for archive content, and authority to adopt the reviewed artifacts. |
 | MAP-10 | deferred | The capture and hosting owners need to identify the provider and destination, and the authority for publishing or accessing restricted media. The mapper's recording-reference workflow is complete for its bounded scope. |
 
-### TODO 034 bounded one-peer PDF replacement
+### TODO 034 exact native one-peer replacement proof
 
 JJ authorized this bounded implementation and required the limits in each
-repository's root README. Local `go test ./...`, `go test -race ./...`,
-`go vet ./...`, shell syntax and Python syntax checks exited 0. Go HTTP
-fixtures exercise the explicit peer selection and confirmation, changed
-effects, wrong copy bytes, and the durable guard and GET-only recovery.
-The compiled native acceptance fixture is ready for the Datatracker v4
-commit. Until that run the receipt and failure evidence is local fixture
-evidence.
+repository's root README. The implementation was pushed to JJ's mapper
+`main` at `7d299e09a2c8b6466e91b594c749fc17cdf02148`. The independent run
+built that exact Git archive with Go 1.26.9 and ran
+`scripts/run-pdf-minutes-django.sh BINARY one-peer-replacement` against the
+native archive `32fde1866b0ec6ae904e02267f3fbaddb8c53bd0`. The compiled
+mapper passed 79 assertions. The run exited 0, removed its test database
+and reported `cleanup=yes`. It used separate PostgreSQL and app containers
+with networking disabled and the local filesystem plus BlobDB profile.
+
+- Offline preparation produced the source-bound PDFs. Upload planning used
+  anonymous GETs and preflight used authenticated GETs. Explicit native
+  preview used a multipart POST and made no changes to documents, links,
+  revision events or materials. Missing replacement confirmation and
+  shared-revision confirmation sent no requests.
+- A moved peer slot blocked the mapper before native submission and before
+  creating the attempt journal. An occupied peer PDF and a stale competing
+  token each returned v4 `409 state_changed` with the affected state
+  unchanged. A concurrent repeat of the same reviewed plan made no requests.
+- The one confirmed native write returned 200 before the fixture replaced
+  its response with 503. The mapper had already persisted its uncertain
+  attempt. With the immediate joint state read also withheld, upload
+  exited 4. Explicit reconciliation exited 0. It used authenticated GETs
+  only, including two successful joint state observations and all five PDF
+  routes. The mapper sent no second write.
+- Fictional Document `1` retained owner link `1` and advanced to `01`.
+  Peer link `2` moved to new Document `2` at `00`. Copy event `4` records
+  source Document `1` revision `00` by the actual Person `32`, also the
+  actor on both new revision events. The prior PDF was 19,612 bytes with
+  SHA-256 `84d9acd2e3839dbc5defd6b475a5e83a33aa2c03d862e77ffaf98ef6c70d04ee`.
+  The replacement PDF was 19,625 bytes with SHA-256
+  `f8792482962226a8a8fb37f6c31378ebe236606fe540d2e38f9f84900eb178e0`.
+  Historical, revisioned and current downloads matched the expected
+  bytes. Filesystem and BlobDB bytes were independently checked.
+- A separate v1 owner revision advanced to `02` while the peer's link,
+  document, events and bytes stayed fixed. A separate peer revision
+  advanced to `01` while the owner stayed fixed. Both documents retained
+  their sole links, old PDFs and the peer copy provenance after the edits.
+
+Affected regressions using the same archived binary and native pin also
+exited 0. Guarded v1 passed 67 assertions, TXT-to-PDF v2 passed 29, and shared
+PDF v3 passed 33. All three disposable databases were removed and every
+runtime reported `cleanup=yes`. Local `go test ./...`,
+`go test -race ./...`, `go vet ./...`, shell syntax and Python syntax checks
+passed separately. The local HTTP fixtures also tested changed effects
+and wrong copy bytes. An initial archive build selected conflicting Go
+driver and compiler versions. The verified repeat pinned both to 1.26.9.
+All four fixture directories and their containers were confirmed absent.
+The disposable archived build, Pandoc and transient logs were removed.
+
+The native owner separately tested rollback, concurrent duplicate
+submission and authorization refusals. Those assertions are separate
+from the compiled mapper's 79 checks.
 
 #### Original decision and acceptance criteria
 

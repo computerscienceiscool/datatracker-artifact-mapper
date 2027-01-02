@@ -555,8 +555,8 @@ See the [capability matrix](docs/artifact-capabilities.md) and
 
 ### Bounded one-peer PDF replacement
 
-The mapper's v4 replacement commands require a compatible Datatracker fork.
-Native qualification is tracked under TODO 034. The operation starts with
+The mapper's v4 replacement commands were qualified on Datatracker
+`32fde1866b0ec6ae904e02267f3fbaddb8c53bd0`. The operation starts with
 exactly two scheduled sessions sharing one active PDF Minutes document in
 one meeting and owning group. The authenticated actor must have existing
 Minutes authority for both sessions. The initiating session must own the

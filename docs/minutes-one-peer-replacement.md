@@ -109,6 +109,9 @@ uncertain.
 
 ## Disposable acceptance
 
+See the [compiled mapper results](coordination-26-09-status.md#todo-034-exact-native-one-peer-replacement-proof).
+The Datatracker owner measured storage and database rollback separately.
+
 - Seed exactly the owner and peer in a fictional meeting. Qualify one
   positive native replacement with stable link IDs, two Documents, three
   expected new events, correct copy provenance, native actor and exact

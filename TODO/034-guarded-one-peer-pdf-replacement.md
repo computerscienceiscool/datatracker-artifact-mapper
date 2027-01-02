@@ -10,7 +10,8 @@
   the native and mapper owners. Document limitations in each project's README.
 - [x] Implement the mapper v4 paths with independently confirmed preview
   and submit, durable attempt protection, and joint GET-only reconciliation.
-- [ ] Qualify the compiled CLI against the exact native source, including
+- [x] Qualify the compiled CLI against the exact native source, including
   committed-response loss, history, and later edit isolation in both directions.
 
 [Decision and acceptance criteria](../docs/minutes-one-peer-replacement.md).
+[Exact-source acceptance](../docs/coordination-26-09-status.md#todo-034-exact-native-one-peer-replacement-proof).

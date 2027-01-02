@@ -330,7 +330,8 @@ new revisioned PDFs, and current PDF with authenticated GETs.
 
 Use a prepared PDF mapped to the initiating session and a native v4
 replacement server on the supported local material-serving profile.
-Native qualification is tracked under [TODO 034](../TODO/034-guarded-one-peer-pdf-replacement.md).
+The qualified native commit is `32fde1866b0ec6ae904e02267f3fbaddb8c53bd0`.
+[Exact-source acceptance](coordination-26-09-status.md#todo-034-exact-native-one-peer-replacement-proof).
 The initiating session and the selected peer must be separately scheduled,
 under one meeting and group, with one Minutes link each to the same PDF.
 The actor needs existing permission on both. The peer's canonical copy
