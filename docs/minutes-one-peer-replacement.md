@@ -10,6 +10,12 @@ PDF through a newly created session-specific document at revision `00`.
 This operation requires the second session's canonical copy name and
 material namespace to be unused.
 
+Before replacement, two links point to one Document ID, so an ordinary
+shared revision advances both sessions. After replacement, the links point
+to two independent Document IDs with one association each. The peer's
+copy provenance records where its first PDF came from. It is a historical
+record. Later revisions follow the individual document and its own link.
+
 Use the authenticated Person and the existing material-manager or
 Secretariat authorization. Check permission, cutoff and activity for
 both sessions. Both sessions must have an official assignment and exactly
@@ -33,7 +39,7 @@ also recurse into existing destinations or leave a peer on the new
 content if old bytes are missing. The guarded operation requires an
 exact bounded executor with neither behavior.
 
-| Required before state | Approved effect |
+| Required before state | Proposed effect |
 | --- | --- |
 | Existing active owner PDF at revision `N`, with a supported next revision and a canonical name derived from the initiating session's current official assignment. | Preserve owner ID, name, group, canonical URL, prior events and PDF at `N`. The owner gains revision `N+1` with the reviewed PDF and one event by the authenticated Person. |
 | Exactly two existing association IDs, both at `N`, one for the owner and one for the eligible peer in the same meeting and group. | The owner association stays on the original document and advances to `N+1`. The peer association keeps its ID and session and points to the peer copy at `00`. The association count stays two. |
@@ -104,6 +110,19 @@ uncertain.
   positive native replacement with stable link IDs, two Documents, three
   expected new events, correct copy provenance, native actor and exact
   storage and HTTP bytes at all five URLs.
+- After verifying the split, create a fresh standalone same-format PDF
+  revision for the owner with a distinct reviewed payload. Verify the
+  owner document and link advance and one actual-actor event is recorded.
+  The peer Document ID, association ID, revision `00`, events, current
+  PDF digest and revisioned PDF digest must all match their post-split
+  values.
+- Create a fresh standalone same-format PDF revision for the peer with a
+  different payload. Verify the peer document and link advance with one
+  actual-actor revision event. The owner's IDs, revision, events, current
+  PDF and revisioned PDF must remain at their verified pre-edit values.
+  After both edits, read back the original owner revision, the peer's
+  revision `00` and its copy event with the original source document and
+  revision. Each Document must still have exactly its one original link.
 - Verify default and shared-revision confirmation cannot authorize
   replacement. Require explicit replacement preview and confirmation.
 - Test an existing peer name, alias or orphan material, an occupied owner

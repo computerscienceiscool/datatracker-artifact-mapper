@@ -43,6 +43,14 @@ covers this nonrecursive operation only. This is a documentation milestone
 based on source inspection and existing qualification.
 [Decision and fixture acceptance](minutes-one-peer-replacement.md).
 
+JJ clarified that diverging Minutes must become two independent documents.
+The bounded proposal leaves the owner with its existing Document ID and
+history and gives the peer a new Document ID with one retained session
+association and native copy provenance. Acceptance requires distinct later
+PDF revisions on both sides, with exact verification of the other side's
+unchanged link, document, events and downloads after each edit. The
+implementation assignment still requires a separate decision.
+
 ### TODO 031 MAP-07 decision proposal
 
 Inspected `608c56add9b5da0a8a46f854f9bc5b0eac61baab` from Git, including the
