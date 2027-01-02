@@ -1,5 +1,5 @@
-// Package minutesguard validates supplied responses for the provisional native
-// Minutes contract. It has no transport and is not used by a live CLI command.
+// Package minutesguard prepares requests and validates responses for the
+// provisional native Minutes contract. It does not execute HTTP requests.
 package minutesguard
 
 import (

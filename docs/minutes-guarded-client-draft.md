@@ -6,9 +6,17 @@ canonical decimal strings and provisional `Datatracker-Minutes-Preview`
 header for mock fixtures. The draft awaits JJ's scope and implementation
 approval and a native conformance run.
 
-`internal/minutesguard` consumes supplied HTTP responses. It has no
-transport, leaves the existing mapper CLI and native upload adapter as they
-are, and has no sanitizer. The fixtures construct responses in memory.
+`internal/minutesguard` prepares requests and consumes supplied HTTP responses.
+It executes no HTTP requests. The existing CLI and native upload adapter do
+not call it. The fixtures construct responses and inspect requests in memory.
+
+TODO 028 adds requests for the local state GET, explicit multipart preview
+and exact revision downloads. Preview verifies the source size and digest
+before packaging the original filename, MIME and bytes with the CSRF token.
+The caller must use the existing authenticated loopback client and explicitly
+authorize preview transfer. The request is sent to `/minutes/preview` and
+has no replay body or binding header. Recovery GETs require the canonical
+revision and extension with explicit media type and identity encoding.
 
 ## Candidate response fields exercised by fixtures
 

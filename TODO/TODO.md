@@ -1,5 +1,7 @@
 # TODO index
 
+- [x] 028 - Prepare and test guarded Minutes state, preview and exact revision requests. See [028-guarded-minutes-requests.md](028-guarded-minutes-requests.md).
+
 - [x] 027 - Test the draft guarded Minutes response contract without live requests. Native integration remains gated. See [027-guarded-minutes-client.md](027-guarded-minutes-client.md).
 
 - [x] 026 - Build and qualify read-only Minutes impact plans. Broader execution requires a native state contract. See [026-read-only-minutes-impact.md](026-read-only-minutes-impact.md).

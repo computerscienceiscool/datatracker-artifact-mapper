@@ -1,0 +1,95 @@
+package minutesguard
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"mime"
+	"mime/multipart"
+	"net/http"
+	"net/textproto"
+	"path"
+)
+
+func minutesRoute(target Target) string {
+	return "/meeting/" + target.Meeting + "/session/" + target.SessionID + "/minutes"
+}
+
+// StateRequest prepares an authenticated state read. The caller supplies the
+// existing loopback client and must verify the response with ReadState.
+func StateRequest(ctx context.Context, target Target) (*http.Request, error) {
+	if !validTarget(target) {
+		return nil, errors.New("invalid guarded Minutes target")
+	}
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, target.Origin+minutesRoute(target)+"/state", nil)
+	if err != nil {
+		return nil, err
+	}
+	request.Header.Set("Accept", "application/json")
+	return request, nil
+}
+
+// PreviewRequest prepares the separate file transfer to the preview endpoint.
+// The caller must obtain explicit consent before sending the request.
+func PreviewRequest(ctx context.Context, before State, source Source, content []byte, csrf string) (*http.Request, error) {
+	if !validState(before) || !supportedStandalone(before) || !validSource(source) || !acceptableText(csrf, 256) {
+		return nil, errors.New("invalid guarded preview state, source, or CSRF token")
+	}
+	if before.Document != nil && before.Document.Output.Extension != path.Ext(source.Filename) {
+		return nil, errors.New("guarded preview cannot change the stored extension")
+	}
+	if int64(len(content)) != source.Bytes {
+		return nil, errors.New("guarded preview input differs from the source fingerprint")
+	}
+	digest := sha256.Sum256(content)
+	if hex.EncodeToString(digest[:]) != source.SHA256 {
+		return nil, errors.New("guarded preview input differs from the source fingerprint")
+	}
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+	if err := writer.WriteField("csrfmiddlewaretoken", csrf); err != nil {
+		return nil, err
+	}
+	header := make(textproto.MIMEHeader)
+	header.Set("Content-Disposition", mime.FormatMediaType("form-data", map[string]string{"name": "file", "filename": source.Filename}))
+	header.Set("Content-Type", source.DeclaredMIME)
+	part, err := writer.CreatePart(header)
+	if err != nil {
+		return nil, err
+	}
+	if _, err = part.Write(content); err != nil {
+		return nil, err
+	}
+	if err = writer.Close(); err != nil {
+		return nil, err
+	}
+	form := before.Target.Origin + minutesRoute(before.Target)
+	request, err := http.NewRequestWithContext(ctx, http.MethodPost, form+"/preview", &body)
+	if err != nil {
+		return nil, err
+	}
+	request.GetBody = nil
+	request.Header.Set("Accept", "application/json")
+	request.Header.Set("Content-Type", writer.FormDataContentType())
+	request.Header.Set("Origin", before.Target.Origin)
+	request.Header.Set("Referer", form)
+	return request, nil
+}
+
+// MaterialRequest prepares an exact revision download from a validated state.
+// Pass the before state to fetch the previous revision during reconciliation.
+func MaterialRequest(ctx context.Context, state State) (*http.Request, error) {
+	if !validState(state) || state.Kind != "current" || !supportedStandalone(state) {
+		return nil, errors.New("invalid guarded Minutes material state")
+	}
+	document := state.Document
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, state.Target.Origin+document.DownloadRoute, nil)
+	if err != nil {
+		return nil, err
+	}
+	request.Header.Set("Accept", mediaType(document.Output.Extension))
+	request.Header.Set("Accept-Encoding", "identity")
+	return request, nil
+}
