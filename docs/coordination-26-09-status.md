@@ -5,11 +5,10 @@
 Overall mapper work is incomplete. MAP-01–06 are complete. The single-session
 PDF revision and TXT phases of MAP-07/08 are implemented and qualified under
 TODO 025. Read-only broader impact planning is implemented under TODO 026.
-TODO 027 implements and checks draft response validation with mocked fixtures
-while native approval is pending. TODO 028 prepares state, preview and exact
-revision requests and inspects their wire shape offline.
-Broader writes need the contract decisions below. MAP-09 and
-MAP-10 remain deferred pending external owner decisions.
+TODOs 027 and 028 check draft responses and prepare state, preview and exact
+revision requests offline. Remaining MAP-07/08 native integration and
+broader write acceptance are blocked on the Datatracker decisions below.
+MAP-09 and MAP-10 remain deferred pending external owner decisions.
 
 Local TODO 023 tracks MAP-01–05. Local TODO 024 tracks MAP-06. Local
 TODOs 001–022 retain their recorded scopes.
@@ -22,8 +21,8 @@ TODOs 001–022 retain their recorded scopes.
 | MAP-04 | complete | The offline check passed against Workslides `e3367d9d81985572cde893c67d3bb2ce56016b2f`. Both changed-artifact cases failed with exit 2. Reuse the recipe if the producer contract changes. |
 | MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
 | MAP-06 | complete | [Local TODO 024](../TODO/024-initial-pdf-minutes-adapter.md) implements initial PDF creation only. The compiled adapter passed 35 native checks including a confirmed write and GET-only recovery. Use the documented review chain for eligible PDF plans. |
-| MAP-07 | in progress | Same-format single-session PDF revisions and TODO 026 read-only impact planning are qualified. TODO 027 mock checks passed for event, actor, association, revision and old/new bytes. Broader writes still need reviewed authority and a native state contract. |
-| MAP-08 | in progress | TXT creation/revision are qualified. TODO 027 mock validation passed for separate source/normalized representations, expiry, exact media and recovery. TODO 028 exercises fingerprint-bound multipart preview and exact revision requests offline. Native preview and conditional submission remain proposed at `88631afdb`. No mapper HTML/HTM upload is enabled. |
+| MAP-07 | in progress | Same-format single-session PDF revisions and TODO 026 read-only impact planning are qualified. TODO 027 mock checks passed for event, actor, association, revision and old/new bytes. Remaining execution is blocked pending the allowed shared, replacement and format-transition scopes and a native contract that can bind all effects and authority. |
+| MAP-08 | in progress | TXT creation/revision are qualified. TODO 027 mock validation passed for separate source/normalized representations, expiry, exact media and recovery. TODO 028 exercises fingerprint-bound multipart preview and exact revision requests offline. HTML/HTM delivery is blocked pending approval, implementation and native proof of the Datatracker state, preview and conditional write interface proposed at `88631afdb`. |
 | MAP-09 | deferred | Central 155 needs owner-reviewed mappings, privacy decisions and adoption authority for real archive material. |
 | MAP-10 | deferred | Media capture, hosting, restricted-material access and destination decisions belong to their owners. The existing reference workflow retains its current scope. |
 
@@ -216,9 +215,14 @@ unbound routes, a missing CSRF token and a non-loopback origin are refused.
 This exercises request preparation offline. No authentication, transfer,
 publication or CLI behavior was exercised in this milestone.
 `go test ./internal/minutesguard`, `go test ./...`, `go test -race ./...`,
-`go vet ./...` and `git diff --check` all exited 0. Next, verify the drafted
-requests against the Datatracker owner's implemented routes and include the
-request/response round trip in the native disposable proof.
+`go vet ./...` and `git diff --check` all exited 0. The request milestone was
+published to the JJ-owned `origin/main` at
+`be0b2175b973469e47d1550f99837499ccb67fad`. A clean `git archive` of that
+commit reran the package with 70 passes and zero failures. The temp export
+was removed at command exit. The Datatracker owner confirmed the native
+proposal still awaits JJ's approval and that `5894a6f4c` has no implementation
+or wire changes. Once the owner can supply an implemented pin, check the
+request/response round trip in independent native disposable acceptance.
 
 ### MAP-04 Workslides selected-path proof
 
