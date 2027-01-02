@@ -16,7 +16,7 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def docx(path, external=False, revised=False):
+def docx(path, external=False, revised=False, embedded_image=True):
     prefix = "http://schemas.openxmlformats.org/"
     rel = prefix + "officeDocument/2006/relationships/"
     document = '''<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -32,18 +32,23 @@ def docx(path, external=False, revised=False):
       <w:tr><w:tc><w:p><w:r><w:t>Topic</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Status</w:t></w:r></w:p></w:tc></w:tr>
       <w:tr><w:tc><w:p><w:r><w:t>Fictional table</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Reviewed</w:t></w:r></w:p></w:tc></w:tr></w:tbl>
       <w:p><w:hyperlink r:id="link1"><w:r><w:t>Fictional reference</w:t></w:r></w:hyperlink></w:p>
-      <w:p><w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="914400"/><wp:docPr id="1" name="Fictional image"/>
+      {fixture_image}
+      <w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr>
+      </w:body></w:document>'''
+    drawing = '''<w:p><w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="914400"/><wp:docPr id="1" name="Fictional image"/>
       <a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic>
       <pic:nvPicPr><pic:cNvPr id="0" name="fixture.png"/><pic:cNvPicPr/></pic:nvPicPr>
       <pic:blipFill><a:blip r:embed="image1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
       <pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>
-      </pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>
-      <w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr>
-      </w:body></w:document>'''
+      </pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'''
+    document = document.replace("{fixture_image}", drawing if embedded_image else "")
     if revised:
         document = document.replace("Fictional decision approved for testing",
                                     "Fictional final decision revised for testing")
-    relationships = f'<Relationships xmlns="{prefix}package/2006/relationships"><Relationship Id="image1" Type="{rel}image" Target="media/fixture.png"/><Relationship Id="link1" Type="{rel}hyperlink" Target="https://example.invalid/reference" TargetMode="External"/>'
+    relationships = f'<Relationships xmlns="{prefix}package/2006/relationships">'
+    if embedded_image:
+        relationships += f'<Relationship Id="image1" Type="{rel}image" Target="media/fixture.png"/>'
+    relationships += f'<Relationship Id="link1" Type="{rel}hyperlink" Target="https://example.invalid/reference" TargetMode="External"/>'
     if external:
         relationships += f'<Relationship Id="external1" Type="{rel}image" Target="https://example.invalid/image.png" TargetMode="External"/>'
     relationships += '</Relationships>'
@@ -52,7 +57,8 @@ def docx(path, external=False, revised=False):
         archive.writestr("_rels/.rels", f'<Relationships xmlns="{prefix}package/2006/relationships"><Relationship Id="main" Type="{rel}officeDocument" Target="word/document.xml"/></Relationships>')
         archive.writestr("word/document.xml", document)
         archive.writestr("word/_rels/document.xml.rels", relationships)
-        archive.writestr("word/media/fixture.png", base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6RXQAAAAASUVORK5CYII="))
+        if embedded_image:
+            archive.writestr("word/media/fixture.png", base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6RXQAAAAASUVORK5CYII="))
 
 
 def main():

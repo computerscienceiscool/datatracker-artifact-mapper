@@ -9,6 +9,8 @@ TODOs 027 and 028 check draft responses and prepare state, preview and exact
 revision requests offline. TODO 029 runs the guarded CLI through the
 provisional v1 HTTP fixture. Remaining MAP-07/08 native integration and
 broader write acceptance depend on the Datatracker interfaces below.
+JJ authorized the standalone native state/preview/guarded writer scope.
+The Datatracker owner is implementing it for joint disposable qualification.
 MAP-09 and MAP-10 remain deferred pending external owner decisions.
 
 Local TODO 023 tracks MAP-01–05. Local TODO 024 tracks MAP-06. Local
@@ -23,7 +25,7 @@ TODOs 001–022 retain their recorded scopes.
 | MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
 | MAP-06 | complete | [Local TODO 024](../TODO/024-initial-pdf-minutes-adapter.md) implements initial PDF creation only. The compiled adapter passed 35 native checks including a confirmed write and GET-only recovery. Use the documented review chain for eligible PDF plans. |
 | MAP-07 | in progress | Same-format single-session PDF revisions and TODO 026 read-only impact planning are qualified. TODO 027 mock checks passed for event, actor, association, revision and old/new bytes. Remaining execution is blocked pending the allowed shared, replacement and format-transition scopes and a native contract that can bind all effects and authority. |
-| MAP-08 | in progress | TXT creation/revision are native-qualified. TODOs 027–029 exercise the guarded HTML/HTM path through provisional HTTP fixtures and the compiled CLI. Native delivery needs an implemented Datatracker state, preview and conditional write interface at a known pin, followed by joint disposable qualification. |
+| MAP-08 | in progress | TXT creation/revision are native-qualified. TODOs 027–029 exercise guarded HTML/HTM through provisional HTTP fixtures and the compiled CLI. JJ authorized the standalone native interface. TODO 030 prepared the independent native runner and verified old-pin refusal. Next run it against the Datatracker owner's implementation pin. |
 | MAP-09 | deferred | Central 155 needs owner-reviewed mappings, privacy decisions and adoption authority for real archive material. |
 | MAP-10 | deferred | Media capture, hosting, restricted-material access and destination decisions belong to their owners. The existing reference workflow retains its current scope. |
 
@@ -198,8 +200,8 @@ commit reran `go test -count=1 -json ./internal/minutesguard` and reported
 58 passing tests and subtests with zero failures. The export was removed
 when the test command exited.
 
-Minimal outstanding approval: authorize the Datatracker owner to implement
-the proposed single-session state/preview and guarded native submit, with
+At this milestone the outstanding decision was authorization for the
+single-session state/preview and guarded native submit, with
 shared locks for ordinary and guarded clients and no side effects on a
 state/sanitizer mismatch. Then run native disposable acceptance on the
 final wire contract and wire the mapper's separate explicit preview and
@@ -220,8 +222,8 @@ publication or CLI behavior was exercised in this milestone.
 published to the JJ-owned `origin/main` at
 `be0b2175b973469e47d1550f99837499ccb67fad`. A clean `git archive` of that
 commit reran the package with 70 passes and zero failures. The temp export
-was removed at command exit. The Datatracker owner confirmed the native
-proposal still awaits JJ's approval and that `5894a6f4c` has no implementation
+was removed at command exit. The Datatracker owner confirmed at this
+milestone that `5894a6f4c` had no native implementation
 or wire changes. Once the owner can supply an implemented pin, check the
 request/response round trip in independent native disposable acceptance.
 
@@ -264,14 +266,37 @@ HTTP and CLI results, with zero failures. `go test -race ./...` and
 `go vet ./...` passed from the same export, and the test command removed
 `/tmp/jjparallel-map-guarded.5UOKGR2Q` on exit.
 
-The Datatracker owner confirmed the provisional multipart fields and header,
-with no native implementation pin yet. The coordinator confirmed that the
-Datatracker owner's current DT-01–19 worklist does not assign application
-changes for this interface. The native state, preview and conditional writer
-need an explicit scope addition for the Datatracker owner. Qualify the
-implemented state, preview and writer in an isolated mapper environment, including
+The Datatracker owner confirmed the provisional multipart fields and header.
+JJ subsequently confirmed authorization for native state, preview and guarded
+standalone creation and same-format revision. The coordinator assigned native
+implementation to the Datatracker owner. Qualify the implementation at its
+committed pin in an isolated mapper environment, including
 competing ordinary UI writes and native storage failures. Shared/replacement
 and cross-format writes require a separate effects and authority contract.
+
+### TODO 030 native guarded acceptance preparation
+
+`scripts/run-pdf-minutes-django.sh PATH-TO-COMPILED-DTMAP guarded` requires an
+explicit full `DTMAP_DATATRACKER_REVISION`. It uses isolated Docker containers,
+separate database and material paths, and standalone Pandoc HTML derivatives
+for initial and revised HTML and HTM. The fixture binds loaded ORM state,
+revision events and both stored and downloaded material independently. It
+also checks the original file survives, that a stale binding leaves no
+partial records or material, that an ordinary form can overtake a guarded
+request, and that the CLI recovers a committed result via GET after the
+fixture replaces the original successful response with HTTP 503.
+
+The first preparation run stopped at the fixture's embedded image because
+the native guarded path requires a single prepared file. That runtime
+`/tmp/jjparallel-map.bJycNas5` was removed. The fixture now disables the image
+for guarded runs and retains it for the other converter and adapter checks.
+The retry on `7b52f70b85dc63c152f861873ed7317323885f90` prepared all four HTML
+inputs with Pandoc 3.1.11.1 (verified binary digest above), passed five setup
+checks, then the CLI exited 2 because the old native state route returned
+404. The runner exited 1 with zero POSTs. Django confirmed database removal
+and the wrapper reported `cleanup=yes` for `/tmp/jjparallel-map.4LA83hNT`.
+This is old-pin refusal evidence. Positive native acceptance remains pending
+the Datatracker owner's committed implementation.
 
 ### MAP-04 Workslides selected-path proof
 

@@ -9,7 +9,11 @@ revision=${DTMAP_DATATRACKER_REVISION:-dc80ea9dd0847da0eedc375bed22884a6439379f}
 [[ $(git -C "$source_repo" rev-parse --verify "$revision^{commit}") == "$revision" ]]
 binary=$(realpath -- "${1:?Pass a freshly built dtmap binary}")
 mode=${2:-native}
-[[ $mode == native || $mode == adapter || $mode == native-formats || $mode == adapter-formats || $mode == impact ]]
+[[ $mode == native || $mode == adapter || $mode == native-formats || $mode == adapter-formats || $mode == impact || $mode == guarded ]]
+if [[ $mode == guarded ]]; then
+    : "${DTMAP_DATATRACKER_REVISION:?Pass the full implemented guarded Minutes commit explicitly}"
+    command -v pandoc >/dev/null
+fi
 app_image=$(docker image inspect -f '{{.Id}}' "${DTMAP_APP_IMAGE:-datatracker-app:latest}")
 pg_image=$(docker image inspect -f '{{.Id}}' "${DTMAP_POSTGRES_IMAGE:-postgres:17-alpine}")
 runtime=$(mktemp -d /tmp/jjparallel-map.XXXXXXXX)
@@ -51,17 +55,49 @@ fi
 if [[ $mode == impact ]]; then
     cp "$binary" "$runtime/proof/dtmap"
 fi
+if [[ $mode == guarded ]]; then
+    cp "$repo/scripts/probe-minutes-guarded.py" "$runtime/proof/guarded_probe.py"
+    cp "$binary" "$runtime/proof/dtmap"
+fi
 
 printf 'datatracker=%s app_image=%s postgres_image=%s\n' "$revision" "$app_image" "$pg_image" >&2
 export PROOF_ROOT="$runtime/proof"
 export FIXTURE_SCRIPT="$repo/scripts/check-minutes-derivatives.py"
-python3 -c 'import os, runpy; from pathlib import Path; runpy.run_path(os.environ["FIXTURE_SCRIPT"])["docx"](Path(os.environ["PROOF_ROOT"]) / "MCP/mcp-fictional.docx")'
+python3 -c 'import os, runpy, sys; from pathlib import Path; runpy.run_path(os.environ["FIXTURE_SCRIPT"])["docx"](Path(os.environ["PROOF_ROOT"]) / "MCP/mcp-fictional.docx", embedded_image=sys.argv[1] != "guarded")' "$mode"
 printf '%s\n' '{"source_name":"mcp-fictional","material_kind":"minutes","target":{"base_url":"http://127.0.0.1:18746","group":"map-pdf","meeting":"interim-2027-map-pdf-01","session":"260922"}}' >"$runtime/proof/map.jsonl"
 "$binary" inventory --mcp-root "$runtime/proof/MCP" --output-dir "$runtime/proof/catalog" >&2
-"$binary" minutes plan --mcp-root "$runtime/proof/MCP" \
-    --catalog "$runtime/proof/catalog/catalog.jsonl" --mapping "$runtime/proof/map.jsonl" \
-    --source-name mcp-fictional --minutes-format pdf --publish-minutes-format pdf \
-    --output-dir "$runtime/proof/prepared" >&2
+if [[ $mode == guarded ]]; then
+    printf '%s\n' '{"source_name":"mcp-fictional","material_kind":"minutes","target":{"base_url":"http://127.0.0.1:18746","group":"map-pdf","meeting":"interim-2027-map-htm-01","session":"260923"}}' >"$runtime/proof/map-guarded-htm.jsonl"
+    mkdir "$runtime/proof/MCP-revised"
+    python3 -c 'import os, runpy; from pathlib import Path; runpy.run_path(os.environ["FIXTURE_SCRIPT"])["docx"](Path(os.environ["PROOF_ROOT"]) / "MCP-revised/mcp-fictional.docx", revised=True, embedded_image=False)'
+    "$binary" inventory --mcp-root "$runtime/proof/MCP-revised" --output-dir "$runtime/proof/catalog-revised" >&2
+    for variant in original revised; do
+        source_bundle=MCP
+        catalog_bundle=catalog
+        if [[ $variant == revised ]]; then
+            source_bundle=MCP-revised
+            catalog_bundle=catalog-revised
+        fi
+        for extension in html htm; do
+            mapping=map.jsonl
+            output="prepared-guarded-$extension-$variant"
+            if [[ $extension == htm ]]; then
+                mapping=map-guarded-htm.jsonl
+            elif [[ $variant == original ]]; then
+                output=prepared
+            fi
+            "$binary" minutes plan --mcp-root "$runtime/proof/$source_bundle" \
+                --catalog "$runtime/proof/$catalog_bundle/catalog.jsonl" --mapping "$runtime/proof/$mapping" \
+                --source-name mcp-fictional --minutes-format html --publish-minutes-format html \
+                --output-dir "$runtime/proof/$output" >&2
+        done
+    done
+else
+    "$binary" minutes plan --mcp-root "$runtime/proof/MCP" \
+        --catalog "$runtime/proof/catalog/catalog.jsonl" --mapping "$runtime/proof/map.jsonl" \
+        --source-name mcp-fictional --minutes-format pdf --publish-minutes-format pdf \
+        --output-dir "$runtime/proof/prepared" >&2
+fi
 if [[ $mode == impact ]]; then
     printf '%s\n' '{"source_name":"mcp-fictional","material_kind":"minutes","target":{"base_url":"http://127.0.0.1:18746","group":"map-pdf","meeting":"interim-2027-map-shared","session":"260925"}}' >"$runtime/proof/map-impact-shared.jsonl"
     printf '%s\n' '{"source_name":"mcp-fictional","material_kind":"minutes","target":{"base_url":"http://127.0.0.1:18746","group":"map-pdf","meeting":"interim-2027-map-txt","session":"260926"}}' >"$runtime/proof/map-impact-format.jsonl"

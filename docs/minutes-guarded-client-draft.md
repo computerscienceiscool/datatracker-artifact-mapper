@@ -91,6 +91,22 @@ marker, and GET-only recovery after losing a committed response. Include the
 pinned native Markdown/PDF/TXT regression checks. Record pins, request counts,
 and cleanup without retaining bindings or credentials.
 
+TODO 030 adds the `guarded` mode of `scripts/run-pdf-minutes-django.sh`.
+Use an explicit full Datatracker revision, the pinned app and Postgres images
+from the status report, and Pandoc for the standalone DOCX-to-HTML fixture.
+
+```sh
+DTMAP_DATATRACKER_REVISION="$native_commit" \
+  bash scripts/run-pdf-minutes-django.sh "$mapper_binary" guarded
+```
+
+The proof starts new network-disabled containers, archives the provided
+Datatracker commit, and removes its disposable database and fixture bytes.
+It compares the CLI preview and attempt evidence with Datatracker ORM and
+storage observations and tests a stale guarded request overtaken by the
+ordinary native form. The earlier pin without native guarded routes stopped
+at HTTP 404 with no POST. Positive acceptance needs the implementation pin.
+
 No mock test proves a deployed endpoint, sanitizer equivalence, or atomic
 server behavior. The first proposal is standalone only. Authorization and
 complete impact/state evidence for shared, replacement and format-changing

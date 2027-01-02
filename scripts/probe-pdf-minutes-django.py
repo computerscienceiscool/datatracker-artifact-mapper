@@ -4,9 +4,10 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from socketserver import ThreadingMixIn
 import threading
 from urllib.parse import urljoin
-from wsgiref.simple_server import WSGIRequestHandler, make_server
+from wsgiref.simple_server import WSGIRequestHandler, WSGIServer, make_server
 
 import django
 from pyquery import PyQuery
@@ -66,6 +67,10 @@ def upload_state():
 class QuietHandler(WSGIRequestHandler):
     def log_message(self, *args):
         pass
+
+
+class ConcurrentFixtureServer(ThreadingMixIn, WSGIServer):
+    pass
 
 
 def observe(application):
@@ -212,15 +217,18 @@ def main():
     assert not settings.DATABASE_ROUTERS and not settings.BLOBDB_REPLICATION["ENABLED"]
     report = {"outcome": "incomplete", "checks": CHECKS, "traffic": TRAFFIC,
               "django": django.get_version(), "database_removed": False}
+    mode = os.environ.get("DTMAP_PDF_MODE")
+    selected = "html" if mode == "guarded" else "pdf"
     database = None
     try:
         plan = json.loads((ROOT / "prepared/minutes-plan.json").read_text())
         [derivative] = plan["derivatives"]
         [file] = derivative["files"]
         payload = (ROOT / "prepared" / file["path"]).read_bytes()
-        check("review input is the actual PDF derivative bound by the offline plan",
-              plan["publish_minutes_format"] == "pdf" and derivative["format"] == "pdf"
-              and derivative["status"] == "prepared" and payload.startswith(b"%PDF-")
+        check("review input is the actual derivative bound by the offline plan",
+              plan["publish_minutes_format"] == selected and derivative["format"] == selected
+              and derivative["status"] == "prepared" and payload
+              and (selected != "pdf" or payload.startswith(b"%PDF-"))
               and digest(payload) == file["sha256"] and len(payload) == file["bytes"]
               and digest((ROOT / "MCP/mcp-fictional.docx").read_bytes()) == plan["source"]["sha256"])
         report["artifact"] = {"path": file["path"], "sha256": file["sha256"],
@@ -243,7 +251,6 @@ def main():
                                   meeting__date=date_today(datetime.UTC) - datetime.timedelta(days=1))
 
         session = make_session(target)
-        mode = os.environ.get("DTMAP_PDF_MODE")
         adapter = mode in ("adapter", "adapter-formats")
         application = get_wsgi_application()
         if adapter:
@@ -256,6 +263,12 @@ def main():
                 text_session = make_session(text_target)
             loss = pdf_adapter_probe.LostResponse(application, second_session, TRAFFIC)
             application = loss
+        elif mode == "guarded":
+            import guarded_probe
+            second_target = json.loads((ROOT / "map-guarded-htm.jsonl").read_text())["target"]
+            second_session = make_session(second_target)
+            loss = guarded_probe.GuardedLoss(application, second_session)
+            application = loss
         report["actor"] = {"person_id": chair.pk, "name": chair.name, "fixture_role": "chair"}
         fixture_client = Client()
         fixture_client.force_login(chair.user)
@@ -264,7 +277,8 @@ def main():
             signed_in.cookies.set(settings.SESSION_COOKIE_NAME,
                                   fixture_client.cookies[settings.SESSION_COOKIE_NAME].value,
                                   domain="127.0.0.1", path="/")
-            with make_server("127.0.0.1", 18746, observe(application),
+            server_class = ConcurrentFixtureServer if mode == "guarded" else WSGIServer
+            with make_server("127.0.0.1", 18746, observe(application), server_class=server_class,
                              handler_class=QuietHandler) as server:
                 worker = threading.Thread(target=server.serve_forever)
                 worker.start()
@@ -278,6 +292,11 @@ def main():
                         import native_formats_probe
                         native_formats_probe.qualify(
                             report, check, public, signed_in, chair, group, session, payload
+                        )
+                    elif mode == "guarded":
+                        guarded_probe.qualify(
+                            report, check, TRAFFIC, signed_in, fixture_client,
+                            chair, session, second_session, loss,
                         )
                     else:
                         probe(report, public, signed_in, session, chair, target, payload)
