@@ -6,10 +6,10 @@ Overall mapper work is incomplete. MAP-01–06 and MAP-08 are complete for
 their assigned scopes. TODO 025 qualified single-session PDF revisions and
 TXT creation and revision. TODO 030 qualified the compiled guarded HTML/HTM
 adapter against the native Datatracker v1 interface. MAP-07's read-only impact
-planner is qualified under TODO 026. Execution of shared revisions,
-replacement and format changes still requires a separate native authority
-and effects contract. MAP-09 and MAP-10 remain deferred pending external
-owner decisions.
+planner is qualified under TODO 026. TODO 031 proposes one explicit guarded
+TXT-to-PDF revision as the next native increment. Shared revisions and
+replacement have separate authority and effects boundaries. MAP-09 and
+MAP-10 remain deferred pending external owner decisions.
 
 Local TODO 023 tracks MAP-01–05. Local TODO 024 tracks MAP-06. Local
 TODOs 001–022 retain their recorded scopes.
@@ -22,10 +22,30 @@ TODOs 001–022 retain their recorded scopes.
 | MAP-04 | complete | The offline check passed against Workslides `e3367d9d81985572cde893c67d3bb2ce56016b2f`. Both changed-artifact cases failed with exit 2. Reuse the recipe if the producer contract changes. |
 | MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
 | MAP-06 | complete | [Local TODO 024](../TODO/024-initial-pdf-minutes-adapter.md) implements initial PDF creation only. The compiled adapter passed 35 native checks including a confirmed write and GET-only recovery. Use the documented review chain for eligible PDF plans. |
-| MAP-07 | in progress | Same-format single-session PDF revisions and TODO 026 read-only impact planning are qualified. TODO 027 mock checks passed for event, actor, association, revision and old/new bytes. Remaining execution is blocked pending the allowed shared, replacement and format-transition scopes and a native contract that can bind all effects and authority. |
+| MAP-07 | needs decision | Same-format single-session PDF revisions and TODO 026 read-only impact planning are qualified. [TODO 031](../TODO/031-guarded-minutes-broader-scope.md) proposes assigning a guarded TXT-to-PDF revision on one scheduled unshared session, using current roles and retaining the old TXT, canonical identity and link. Shared same-group PDF and bounded replacement have separate exact impact and authorization requirements. Cross-group authority is a separate policy decision. |
 | MAP-08 | complete | TXT creation/revision qualified under TODO 025. TODO 030 verified native standalone HTML/HTM creation and same-extension revision on `608c56add`, including normalized storage and downloads, known no-write refusals, a concurrent ordinary writer and GET-only recovery after committed-response loss. Shared/replacement and cross-format execution remain MAP-07. |
-| MAP-09 | deferred | Central 155 needs owner-reviewed mappings, privacy decisions and adoption authority for real archive material. |
-| MAP-10 | deferred | Media capture, hosting, restricted-material access and destination decisions belong to their owners. The existing reference workflow retains its current scope. |
+| MAP-09 | deferred | Central 155 needs the archive owner to supply and approve source-to-group/meeting/session mappings, privacy and publication decisions for archive content, and authority to adopt the reviewed artifacts. |
+| MAP-10 | deferred | The capture and hosting owners need to identify the provider and destination, and the authority for publishing or accessing restricted media. The mapper's recording-reference workflow is complete for its bounded scope. |
+
+### TODO 031 MAP-07 decision proposal
+
+Inspected `608c56add9b5da0a8a46f854f9bc5b0eac61baab` from Git, including the
+actual role and cutoff checks, form choices, current guarded version, normal
+writer lock, revision function and recursive reclaim helper. The ordinary
+form checks the route session; it can advance other existing links and can
+reclaim peer names and bytes through replacement. The proposal binds the
+complete immutable before-state and expected effects, new and old representations,
+owners, actual actor and each association. The Datatracker owner confirmed
+the standalone lock and storage approach and recommended explicit new
+operation/version negotiation that preserves strict v1. Current resolution
+must select the PDF and the prior revisioned TXT must still download unchanged.
+
+The decision is whether to assign that single operation to the two code
+owners. It uses existing native material-manager and Secretariat roles,
+with no change in group policy. A separate future cross-group decision would
+define whose authority is sufficient across every affected owner and
+session. The proposal is based on read-only pinned source inspection and
+the existing native fixture evidence. [Decision and fixture acceptance](minutes-broader-write-contract.md#decision-request).
 
 ### MAP-07/08 native format and association evidence
 

@@ -2,8 +2,9 @@
 
 TODO 025 qualified the native effects below on Datatracker
 `7b52f70b85dc63c152f861873ed7317323885f90`. The mapper implements creation
-and same-format revision for standalone Markdown, PDF and TXT in its
-single-session scope. The following proposals require separate review.
+and same-format revision for standalone Markdown, PDF and TXT, and guarded
+HTML and HTM creation and same-extension revision. The following proposals
+require separate review.
 The [coordination report](coordination-26-09-status.md) records the observed
 native requests, identity changes and hashes.
 
@@ -105,11 +106,164 @@ Proposed guards and required ownership decisions:
 | Replacement | Explicit replacement intent. Enumerate each expected unlink/relink, the known canonical name and prior history for the owner and every peer, and all collision/reclaim targets. Refuse when the complete cascade cannot be established through supported reads. | Verify every old/new link, document identity or planned creation, file/history preservation for each peer, owner bytes and actor. |
 | Format transition | Explicit transition intent and approved old and new format. Begin with one unshared document if authorized. Bind canonical identity, old file extension/hash, new artifact hash and exactly one association. HTML normalization would also require the contract above. | Same identity, verified old download, expected new kind/extension and bytes, new revision, link and actor. |
 
-Dependency: obtain an explicit decision on allowable shared/replacement and
-format-transition scopes and authority. A supported preview of replacement
-side effects is needed where the mapper cannot enumerate the native cascade
-from public observations. Existing GETs are observations without an atomic
-expected-state guard. The owning teams must decide whether a reviewed,
-bounded write may use that race-prone native form or requires a native
-conditional write. Qualification on fictional fixtures does not settle that
-decision. The existing mapper keeps all three paths outside its write scope.
+## Decision request
+
+Assign the Datatracker owner and mapper one opt-in guarded **TXT-to-PDF
+revision** of an existing unshared Minutes document. Use one scheduled,
+active session where the Document and association belong to the route
+session's group. Preserve the Document ID, canonical name, existing
+association ID and the revisioned TXT download. Advance exactly one
+revision, point the current unversioned Minutes link at the PDF, and record
+the authenticated Person for the new PDF. Require
+explicit format-transition intent in review and confirmation. Keep the
+standalone same-extension v1 contract and existing browser form behavior.
+
+This increment uses the existing group material-manager or Secretariat
+permission, cutoff handling and storage profile. It needs no new role,
+cross-group approval rule or replacement cascade. The native TXT-to-PDF
+effect was already observed in the TODO 025 fictional fixture. This proposal
+adds native conditional execution and independent recovery in that same
+bounded scope. Other format pairs can be considered with their own
+normalization and exact download evidence.
+
+After that proof, consider a same-format shared PDF revision within one
+meeting and one owning group. Require native permission for every affected
+session and explicitly review every link. Consider replacement separately
+because the native operation can create copies and relink peers. For any
+cross-group case the owners must decide whether it stays unavailable or an
+existing actor with authority for every affected owner may execute it. Any
+delegated or separate group approval workflow is a team policy decision. No
+new role or approval workflow is needed for the first increment.
+
+## Native effects and permission boundary at `608c56add`
+
+The guarded v1 `minutes_guard.permitted_session` requires an authenticated
+Person, the matching meeting/session and configured origin,
+`Session.can_manage_materials`, the material cutoff with its Secretariat
+exception, and a session that is neither cancelled nor rescheduled.
+`Session.can_manage_materials` delegates to the session group's existing
+`GroupFeatures.matman_roles` or Secretariat permission. Require scheduled
+target state and existing document/association authority as part of the
+review. Reevaluate these checks for each affected session in any broader
+operation and compare each document's actual owning group. Keep the more
+restrictive same-group requirement for the initial shared and replacement
+proposals.
+
+| Operation | Native mutation and complete effect set |
+| --- | --- |
+| Single-session format change | `save_session_minutes_revision` reuses the linked document and its name when `replace=False`, increments the revision, writes the file with the selected extension and adds the actual Person's revision event. `link_material_to_sessions` advances the existing association. Require the target's sole association and an absent next revision file/blob. The old revision and its URL remain available. |
+| Shared same-format revision | `link_material_to_sessions` advances every non-deleted, already-linked session in the meeting even with `apply_to_sessions` empty. Explicit extra sessions can displace another Minutes link. The guarded proposal must enumerate all associations, including rows native code would skip, then refuse if any is deleted, inactive, stale, duplicated, foreign to the group/meeting, or would require unlinking another document. For an eligible shared revision, every existing association ID advances to the same new revision. |
+| Replacement | `save_session_minutes_revision` may allocate the selected session's canonical document or reuse an existing canonical name. `reclaim_material_name` can copy the old bytes into peer canonical documents, increment their revisions, add copy/history events, advance their existing links and relink or remove redundant source associations. A candidate already shared may trigger recursive reclamation. The routine can also leave peers linked if the old bytes are missing, and can include inactive peers. A guarded operation must refuse such partial or out-of-scope outcomes. |
+
+The ordinary `upload_session_minutes` POST checks authority on the route
+session. Form readability and the submitted checkbox list therefore do not
+establish authority over every affected owner or session. Use the existing
+native authorization checks for the complete effects set, with deterministic
+locking, both at preview and immediately before mutation. Reuse
+`lock_minutes_meeting` on both guarded and ordinary writes. Audit additional
+writers of the affected rows and material namespace, and keep scope closed
+where a competing writer can bypass the expected-state check. The guarded
+v1 code and ordinary Minutes POST share this lock already. The bounded
+proposal retains the qualified local material-serving and storage profile.
+Cross-meeting effects would require a wider lock and authority design.
+
+## Reviewed effects and recovery contract
+
+Use a versioned extension with an explicit operation discriminator. A
+current v1 client continues using its current strict response shapes. An
+extension-aware client requires a matching operation and supported response
+version before using a preview. Agree on the route/version negotiation with
+the Datatracker owner. Retain the existing origin, loopback client, CSRF,
+authentication and confirmation boundaries.
+
+1. **Immutable before evidence.** Bind the original private upload and
+   impact-plan hashes, input filename, declared MIME, byte count and digest,
+   actual Person, configured origin, stable meeting ID/number, and explicit
+   operation. For each affected document bind type, canonical ID and name,
+   active state, owning group, revision, revision-event ID and actor, old
+   representation media type/extension/digest/size and revisioned download
+   route. Include all associations ordered by ID with document ID, link ID,
+   linked revision, session ID, meeting and group IDs, and scheduled state.
+   Identify affected canonical destinations and prove their current identity
+   or absence, including the next file/blob path. Record the validator and
+   native storage profile used. Use explicit absence and fail on truncated
+   or contradictory inventories. The existing GET-only `impact-plan` remains
+   observational evidence and cannot authorize a POST.
+2. **Expected effects.** Return deterministic document and link changes in
+   the explicit preview. Bind expected revisions, destination routes,
+   preserved identity or planned creation, expected event type and actual
+   actor, old file/history preservation, and original and native-produced
+   artifact fingerprints separately. For the TXT-to-PDF increment two rows
+   change in the reviewed document/link graph. The document advances
+   to the PDF revision and the existing link advances with it. Include the
+   expected PDF revision event. For a shared revision each enumerated link
+   must advance and none may be added, deleted, or relinked. A bounded
+   replacement should describe the exact peer link moves, destination
+   documents and original content for each copy. Bind newly allocated IDs
+   in the eventual receipt and verify them against previewed, previously
+   absent names and owner/session keys. Keep the binding and expiry out of
+   the saved review and journal.
+3. **Conditional execution.** The mapper requires separate explicit preview
+   and upload confirmation. Renew the preview and compare all non-secret
+   review fields. Durably arm the existing one-attempt guard. Datatracker
+   independently rechecks the full graph, affected owners and permissions,
+   destinations, old bytes, source bytes and expected normalized output
+   under the shared lock. Apply only the reviewed changes. Mismatches are
+   versioned pre-mutation refusals. File/blob/row failures need the existing
+   exclusive staged publication and rollback guarantees in the supported
+   profile. A replacement implementation must extend that protection to
+   each copy before enabling it. Ambiguous transport or storage outcomes
+   keep the durable attempt uncertain.
+4. **GET-only reconciliation.** Read the complete authorized after-state
+   and revision events, verify preserved identities or approved new IDs,
+   compare every link and owner, and fetch the old and new revisioned bytes
+   with explicit media and identity encoding. For replacement also verify
+   every peer's preserved content and the intended unlink/relink. Require
+   the same actor and reviewed output. Verify current unversioned resolution
+   selects the new PDF on the format-transition path. Unavailable state,
+   changed association, wrong bytes or a second writer leaves the
+   historical attempt unresolved. There is no automatic retry. Keep earlier
+   verified evidence if a later observation differs.
+
+For replacement, the smallest reviewable experiment is one owner session and
+one active same-group peer, an unambiguous source document named for the
+owner, and a peer copy name that is absent. Preview the peer name, owner,
+source bytes and destination revision `00`, and preserve the owner's original
+document and link while moving the peer's existing association to that copy.
+Refuse another canonical collision, missing old bytes, inactive peer,
+recursion or any unexpected owner, document or link. A later recursive version
+would require tracing and locking the complete transitive set and proving
+recovery of every file, event and association. The current bounded
+GET-only namespace candidates do not provide that guarantee.
+
+## Disposable acceptance
+
+Run the authorized native increment and mapper against pinned Git archives
+and separate local `jjparallel-map` database, material and container state.
+Record actor, native request status, exact document/link IDs and old/new
+download fingerprints, native storage hashes and cleanup. Retain the
+existing standalone proof and exercise compatibility of the versioned CLI
+and native browser form without repeating unrelated passing gates.
+
+- **Format change first.** Start with one fictional TXT revision and one
+  link. Preview and upload PDF with explicit transition confirmation. Verify
+  canonical ID/name, owner and association unchanged, exact TXT download,
+   exact PDF in storage and on GET including current unversioned resolution,
+   and a single revision event by the actual Person. Include an unconfirmed
+   operation, wrong extension/source, expired
+  binding, stale revision/association, occupied next destination and missing
+  upload authority. A trusted native refusal must preserve rows and bytes.
+- **Concurrency and recovery.** Race an ordinary write and the guarded
+  submission with the same reviewed before-state. Verify that a competing
+  mutation causes stale refusal before side effects. Test another guarded
+  attempt, an obstruction or storage failure, and a committed response lost
+  after native success. Confirm the mapper can reconcile via authenticated
+  GETs with the old and new bytes and never issues a second write.
+- **Shared and replacement follow-through.** If separately assigned, test
+  an authorized two-link shared PDF update and a denied peer, a link added
+  after preview, an inactive/deleted or foreign peer, duplicate or competing
+  Minutes links, and a complete no-partial-effects refusal. For replacement
+  test the bounded absent peer destination, a competing allocation,
+  unavailable original content, a recursive collision refused, and a
+  failed copy preserving every original link and file. After a committed
+  response loss verify each peer and owner using only GETs.
