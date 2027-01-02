@@ -1,4 +1,4 @@
-# 034 - Decide bounded one-peer PDF replacement
+# 034 - Implement bounded one-peer PDF replacement
 
 - [x] Inspect the native ordinary replacement, shared writer and storage
   paths at `7ef65eb38` and record the exact effects and limits.
@@ -6,6 +6,11 @@
   destination absence, exclusive writes, rollback and GET-only recovery.
 - [x] Record JJ's separate-document requirement and add acceptance for
   independent later owner and peer revisions and retained copy provenance.
-- [ ] Authorize the bounded operation and assign the native and mapper work.
+- [x] Obtain JJ's authorization for the bounded split and assign work to
+  the native and mapper owners. Document limitations in each project's README.
+- [x] Implement the mapper v4 paths with independently confirmed preview
+  and submit, durable attempt protection, and joint GET-only reconciliation.
+- [ ] Qualify the compiled CLI against the exact native source, including
+  committed-response loss, history, and later edit isolation in both directions.
 
 [Decision and acceptance criteria](../docs/minutes-one-peer-replacement.md).

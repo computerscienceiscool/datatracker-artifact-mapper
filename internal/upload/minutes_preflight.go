@@ -23,8 +23,8 @@ import (
 )
 
 type MinutesPreflightOptions struct {
-	Plan, CookieJar, OutputDir, FormatTransition string
-	SharedRevision                               bool
+	Plan, CookieJar, OutputDir, FormatTransition, ReplacementPeer string
+	SharedRevision                                                bool
 }
 
 const txtToPDFOption = "txt-to-pdf"
@@ -47,6 +47,7 @@ type MinutesPreflight struct {
 	Operation               string                 `json:"operation"`
 	FormatTransition        string                 `json:"format_transition,omitempty"`
 	SharedRevision          bool                   `json:"shared_revision,omitempty"`
+	ReplacementPeer         string                 `json:"replacement_peer_session_id,omitempty"`
 	Plan                    minutes.FileBinding    `json:"plan"`
 	Input                   MinutesUploadInput     `json:"input"`
 	Current                 *MinutesCurrent        `json:"current_minutes"`
@@ -222,17 +223,30 @@ func minutesSharedPDFScope(p MinutesUploadPlan) error {
 
 func minutesPreflightWriteScope(p MinutesUploadPlan, o MinutesPreflightOptions) error {
 	switch {
-	case o.FormatTransition != "" && o.SharedRevision:
+	case o.FormatTransition != "" && o.SharedRevision || o.ReplacementPeer != "" && (o.FormatTransition != "" || o.SharedRevision):
 		return errors.New("select one guarded Minutes operation")
 	case o.FormatTransition != "":
 		return minutesTransitionScope(p, o.FormatTransition)
 	case o.SharedRevision:
 		return minutesSharedPDFScope(p)
+	case o.ReplacementPeer != "":
+		return minutesReplacementScope(p, o.ReplacementPeer)
 	case p.PublishFormat != "markdown":
 		return minutesWriteScope(p)
 	default:
 		return nil
 	}
+}
+
+func minutesReplacementScope(p MinutesUploadPlan, peer string) error {
+	if err := minutesSharedPDFScope(p); err != nil {
+		return err
+	}
+	if len(p.Current.Links) != 2 || peer == p.Input.Target.Session || !positiveID.MatchString(peer) ||
+		(p.Current.Links[0].Session != peer && p.Current.Links[1].Session != peer) {
+		return errors.New("replacement requires exactly the owner and the explicitly named existing peer session")
+	}
+	return nil
 }
 
 func nodeText(n *html.Node) string {
@@ -474,8 +488,8 @@ func PreflightMinutes(o MinutesPreflightOptions) (receiptPath, reportPath string
 	if err != nil || !reflect.DeepEqual(p, fresh) || freshBinding != binding {
 		return "", "", errors.New("saved Minutes plan or provenance changed during preflight")
 	}
-	implemented := !guardedOnlyFormat(p.PublishFormat) && o.FormatTransition == "" && !o.SharedRevision
-	r := MinutesPreflight{SchemaVersion: 1, Operation: "minutes-authenticated-preflight", FormatTransition: o.FormatTransition, SharedRevision: o.SharedRevision, Plan: binding, Input: p.Input, Current: current, Actor: actor, Form: form, Authenticated: true, ActorVerified: true, PermissionsChecked: true, UploadImplemented: implemented, CheckedAt: time.Now().UTC().Format(time.RFC3339Nano), Blockers: []string{}}
+	implemented := !guardedOnlyFormat(p.PublishFormat) && o.FormatTransition == "" && !o.SharedRevision && o.ReplacementPeer == ""
+	r := MinutesPreflight{SchemaVersion: 1, Operation: "minutes-authenticated-preflight", FormatTransition: o.FormatTransition, SharedRevision: o.SharedRevision, ReplacementPeer: o.ReplacementPeer, Plan: binding, Input: p.Input, Current: current, Actor: actor, Form: form, Authenticated: true, ActorVerified: true, PermissionsChecked: true, UploadImplemented: implemented, CheckedAt: time.Now().UTC().Format(time.RFC3339Nano), Blockers: []string{}}
 	r.Blockers = minutesPreflightBlockers(p, r)
 	data, err := json.MarshalIndent(r, "", "  ")
 	if err != nil {
@@ -488,6 +502,9 @@ func PreflightMinutes(o MinutesPreflightOptions) (receiptPath, reportPath string
 	}
 	if r.SharedRevision {
 		report += "Requested shared PDF revision. Native shared preview must check every existing linked session before explicit confirmation.\n\n"
+	}
+	if r.ReplacementPeer != "" {
+		report += fmt.Sprintf("Requested PDF replacement with peer session %s. Native v4 preview must verify both sessions and the unused peer destination.\n\n", r.ReplacementPeer)
 	}
 	report += "## Remaining blockers\n\n"
 	for _, b := range r.Blockers {

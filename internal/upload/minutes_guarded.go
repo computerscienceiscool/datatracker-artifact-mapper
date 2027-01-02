@@ -15,19 +15,21 @@ import (
 )
 
 type GuardedMinutesOptions struct {
-	Preflight, Preview, Plan, CookieJar, OutputDir    string
-	Confirm, ConfirmTransition, ConfirmSharedRevision bool
+	Preflight, Preview, Plan, CookieJar, OutputDir                        string
+	Confirm, ConfirmTransition, ConfirmSharedRevision, ConfirmReplacement bool
 }
 
 type guardedMinutesPreview struct {
-	SchemaVersion int                             `json:"schema_version"`
-	Operation     string                          `json:"operation"`
-	Plan          minutes.FileBinding             `json:"plan"`
-	Preflight     minutes.FileBinding             `json:"preflight"`
-	Review        minutesguard.Review             `json:"review"`
-	Effects       *minutesguard.TransitionEffects `json:"effects,omitempty"`
-	SharedEffects *minutesguard.SharedEffects     `json:"shared_effects,omitempty"`
-	TeamApproved  bool                            `json:"team_approval_verified"`
+	SchemaVersion      int                              `json:"schema_version"`
+	Operation          string                           `json:"operation"`
+	Plan               minutes.FileBinding              `json:"plan"`
+	Preflight          minutes.FileBinding              `json:"preflight"`
+	Review             minutesguard.Review              `json:"review"`
+	Effects            *minutesguard.TransitionEffects  `json:"effects,omitempty"`
+	SharedEffects      *minutesguard.SharedEffects      `json:"shared_effects,omitempty"`
+	ReplacementPeer    *minutesguard.State              `json:"replacement_peer_state,omitempty"`
+	ReplacementEffects *minutesguard.ReplacementEffects `json:"replacement_effects,omitempty"`
+	TeamApproved       bool                             `json:"team_approval_verified"`
 }
 
 func (p guardedMinutesPreview) transitionReview() minutesguard.TransitionReview {
@@ -38,18 +40,24 @@ func (p guardedMinutesPreview) sharedReview() minutesguard.SharedReview {
 	return minutesguard.SharedReview{Review: p.Review, Effects: *p.SharedEffects}
 }
 
+func (p guardedMinutesPreview) replacementReview() minutesguard.ReplacementReview {
+	return minutesguard.ReplacementReview{Review: p.Review, PeerState: *p.ReplacementPeer, Effects: *p.ReplacementEffects}
+}
+
 type guardedMinutesAttempt struct {
-	SchemaVersion       int                 `json:"schema_version"`
-	Operation           string              `json:"operation"`
-	Plan                minutes.FileBinding `json:"plan"`
-	Preview             minutes.FileBinding `json:"preview"`
-	StartedAt           string              `json:"started_at"`
-	State               string              `json:"state"`
-	PostMayHaveOccurred bool                `json:"post_may_have_occurred"`
-	HTTPStatus          int                 `json:"http_status,omitempty"`
-	Code                string              `json:"code,omitempty"`
-	Reported            *minutesguard.State `json:"reported_state,omitempty"`
-	Verified            *minutesguard.State `json:"verified_state,omitempty"`
+	SchemaVersion       int                            `json:"schema_version"`
+	Operation           string                         `json:"operation"`
+	Plan                minutes.FileBinding            `json:"plan"`
+	Preview             minutes.FileBinding            `json:"preview"`
+	StartedAt           string                         `json:"started_at"`
+	State               string                         `json:"state"`
+	PostMayHaveOccurred bool                           `json:"post_may_have_occurred"`
+	HTTPStatus          int                            `json:"http_status,omitempty"`
+	Code                string                         `json:"code,omitempty"`
+	Reported            *minutesguard.State            `json:"reported_state,omitempty"`
+	Verified            *minutesguard.State            `json:"verified_state,omitempty"`
+	ReplacementReported *minutesguard.ReplacementState `json:"replacement_reported,omitempty"`
+	ReplacementVerified *minutesguard.ReplacementState `json:"replacement_verified,omitempty"`
 }
 
 type GuardedMinutesResult struct {
@@ -120,6 +128,8 @@ func (s *materialSession) guardedPreview(state minutesguard.State, source minute
 		build = minutesguard.TransitionPreviewRequest
 	case minutesguard.SharedPDFRevision:
 		build = minutesguard.SharedPreviewRequest
+	case minutesguard.PDFOnePeerReplacement:
+		build = minutesguard.ReplacementPreviewRequest
 	}
 	request, err := build(context.Background(), state, source, content, csrf)
 	if err != nil {
@@ -177,6 +187,8 @@ func PreviewGuardedMinutes(o GuardedMinutesOptions) (path string, err error) {
 		operation = minutesguard.TXTToPDF
 	} else if r.SharedRevision {
 		operation = minutesguard.SharedPDFRevision
+	} else if r.ReplacementPeer != "" {
+		operation = minutesguard.PDFOnePeerReplacement
 	}
 	response, err := s.guardedPreview(state, source, content, csrf, operation)
 	if err != nil {
@@ -196,6 +208,12 @@ func PreviewGuardedMinutes(o GuardedMinutesOptions) (path string, err error) {
 			return "", err
 		}
 		preview.Review, preview.SharedEffects = review.Review, &review.Effects
+	case minutesguard.PDFOnePeerReplacement:
+		review, err := minutesguard.ReadReplacementPreview(response, state, source, r.ReplacementPeer, time.Now().UTC())
+		if err != nil {
+			return "", err
+		}
+		preview.Review, preview.ReplacementPeer, preview.ReplacementEffects = review.Review, &review.PeerState, &review.Effects
 	default:
 		preview.Review, err = minutesguard.ReadPreview(response, state, source, p.ProposedAction, time.Now().UTC())
 		if err != nil {
@@ -223,7 +241,15 @@ func readGuardedMinutesPreview(path string) (guardedMinutesPreview, minutes.File
 		!guardedStateMatchesPlan(preview.Review.State, p, r.Actor) {
 		return preview, binding, r, p, errors.New("guarded preview does not match its retained preflight and upload plan")
 	}
-	if r.FormatTransition != "" {
+	hasReplacement := preview.ReplacementPeer != nil || preview.ReplacementEffects != nil
+	if r.ReplacementPeer != "" {
+		if preview.ReplacementPeer == nil || preview.ReplacementEffects == nil || preview.Effects != nil || preview.SharedEffects != nil ||
+			minutesguard.ValidateReplacementReview(preview.replacementReview(), r.ReplacementPeer) != nil {
+			return preview, binding, r, p, errors.New("guarded preview lacks the complete reviewed one-peer PDF replacement effects")
+		}
+	} else if hasReplacement {
+		return preview, binding, r, p, errors.New("guarded preview contains unrequested replacement effects")
+	} else if r.FormatTransition != "" {
 		if preview.Effects == nil || preview.SharedEffects != nil || minutesguard.ValidateTransitionReview(preview.transitionReview()) != nil {
 			return preview, binding, r, p, errors.New("guarded preview lacks the reviewed TXT-to-PDF transition effects")
 		}
@@ -255,6 +281,10 @@ func SubmitGuardedMinutes(o GuardedMinutesOptions) (GuardedMinutesResult, error)
 	shared := preview.SharedEffects != nil
 	if shared != o.ConfirmSharedRevision {
 		return GuardedMinutesResult{}, errors.New("--confirm-shared-revision is required for a shared PDF preview and applies only to that operation")
+	}
+	replacement := preview.ReplacementEffects != nil
+	if replacement != o.ConfirmReplacement {
+		return GuardedMinutesResult{}, errors.New("--confirm-replacement is required for a one-peer PDF replacement and applies only to that operation")
 	}
 	dir := filepath.Dir(preview.Plan.Path)
 	lock, err := lockMinutesIntent(dir)
@@ -292,6 +322,8 @@ func SubmitGuardedMinutes(o GuardedMinutesOptions) (GuardedMinutesResult, error)
 		request, err = minutesguard.TransitionSubmissionRequest(context.Background(), preview.transitionReview(), response, content, csrf, time.Now().UTC())
 	case shared:
 		request, err = minutesguard.SharedSubmissionRequest(context.Background(), preview.sharedReview(), response, content, csrf, time.Now().UTC())
+	case replacement:
+		request, err = minutesguard.ReplacementSubmissionRequest(context.Background(), preview.replacementReview(), response, content, csrf, time.Now().UTC())
 	default:
 		request, err = minutesguard.SubmissionRequest(context.Background(), preview.Review, response, content, csrf, time.Now().UTC())
 	}
@@ -316,6 +348,9 @@ func SubmitGuardedMinutes(o GuardedMinutesOptions) (GuardedMinutesResult, error)
 			observed = minutesguard.ClassifyTransitionSubmission(response, preview.transitionReview())
 		case shared:
 			observed = minutesguard.ClassifySharedSubmission(response, preview.sharedReview())
+		case replacement:
+			result := minutesguard.ClassifyReplacementSubmission(response, preview.replacementReview())
+			observed, attempt.ReplacementReported = result.SubmissionObservation, result.Replacement
 		default:
 			observed = minutesguard.ClassifySubmission(response, preview.Review)
 		}
@@ -349,6 +384,8 @@ func ReconcileGuardedMinutes(o GuardedMinutesOptions) (GuardedMinutesResult, err
 	_, timeErr := time.Parse(time.RFC3339Nano, attempt.StartedAt)
 	if err != nil || timeErr != nil || attempt.SchemaVersion != 1 || attempt.Operation != "minutes-guarded-attempt" ||
 		attempt.Plan != plan || preview.Plan != plan || attempt.Preview != binding || !attempt.PostMayHaveOccurred ||
+		(preview.ReplacementEffects == nil && (attempt.ReplacementReported != nil || attempt.ReplacementVerified != nil)) ||
+		(preview.ReplacementEffects != nil && (attempt.Reported != nil || attempt.Verified != nil)) ||
 		(attempt.State != "uncertain" && attempt.State != "verified" && attempt.State != "pre_mutation_refusal") {
 		return GuardedMinutesResult{}, errors.New("guarded attempt does not match its original plan and preview")
 	}
@@ -363,14 +400,22 @@ func ReconcileGuardedMinutes(o GuardedMinutesOptions) (GuardedMinutesResult, err
 func finishGuardedMinutes(s *materialSession, p MinutesUploadPlan, actor MinutesActor, preview guardedMinutesPreview, path string, attempt guardedMinutesAttempt) (GuardedMinutesResult, error) {
 	var verificationErr error
 	if attempt.State != "pre_mutation_refusal" {
-		state, err := s.verifyGuardedMinutes(p, actor, preview, attempt.Reported)
-		verificationErr = err
 		attempt.State = "uncertain"
-		if err == nil {
-			attempt.State = "verified"
-			if attempt.Verified == nil {
+		if preview.ReplacementEffects != nil {
+			state, err := s.verifyGuardedReplacement(actor, preview.replacementReview(), attempt.ReplacementReported)
+			verificationErr = err
+			if err == nil && attempt.ReplacementVerified == nil {
+				attempt.ReplacementVerified = &state
+			}
+		} else {
+			state, err := s.verifyGuardedMinutes(p, actor, preview, attempt.Reported)
+			verificationErr = err
+			if err == nil && attempt.Verified == nil {
 				attempt.Verified = &state
 			}
+		}
+		if verificationErr == nil {
+			attempt.State = "verified"
 		}
 	}
 	result := GuardedMinutesResult{AttemptPath: path, State: attempt.State}
@@ -386,6 +431,63 @@ func finishGuardedMinutes(s *materialSession, p MinutesUploadPlan, actor Minutes
 	default:
 		return result, fmt.Errorf("guarded Minutes outcome remains uncertain; use guarded-reconcile and never repeat the POST: %w", verificationErr)
 	}
+}
+
+func (s *materialSession) verifyGuardedReplacement(actor MinutesActor, review minutesguard.ReplacementReview, reported *minutesguard.ReplacementState) (minutesguard.ReplacementState, error) {
+	var empty minutesguard.ReplacementState
+	actual, err := s.minutesActor()
+	if err != nil || actual != actor {
+		return empty, errors.New("signed-in actor differs from the reviewed replacement actor")
+	}
+	identity, err := s.checkTarget()
+	if err != nil {
+		return empty, err
+	}
+	target := minutesguard.Target{Origin: identity.BaseURL, GroupID: identity.groupID, Group: identity.Group,
+		MeetingID: identity.meetingID, Meeting: identity.Meeting, SessionID: identity.Session}
+	if target != review.State.Target {
+		return empty, errors.New("replacement target differs from the reviewed owner session")
+	}
+	observe := func() (minutesguard.ReplacementState, error) {
+		request, err := minutesguard.ReplacementStateRequest(context.Background(), target, review.PeerState.Target.SessionID)
+		if err != nil {
+			return empty, err
+		}
+		response, err := s.client.Do(request)
+		if err != nil {
+			return empty, errors.New("joint Minutes replacement state request failed")
+		}
+		return minutesguard.ReadReplacementCommit(response, review)
+	}
+	state, err := observe()
+	if err != nil {
+		return empty, err
+	}
+	if reported != nil && !reflect.DeepEqual(*reported, state) {
+		return empty, errors.New("observed replacement disagrees with the native commit receipt")
+	}
+	materials, err := minutesguard.ReplacementMaterials(review, state)
+	if err != nil {
+		return empty, err
+	}
+	for _, material := range materials {
+		request, err := material.Request(context.Background())
+		if err != nil {
+			return empty, err
+		}
+		response, err := s.client.Do(request)
+		if err != nil {
+			return empty, errors.New("reviewed replacement PDF download failed")
+		}
+		if err = material.Verify(response); err != nil {
+			return empty, err
+		}
+	}
+	after, err := observe()
+	if err != nil || !reflect.DeepEqual(after, state) {
+		return empty, errors.New("joint replacement state changed while verifying the PDF downloads")
+	}
+	return state, nil
 }
 
 func (s *materialSession) verifyGuardedMinutes(p MinutesUploadPlan, actor MinutesActor, preview guardedMinutesPreview, reported *minutesguard.State) (minutesguard.State, error) {

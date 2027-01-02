@@ -27,7 +27,7 @@ from django.urls import reverse
 from ietf.doc.models import Document, NewRevisionDocEvent
 from ietf.doc.storage_utils import retrieve_bytes
 from ietf.group.factories import GroupFactory, RoleFactory
-from ietf.meeting.factories import SessionFactory
+from ietf.meeting.factories import SessionFactory, TimeSlotFactory
 from ietf.meeting.models import SessionPresentation
 from ietf.person.factories import PersonFactory
 from ietf.utils.test_data import make_immutable_base_data
@@ -283,6 +283,17 @@ def main():
             second_session = SessionFactory(id=260923, group=group, meeting=session.meeting)
             loss = guarded_probe.GuardedLoss(application, session, submit_suffix="/shared-revision")
             application = loss
+        elif mode == "one-peer-replacement":
+            import guarded_probe
+            import replacement_probe
+            second_session = SessionFactory(id=260923, group=group, meeting=session.meeting)
+            owner_time = session.official_timeslotassignment().timeslot.time
+            assignment = second_session.official_timeslotassignment()
+            assignment.timeslot = TimeSlotFactory(meeting=session.meeting, time=owner_time + datetime.timedelta(hours=3))
+            assignment.save(update_fields=["timeslot"])
+            loss = guarded_probe.GuardedLoss(application, session, submit_suffix="/replacement",
+                                             state_suffix="/replacement/state")
+            application = loss
         report["actor"] = {"person_id": chair.pk, "name": chair.name, "fixture_role": "chair"}
         fixture_client = Client()
         fixture_client.force_login(chair.user)
@@ -291,7 +302,7 @@ def main():
             signed_in.cookies.set(settings.SESSION_COOKIE_NAME,
                                   fixture_client.cookies[settings.SESSION_COOKIE_NAME].value,
                                   domain="127.0.0.1", path="/")
-            server_class = ConcurrentFixtureServer if mode in ("guarded", "transition", "guard-locks", "shared-pdf") else WSGIServer
+            server_class = ConcurrentFixtureServer if mode in ("guarded", "transition", "guard-locks", "shared-pdf", "one-peer-replacement") else WSGIServer
             with make_server("127.0.0.1", 18746, observe(application), server_class=server_class,
                              handler_class=QuietHandler) as server:
                 worker = threading.Thread(target=server.serve_forever)
@@ -320,6 +331,10 @@ def main():
                         guard_locks_probe.qualify(report, check, signed_in, chair, session, second_session)
                     elif mode == "shared-pdf":
                         shared_pdf_probe.qualify(
+                            report, check, TRAFFIC, signed_in, fixture_client, chair, session, second_session, loss,
+                        )
+                    elif mode == "one-peer-replacement":
+                        replacement_probe.qualify(
                             report, check, TRAFFIC, signed_in, fixture_client, chair, session, second_session, loss,
                         )
                     else:

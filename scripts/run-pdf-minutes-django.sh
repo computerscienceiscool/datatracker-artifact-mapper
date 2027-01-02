@@ -9,10 +9,13 @@ revision=${DTMAP_DATATRACKER_REVISION:-dc80ea9dd0847da0eedc375bed22884a6439379f}
 [[ $(git -C "$source_repo" rev-parse --verify "$revision^{commit}") == "$revision" ]]
 binary=$(realpath -- "${1:?Pass a freshly built dtmap binary}")
 mode=${2:-native}
-[[ $mode == native || $mode == adapter || $mode == native-formats || $mode == adapter-formats || $mode == impact || $mode == guarded || $mode == transition || $mode == guard-locks || $mode == shared-pdf ]]
+[[ $mode == native || $mode == adapter || $mode == native-formats || $mode == adapter-formats || $mode == impact || $mode == guarded || $mode == transition || $mode == guard-locks || $mode == shared-pdf || $mode == one-peer-replacement ]]
 if [[ $mode == guarded || $mode == transition || $mode == guard-locks || $mode == shared-pdf ]]; then
     : "${DTMAP_DATATRACKER_REVISION:?Pass the full implemented guarded Minutes commit explicitly}"
     command -v pandoc >/dev/null
+fi
+if [[ $mode == one-peer-replacement ]]; then
+    : "${DTMAP_DATATRACKER_REVISION:?Pass the full implemented one-peer replacement commit explicitly}"
 fi
 app_image=$(docker image inspect -f '{{.Id}}' "${DTMAP_APP_IMAGE:-datatracker-app:latest}")
 pg_image=$(docker image inspect -f '{{.Id}}' "${DTMAP_POSTGRES_IMAGE:-postgres:17-alpine}")
@@ -55,7 +58,7 @@ fi
 if [[ $mode == impact ]]; then
     cp "$binary" "$runtime/proof/dtmap"
 fi
-if [[ $mode == guarded || $mode == transition || $mode == guard-locks || $mode == shared-pdf ]]; then
+if [[ $mode == guarded || $mode == transition || $mode == guard-locks || $mode == shared-pdf || $mode == one-peer-replacement ]]; then
     cp "$repo/scripts/probe-minutes-guarded.py" "$runtime/proof/guarded_probe.py"
     cp "$binary" "$runtime/proof/dtmap"
 fi
@@ -67,6 +70,9 @@ if [[ $mode == guard-locks ]]; then
 fi
 if [[ $mode == shared-pdf ]]; then
     cp "$repo/scripts/probe-minutes-shared-pdf.py" "$runtime/proof/shared_pdf_probe.py"
+fi
+if [[ $mode == one-peer-replacement ]]; then
+    cp "$repo/scripts/probe-minutes-one-peer-replacement.py" "$runtime/proof/replacement_probe.py"
 fi
 
 printf 'datatracker=%s app_image=%s postgres_image=%s\n' "$revision" "$app_image" "$pg_image" >&2
@@ -123,8 +129,8 @@ if [[ $mode == impact ]]; then
             --output-dir "$runtime/proof/prepared-impact-$case_id" >&2
     done
 fi
-if [[ $mode == adapter || $mode == adapter-formats || $mode == shared-pdf ]]; then
-    if [[ $mode != shared-pdf ]]; then
+if [[ $mode == adapter || $mode == adapter-formats || $mode == shared-pdf || $mode == one-peer-replacement ]]; then
+    if [[ $mode == adapter || $mode == adapter-formats ]]; then
         printf '%s\n' '{"source_name":"mcp-fictional","material_kind":"minutes","target":{"base_url":"http://127.0.0.1:18746","group":"map-pdf","meeting":"interim-2027-map-pdf-02","session":"260923"}}' >"$runtime/proof/map-lost.jsonl"
         "$binary" minutes plan --mcp-root "$runtime/proof/MCP" \
             --catalog "$runtime/proof/catalog/catalog.jsonl" --mapping "$runtime/proof/map-lost.jsonl" \
@@ -137,7 +143,7 @@ if [[ $mode == adapter || $mode == adapter-formats || $mode == shared-pdf ]]; th
     for case_id in first lost; do
         mapping=map.jsonl
         if [[ $case_id == lost ]]; then
-            [[ $mode != shared-pdf ]] || continue
+            [[ $mode == adapter || $mode == adapter-formats ]] || continue
             mapping=map-lost.jsonl
         fi
         "$binary" minutes plan --mcp-root "$runtime/proof/MCP-revised" \
@@ -145,6 +151,13 @@ if [[ $mode == adapter || $mode == adapter-formats || $mode == shared-pdf ]]; th
             --source-name mcp-fictional --minutes-format pdf --publish-minutes-format pdf \
             --output-dir "$runtime/proof/prepared-revised-$case_id" >&2
     done
+fi
+if [[ $mode == one-peer-replacement ]]; then
+    printf '%s\n' '{"source_name":"mcp-fictional","material_kind":"minutes","target":{"base_url":"http://127.0.0.1:18746","group":"map-pdf","meeting":"interim-2027-map-pdf-01","session":"260923"}}' >"$runtime/proof/map-replacement-peer.jsonl"
+    "$binary" minutes plan --mcp-root "$runtime/proof/MCP-revised" \
+        --catalog "$runtime/proof/catalog-revised/catalog.jsonl" --mapping "$runtime/proof/map-replacement-peer.jsonl" \
+        --source-name mcp-fictional --minutes-format pdf --publish-minutes-format pdf \
+        --output-dir "$runtime/proof/prepared-replacement-peer" >&2
 fi
 if [[ $mode == adapter-formats ]]; then
     command -v pandoc >/dev/null

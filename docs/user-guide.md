@@ -325,3 +325,40 @@ After an uncertain response, use `guarded-reconcile --plan
 /work/shared-plan/minutes-upload-plan.json` with the retained plan and preview.
 Recovery checks the full association set, actual revision actor, prior and
 new revisioned PDFs, and current PDF with authenticated GETs.
+
+## Bounded one-peer PDF replacement
+
+Use a prepared PDF mapped to the initiating session and a native v4
+replacement server on the supported local material-serving profile.
+Native qualification is tracked under [TODO 034](../TODO/034-guarded-one-peer-pdf-replacement.md).
+The initiating session and the selected peer must be separately scheduled,
+under one meeting and group, with one Minutes link each to the same PDF.
+The actor needs existing permission on both. The peer's canonical copy
+destination must be unused.
+
+```sh
+dtmap minutes upload-plan --minutes-plan /work/prepared-pdf/minutes-plan.json \
+  --publish-minutes-format pdf --output-dir /work/split-plan
+dtmap minutes preflight --plan /work/split-plan/minutes-upload-plan.json \
+  --replace-peer 12345 --output-dir /work/split-preflight
+dtmap minutes guarded-preview --preflight /work/split-preflight/minutes-preflight.json \
+  --output-dir /work/split-preview --confirm-preview
+```
+
+Review `replacement_effects`, the prior owner and peer states, both link
+IDs, the next owner revision, the new peer name, and the five PDF routes.
+Keep the source bundle, plan, preflight, preview and attempt journal
+available for verification.
+
+```sh
+dtmap minutes guarded-upload --preview /work/split-preview/minutes-guarded-preview.json \
+  --confirm-upload --confirm-replacement
+dtmap minutes guarded-reconcile --plan /work/split-plan/minutes-upload-plan.json
+```
+
+Use reconciliation after an uncertain response. It checks the same reviewed
+actor, the owner's retained identity and historical PDF, and the peer's new
+document identity, initial PDF and copy provenance. The two original
+association IDs remain. After a verified split, use a fresh standalone
+same-format workflow to edit either document independently. See
+[the scope and storage contract](minutes-one-peer-replacement.md).

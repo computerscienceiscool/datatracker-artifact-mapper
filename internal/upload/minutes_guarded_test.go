@@ -51,6 +51,7 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 	operation, submitRoute, version := action, route, 1
 	transition := action == "transition"
 	shared := action == "shared"
+	replacement := action == "replacement"
 	if action == "revise" {
 		materialMode += "-" + format
 	}
@@ -62,8 +63,11 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 		media, oldMedia = "application/pdf", "text/plain; charset=utf-8"
 		accept, oldAccept = "application/pdf", "text/plain"
 	}
-	if shared {
+	if shared || replacement {
 		materialMode, operation, submitRoute, version = "shared-pdf", minutesguard.SharedPDFRevision, route+"/shared-revision", 3
+		if replacement {
+			operation, submitRoute, version = minutesguard.PDFOnePeerReplacement, route+"/replacement", 4
+		}
 		content = []byte("%PDF-1.4\nFictional shared PDF")
 		old = []byte("%PDF-1.4\nOriginal fictional PDF\n")
 		normalized = content
@@ -75,6 +79,9 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 		o.FormatTransition = txtToPDFOption
 	}
 	o.SharedRevision = shared
+	if replacement {
+		o.ReplacementPeer = "42"
+	}
 	preflight, _, err := PreflightMinutes(o)
 	if err != nil {
 		t.Fatal(err)
@@ -84,7 +91,7 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 		t.Fatal(err)
 	}
 	f := &guardedHTTPFixture{
-		options: GuardedMinutesOptions{Plan: o.Plan, CookieJar: o.CookieJar, Confirm: true, ConfirmTransition: transition, ConfirmSharedRevision: shared},
+		options: GuardedMinutesOptions{Plan: o.Plan, CookieJar: o.CookieJar, Confirm: true, ConfirmTransition: transition, ConfirmSharedRevision: shared, ConfirmReplacement: replacement},
 		preview: GuardedMinutesOptions{Preflight: preflight, CookieJar: o.CookieJar, Confirm: true,
 			OutputDir: filepath.Join(filepath.Dir(o.OutputDir), "preview")},
 		legacy:   MinutesSubmitOptions{Preflight: preflight, CookieJar: o.CookieJar, Confirm: true},
@@ -103,7 +110,7 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 		state.Document = &minutesguard.Document{ID: "8", Name: name, OwnerGroupID: "3", Revision: rev, RevisionActorID: actor,
 			RevisionEventID: event, DownloadRoute: prefix + rev + output.Extension, Output: output}
 		state.Links = []minutesguard.Link{{ID: "9", SessionID: "41", OwnerGroupID: "3", Revision: rev}}
-		if shared {
+		if shared || replacement {
 			state.Links = append(state.Links, minutesguard.Link{ID: "10", SessionID: "42", OwnerGroupID: "3", Revision: rev})
 		}
 		return state
@@ -130,6 +137,27 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 			StorageProfile: "local-filesystem+blobdb", ScheduleFingerprint: strings.Repeat("a", 64), DestinationAbsent: true,
 			PreviousLinks: before.Links, NextLinks: after.Links}
 	}
+	var peerBefore minutesguard.State
+	var replacementEffects minutesguard.ReplacementEffects
+	var replacementAfter minutesguard.ReplacementState
+	if replacement {
+		peerBefore = before
+		peerBefore.Target.SessionID = "42"
+		peer := peerBefore
+		peerDocument := *before.Document
+		peerDocument.ID, peerDocument.Name, peerDocument.RevisionEventID, peerDocument.RevisionActorID = "12", name+"-peer", "102", "7"
+		peerDocument.DownloadRoute = "/meeting/fictional/materials/" + peerDocument.Name + "-00.pdf"
+		peer.Document, peer.CanonicalName, peer.Links = &peerDocument, peerDocument.Name, []minutesguard.Link{before.Links[1]}
+		after.Links = after.Links[:1]
+		replacementEffects = minutesguard.ReplacementEffects{DocumentID: before.Document.ID, NextRevision: p.NextRevision,
+			RevisionEventType: "new_revision", ActorID: "7", PreviousDownloadRoute: before.Document.DownloadRoute,
+			NewDownloadRoute: after.Document.DownloadRoute, CurrentDownloadRoute: currentRoute, PeerName: peerDocument.Name,
+			StorageProfile: "local-filesystem+blobdb", ScheduleFingerprint: strings.Repeat("a", 64), DestinationAbsent: true,
+			PreviousLinks: before.Links, OwnerLink: after.Links[0], PeerLink: peer.Links[0], PeerDownloadRoute: peerDocument.DownloadRoute,
+			PeerCurrentDownloadRoute: "/meeting/fictional/materials/" + peerDocument.Name}
+		replacementAfter = minutesguard.ReplacementState{State: after, PeerState: peer, Copy: &minutesguard.CopyProvenance{
+			EventID: "103", ActorID: "7", DocumentID: peerDocument.ID, Revision: "00", SourceDocumentID: before.Document.ID, SourceRevision: "00"}}
+	}
 	source := guardedMinutesSource(p)
 	journal := filepath.Join(filepath.Dir(o.Plan), minutesAttemptFile)
 	server.hook.Store(func(w http.ResponseWriter, r *http.Request) bool {
@@ -147,6 +175,19 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 			if err != nil || cookie.Value != fakeSession {
 				t.Error("guarded request did not use the target's login")
 			}
+		}
+		if replacement && r.URL.Path == submitRoute+"/state" {
+			checkLogin()
+			if r.Method != http.MethodGet || r.URL.RawQuery != "peer_session_id=42" {
+				t.Error("incorrect joint replacement state request")
+			}
+			if mode == "lost" || !f.committed.Load() {
+				http.Error(w, "unavailable", 503)
+				return true
+			}
+			writeJSON(200, map[string]any{"schema_version": 4, "code": "state", "state": replacementAfter.State,
+				"peer_state": replacementAfter.PeerState, "copy": replacementAfter.Copy})
+			return true
 		}
 		if r.URL.Path == route+"/state" {
 			checkLogin()
@@ -229,6 +270,17 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 					}
 					preview["effects"] = changed
 				}
+				if replacement {
+					if mode == "missing-v4" {
+						http.NotFound(w, r)
+						return true
+					}
+					changed := replacementEffects
+					if mode == "changed-copy" {
+						changed.DestinationAbsent = false
+					}
+					preview["peer_state"], preview["effects"] = peerBefore, changed
+				}
 				writeJSON(200, preview)
 				return true
 			}
@@ -273,6 +325,10 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 			if shared {
 				receipt["operation"], receipt["effects"] = operation, sharedEffects
 			}
+			if replacement {
+				receipt["code"], receipt["operation"], receipt["effects"] = "replaced", operation, replacementEffects
+				receipt["peer_state"], receipt["copy"] = replacementAfter.PeerState, replacementAfter.Copy
+			}
 			writeJSON(status, receipt)
 			return true
 		}
@@ -303,6 +359,13 @@ func newGuardedHTTPFixture(t *testing.T, format, action string) *guardedHTTPFixt
 					_, _ = w.Write(old)
 				} else {
 					_, _ = w.Write(normalized)
+				}
+			case replacementEffects.PeerDownloadRoute, replacementEffects.PeerCurrentDownloadRoute:
+				if mode == "wrong-peer-pdf" {
+					_, _ = w.Write(normalized)
+				} else {
+					f.oldReads.Add(1)
+					_, _ = w.Write(old)
 				}
 			default:
 				t.Error("unreviewed material route")
@@ -527,6 +590,59 @@ func TestGuardedSharedPDFRevisionHTTP(t *testing.T) {
 			}
 			if _, err = SubmitGuardedMinutes(f.options); err == nil || f.posts.Load() != 1 || f.previews.Load() != 2 {
 				t.Fatal("repeated shared revision made another preview or submit request")
+			}
+		})
+	}
+}
+
+func TestGuardedOnePeerReplacementHTTP(t *testing.T) {
+	for _, mode := range []string{"success", "missing-v4", "changed-copy", "wrong-peer-pdf", "lost", "forbidden-peer"} {
+		t.Run(mode, func(t *testing.T) {
+			f := newGuardedHTTPFixture(t, "pdf", "replacement")
+			if _, err := SubmitMinutes(f.legacy); err == nil {
+				t.Fatal("legacy upload accepted replacement")
+			}
+			if mode == "missing-v4" {
+				f.mode.Store(mode)
+				if path, err := PreviewGuardedMinutes(f.preview); err == nil || path != "" || f.previews.Load() != 1 || f.posts.Load() != 0 {
+					t.Fatal("missing replacement interface allowed a write")
+				}
+				return
+			}
+			f.review(t)
+			unconfirmed := f.options
+			unconfirmed.ConfirmReplacement, unconfirmed.ConfirmSharedRevision = false, true
+			if _, err := SubmitGuardedMinutes(unconfirmed); err == nil || f.previews.Load() != 1 || f.posts.Load() != 0 {
+				t.Fatal("shared confirmation authorized replacement")
+			}
+			f.mode.Store(mode)
+			result, err := SubmitGuardedMinutes(f.options)
+			switch mode {
+			case "success":
+				if err != nil || !result.Verified || f.oldReads.Load() != 3 || f.currentReads.Load() != 1 {
+					t.Fatalf("replacement did not verify all five downloads: %+v %v", result, err)
+				}
+			case "changed-copy":
+				if err == nil || result.AttemptPath != "" || f.posts.Load() != 0 {
+					t.Fatalf("occupied copy destination reached submission: %+v %v", result, err)
+				}
+				return
+			case "forbidden-peer":
+				if err == nil || result.State != "pre_mutation_refusal" || f.committed.Load() {
+					t.Fatalf("peer authority refusal did not remain definite: %+v %v", result, err)
+				}
+			case "wrong-peer-pdf", "lost":
+				if err == nil || result.State != "uncertain" || !f.committed.Load() {
+					t.Fatalf("unverified replacement did not retain uncertainty: %+v %v", result, err)
+				}
+				f.mode.Store("")
+				recovered, err := ReconcileGuardedMinutes(f.options)
+				if err != nil || !recovered.Verified || recovered.AttemptPath != result.AttemptPath || f.oldReads.Load() < 3 {
+					t.Fatalf("replacement did not reconcile both documents: %+v %v", recovered, err)
+				}
+			}
+			if _, err := SubmitGuardedMinutes(f.options); err == nil || f.posts.Load() != 1 || f.previews.Load() != 2 {
+				t.Fatal("repeat replacement issued another transfer or write")
 			}
 		})
 	}

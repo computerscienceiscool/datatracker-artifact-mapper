@@ -547,11 +547,38 @@ using native v2, preserving the canonical document, session link and old TXT.
 Native v3 adds guarded shared PDF revision across all existing links in one
 owning group and meeting. Use `preflight --shared-revision` and then
 `guarded-upload --confirm-upload --confirm-shared-revision` after the explicit
-guarded preview. Cross-group sharing, replacement and other format changes
-remain outside the supported write scope.
+guarded preview. Cross-group sharing and further format changes remain
+outside the supported write scope.
 [Shared PDF command sequence](docs/user-guide.md#guarded-shared-pdf-revision).
 See the [capability matrix](docs/artifact-capabilities.md) and
 [qualification evidence](docs/coordination-26-09-status.md).
+
+### Bounded one-peer PDF replacement
+
+The mapper's v4 replacement commands require a compatible Datatracker fork.
+Native qualification is tracked under TODO 034. The operation starts with
+exactly two scheduled sessions sharing one active PDF Minutes document in
+one meeting and owning group. The authenticated actor must have existing
+Minutes authority for both sessions. The initiating session must own the
+session-specific document and the peer's canonical copy name and storage
+destinations must be unused.
+
+Select the exact peer with `minutes preflight --replace-peer SESSION-ID`,
+run `minutes guarded-preview --confirm-preview`, review both effects, and
+submit with `minutes guarded-upload --confirm-upload --confirm-replacement`.
+The owner document keeps its ID and prior revisions. The peer keeps its
+session link and gets a separate document at revision `00` with the exact
+prior PDF and copy provenance. Later edits affect only their own document.
+The durable attempt journal permits one submission. After uncertainty,
+`minutes guarded-reconcile` uses authenticated GETs to verify both
+documents and all five bound PDF downloads.
+
+This requires the native v4 replacement routes, Linux loopback, local
+material serving and PostgreSQL. With BlobDB enabled, the involved rows
+must use the default database alias and replication must be off.
+Additional peers, reused names, collision repair, recursive replacement,
+cross-group or cross-meeting links, and other formats are unsupported.
+See the [command sequence](docs/user-guide.md#bounded-one-peer-pdf-replacement).
 
 For a broader operation, `dtmap minutes impact-plan --plan PATH --operation
 shared-revise|replace|format-change --output-dir NEW-DIRECTORY` reads native

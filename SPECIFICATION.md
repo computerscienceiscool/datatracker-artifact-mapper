@@ -28,8 +28,13 @@ previous TXT and both revisioned and unversioned PDF routes using GETs.
 Native v3 adds a same-group, same-meeting shared PDF revision covering the
 exact existing link set. It binds complete effects and schedule evidence,
 requires dedicated confirmation, and verifies all links and material routes
-through GET-only reconciliation. Replacement, cross-group scope and other
-format changes require separate decisions. See [the proof](docs/coordination-26-09-status.md)
+through GET-only reconciliation. TODO 034 implements the v4 mapper path for a
+bounded PDF split with one peer in the same group and meeting. It preserves
+the owner document and both association IDs, allocates a separate peer
+document with copy provenance, and verifies both documents and five bound
+PDF URLs with authenticated GETs. Native qualification is tracked in TODO
+034. Additional peers, cross-group scope and other format changes require
+separate decisions. See [the proof](docs/coordination-26-09-status.md)
 and [proposed broader guards](docs/minutes-broader-write-contract.md).
 
 **Historical implementation context:** The initial offline presentation planner is

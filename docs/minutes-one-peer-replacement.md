@@ -1,6 +1,6 @@
 # Decision on guarded one-peer PDF Minutes replacement
 
-Authorize the Datatracker and mapper owners to implement one guarded
+JJ authorized the Datatracker and mapper owners to implement one guarded
 replacement of an existing shared PDF covering exactly two scheduled
 sessions in one meeting and owning group. The initiating session must own
 the session-specific canonical Minutes document. Its document and link
@@ -63,7 +63,10 @@ unreviewed extra effects stay outside the decision.
 ## Preview, execution and recovery
 
 Use a dedicated v4 replacement operation with separate routes and signing
-salt. Negotiate exact wire fields with the native owner upon assignment.
+salt. The agreed operation is `pdf_one_peer_replacement`. The owner session
+provides `/minutes/replacement/preview` and `/minutes/replacement` for
+multipart POSTs, and `/minutes/replacement/state?peer_session_id=ID` for
+the joint GET. Only the guarded submit carries the preview binding.
 Keep guarded v1, v2 and v3 wire behavior unchanged. An authenticated
 explicit file preview binds the operating Person, target origin, source
 bytes, complete old owner/peer state, the schedule fingerprints of both
