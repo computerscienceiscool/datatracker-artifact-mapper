@@ -1,5 +1,7 @@
 # TODO index
 
+- [ ] 034 - Decide bounded one-peer PDF replacement in MAP-07. See [034-guarded-one-peer-pdf-replacement.md](034-guarded-one-peer-pdf-replacement.md).
+
 - [x] 033 - Qualify the guarded same-group shared PDF revision on native `7ef65eb38`. See [033-guarded-shared-pdf-revisions.md](033-guarded-shared-pdf-revisions.md).
 
 - [x] 032 - Verify guarded v1/v2 Minutes removal ordering and schedule drift on native `89db75436`. See [032-guarded-minutes-writer-ordering.md](032-guarded-minutes-writer-ordering.md).

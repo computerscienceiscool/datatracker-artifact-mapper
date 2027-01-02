@@ -14,7 +14,6 @@ original native effects. TODO 026 provides read-only impact evidence. TODO
   and current PDF resolution, explicit confirmation, stale refusal, one
   attempt, and GET-only recovery after native commit and lost response.
 - [x] Assign the [same-group shared PDF increment](../docs/minutes-broader-write-contract.md#decision-request-for-a-shared-pdf-revision). TODO 033 qualified it on the native v3 pin.
-- [ ] Decide bounded replacement follow-through and address cross-group
-  authority separately before enabling either wider scope.
+- [ ] Decide bounded replacement follow-through in [TODO 034](034-guarded-one-peer-pdf-replacement.md). Cross-group authority remains a separate decision.
 
 See [the decision and acceptance contract](../docs/minutes-broader-write-contract.md#decision-request).

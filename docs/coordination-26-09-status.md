@@ -23,10 +23,25 @@ TODOs 001–022 retain their recorded scopes.
 | MAP-04 | complete | The offline check passed against Workslides `e3367d9d81985572cde893c67d3bb2ce56016b2f`. Both changed-artifact cases failed with exit 2. Reuse the recipe if the producer contract changes. |
 | MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
 | MAP-06 | complete | [Local TODO 024](../TODO/024-initial-pdf-minutes-adapter.md) implements initial PDF creation only. The compiled adapter passed 35 native checks including a confirmed write and GET-only recovery. Use the documented review chain for eligible PDF plans. |
-| MAP-07 | needs decision | Single-session PDF revisions, TODO 026 read-only impact planning, TODO 031 guarded TXT-to-PDF, and TODO 032 lock/schedule correction are qualified. TODO 033 completed exact existing-link same-group/same-meeting shared PDF revisions on native `7ef65eb38`. Next decide whether to assign a bounded one-peer replacement with an absent peer canonical name. Recursive replacement, other transitions and cross-group authority are separate. |
+| MAP-07 | needs decision | Single-session PDF revisions, TODO 026 read-only impact planning, TODO 031 guarded TXT-to-PDF, and TODO 032 lock/schedule correction are qualified. TODO 033 completed same-group/same-meeting shared PDF revision on native `7ef65eb38`. [TODO 034](minutes-one-peer-replacement.md) asks whether to assign a bounded PDF replacement with one eligible peer and an unused canonical destination. Recursive replacement, other transitions and cross-group authority remain separate. |
 | MAP-08 | complete | TXT creation/revision qualified under TODO 025. TODO 030 verified native standalone HTML/HTM creation and same-extension revision on `608c56add`, including normalized storage and downloads, known no-write refusals, a concurrent ordinary writer and GET-only recovery after committed-response loss. Shared/replacement and cross-format execution remain MAP-07. |
 | MAP-09 | deferred | Central 155 needs the archive owner to supply and approve source-to-group/meeting/session mappings, privacy and publication decisions for archive content, and authority to adopt the reviewed artifacts. |
 | MAP-10 | deferred | The capture and hosting owners need to identify the provider and destination, and the authority for publishing or accessing restricted media. The mapper's recording-reference workflow is complete for its bounded scope. |
+
+### TODO 034 bounded one-peer PDF replacement decision
+
+Reviewed `7ef65eb385d896a3f5a39a875a772364bbcf07d5` and the earlier native
+fixture where the owner revision advanced and one peer association moved to
+a new PDF copy. Recommend authorizing one PDF-to-PDF replacement with the
+session-specific owner name, one eligible same-group peer and a completely
+unused peer canonical destination. Native preview and submission must each
+check both sessions' permissions, assignments and exact associations.
+The Datatracker owner confirmed collision checks across native namespaces,
+exclusive publication of both files, one same-alias database profile,
+and authenticated meeting-locked recovery of both documents. The decision
+covers this nonrecursive operation only. This is a documentation milestone
+based on source inspection and existing qualification.
+[Decision and fixture acceptance](minutes-one-peer-replacement.md).
 
 ### TODO 031 MAP-07 decision proposal
 

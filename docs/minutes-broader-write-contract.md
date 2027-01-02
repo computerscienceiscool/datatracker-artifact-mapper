@@ -306,6 +306,9 @@ would require tracing and locking the complete transitive set and proving
 recovery of every file, event and association. The current bounded
 GET-only namespace candidates do not provide that guarantee.
 
+[TODO 034's bounded one-peer replacement decision](minutes-one-peer-replacement.md)
+specifies the exact native effects, authority, transaction and recovery contract.
+
 ## Disposable acceptance
 
 Run the authorized native increment and mapper against pinned Git archives
