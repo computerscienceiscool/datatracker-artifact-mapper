@@ -108,8 +108,8 @@ Proposed guards and required ownership decisions:
 
 ## Decision request
 
-Assign the Datatracker owner and mapper one opt-in guarded **TXT-to-PDF
-revision** of an existing unshared Minutes document. Use one scheduled,
+JJ assigned the Datatracker owner and mapper one opt-in guarded **TXT-to-PDF
+revision** of an existing unshared Minutes document. The approved scope is one scheduled,
 active session where the Document and association belong to the route
 session's group. Preserve the Document ID, canonical name, existing
 association ID and the revisioned TXT download. Advance exactly one

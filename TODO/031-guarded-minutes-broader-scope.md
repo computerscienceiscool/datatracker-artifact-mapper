@@ -10,7 +10,7 @@ original native effects. TODO 026 provides read-only impact evidence. TODO
   with a smallest first increment.
 - [x] Assign guarded standalone TXT-to-PDF revision to the Datatracker owner
   and mapper. Preserve v1 and existing review and one-attempt behavior.
-- [ ] Qualify the compiled mapper on native v2. Verify old TXT, revisioned PDF
+- [x] Qualify the compiled mapper on native v2. Verify old TXT, revisioned PDF
   and current PDF resolution, explicit confirmation, stale refusal, one
   attempt, and GET-only recovery after native commit and lost response.
 - [ ] Decide the same-group shared and bounded replacement follow-through.
