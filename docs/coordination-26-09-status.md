@@ -22,7 +22,7 @@ TODOs 001–022 retain their recorded scopes.
 | MAP-04 | complete | The offline check passed against Workslides `e3367d9d81985572cde893c67d3bb2ce56016b2f`. Both changed-artifact cases failed with exit 2. Reuse the recipe if the producer contract changes. |
 | MAP-05 | complete | Native initial PDF creation passed 24 checks on `dc80ea9dd0847da0eedc375bed22884a6439379f` and current local fork `7b52f70b85dc63c152f861873ed7317323885f90`. Use the pinned evidence for the adapter decision. |
 | MAP-06 | complete | [Local TODO 024](../TODO/024-initial-pdf-minutes-adapter.md) implements initial PDF creation only. The compiled adapter passed 35 native checks including a confirmed write and GET-only recovery. Use the documented review chain for eligible PDF plans. |
-| MAP-07 | needs decision | Same-format single-session PDF revisions and TODO 026 read-only impact planning are qualified. [TODO 031](../TODO/031-guarded-minutes-broader-scope.md) completed guarded TXT-to-PDF on native `2f4d8ad1b`. [TODO 032](../TODO/032-guarded-minutes-writer-ordering.md) tracks the native lock and schedule correction prerequisite for the proposed same-group shared PDF revision. Replacement and other transitions remain separately scoped. |
+| MAP-07 | in progress | Same-format single-session PDF revisions and TODO 026 read-only impact planning are qualified. TODO 031 completed guarded TXT-to-PDF on native `2f4d8ad1b`. TODO 032 independently qualified the native lock and schedule correction at `89db75436`. JJ authorized guarded shared PDF revision across the existing links in one meeting and owning group. Mapper and native v3 implementation are underway. Replacement and other transitions remain separately scoped. |
 | MAP-08 | complete | TXT creation/revision qualified under TODO 025. TODO 030 verified native standalone HTML/HTM creation and same-extension revision on `608c56add`, including normalized storage and downloads, known no-write refusals, a concurrent ordinary writer and GET-only recovery after committed-response loss. Shared/replacement and cross-format execution remain MAP-07. |
 | MAP-09 | deferred | Central 155 needs the archive owner to supply and approve source-to-group/meeting/session mappings, privacy and publication decisions for archive content, and authority to adopt the reviewed artifacts. |
 | MAP-10 | deferred | The capture and hosting owners need to identify the provider and destination, and the authority for publishing or accessing restricted media. The mapper's recording-reference workflow is complete for its bounded scope. |
@@ -122,15 +122,27 @@ v1/v2 upload paths participate in that lock. The previous proof covers
 ordinary upload ordering and observed fixture traffic. It did not qualify
 concurrent removal or a move between official slots while still scheduled.
 
-The Datatracker owner is correcting the native behavior. The mapper added
-an independent `guard-locks` fixture, pending execution on the corrected
-native commit. It uses actual authorized browser removal and PostgreSQL wait
+The Datatracker owner corrected the native behavior. The mapper added
+an independent `guard-locks` fixture. It uses authorized browser removal and PostgreSQL wait
 evidence to check lock participation. It tests stale schedule and association
 bindings and verifies the existing cancellation denial in both v1 and v2.
 The fixture compares documents, associations, revision history and stored
 material before and after each refusal. The native owner confirmed the
 official assignment and status will be bound in opaque preview tokens,
 without changing the v1/v2 JSON responses.
+
+The exact tested mapper commit is `2896026511a9dfd656c7b4800fee820f605340ab` (tree
+`f44fc53191497fb584e4aed05419f5dc9b42c00f`), native commit
+`89db7543675f5ff3667fa419eea1621d9896f7ac`. Mapper binary SHA-256
+`75294edce528e883796a36de4d028d7d8193fb76fcd6173f0237f11bf19c0bd6`.
+`guard-locks` exited 0 with 28 assertions and 20 native HTTP requests. For
+both v1 and v2, a moved official slot gave 409, cancellation gave 403,
+ordinary removal waited on the meeting lock and returned 302, and attempted
+use of the pre-removal binding gave 409. Refusals left documents, links,
+events and bytes unchanged. The native removal preserved old revision bytes
+and logged its actual actor. Django removed the database and the wrapper
+reported `cleanup=yes` for `/tmp/jjparallel-map.xaQ6D24B`. The separate
+owner-side result passed 23 native tests.
 
 ### MAP-07/08 native format and association evidence
 

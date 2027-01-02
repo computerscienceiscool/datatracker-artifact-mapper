@@ -12,7 +12,7 @@ environment before adding a shared Minutes writer.
   official assignment while leaving the session scheduled and check that the
   old binding does not authorize a write. A canceled session must still be
   denied by the existing native permission check.
-- [ ] Run the fixture against the owner's corrected native commit. Record
+- [x] Run the fixture against the owner's corrected native commit. Record
   status, no partial effects, old revision/material preservation and cleanup.
 
 Existing mapper qualification describes observed behavior at its tested
