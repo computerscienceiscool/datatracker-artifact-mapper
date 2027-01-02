@@ -74,6 +74,19 @@ and the native runner reported `cleanup=yes` for
 compiled Markdown planning probe exited 0 with 42 checks. Go fixtures also
 covered retired occupied PDF plans, cross-format refusal and invalid TXT.
 
+TODO 025 implementation `4b36bfc1a40aff4800fdb0a73dfc28be9f5aa396` was
+pushed by fast-forward to the verified mapper `origin/main`.
+`git ls-remote --heads origin main` returned that exact hash before the
+status-only follow-up. A clean export of that commit, tree
+`d250c033e7bf0214c7317f628a68a816d423993c`, was built with Go 1.26.9 and
+`go build -buildvcs=false -trimpath`. Binary SHA-256
+`cd6a637eb289500a54bd1adf315f1d6c61a7cbb71ddf38269b49cf55b678c353`.
+The archived runner again exited 0 with 67 checks, 401 GETs, six fictional
+POSTs, exact initial/revised files and GET-only PDF revision recovery. The
+Markdown probe again exited 0 with 42 checks. The rerun removed the disposable
+database, containers, runtime `/tmp/jjparallel-map.aZ02jKr3`, source export
+and temporary Pandoc binary.
+
 ### Remaining MAP-07/08 contract dependencies
 
 The [broader write proposal](minutes-broader-write-contract.md) specifies the
